@@ -1,0 +1,299 @@
+import { create } from 'zustand'
+import type { Ontology, OntologyClass, Relation, Property, Instance, InstanceFilter, GraphState } from '@/types'
+import { mockOntologies, getMockClasses, getMockRelations, getMockProperties, getMockInstances } from '@/lib/mock-data'
+
+const GRAPH_STATE_KEY = 'ontology-graph-state'
+const USER_DATA_KEY = 'ontology-user-data'
+
+function loadGraphState(): Record<string, GraphState> {
+  try {
+    const raw = localStorage.getItem(GRAPH_STATE_KEY)
+    return raw ? JSON.parse(raw) : {}
+  } catch {
+    return {}
+  }
+}
+
+function saveGraphState(state: Record<string, GraphState>) {
+  try {
+    localStorage.setItem(GRAPH_STATE_KEY, JSON.stringify(state))
+  } catch { /* ignore */ }
+}
+
+interface UserData {
+  classes: OntologyClass[]
+  relations: Relation[]
+  properties: Property[]
+}
+
+function saveOntologyData(ontologyId: string, data: Partial<UserData>) {
+  const all = loadUserData()
+  const current = all[ontologyId] || { classes: [], relations: [], properties: [] }
+  all[ontologyId] = { ...current, ...data }
+  localStorage.setItem(USER_DATA_KEY, JSON.stringify(all))
+}
+
+function loadUserData(): Record<string, UserData> {
+  try {
+    const raw = localStorage.getItem(USER_DATA_KEY)
+    return raw ? JSON.parse(raw) : {}
+  } catch {
+    return {}
+  }
+}
+
+interface OntologyStore {
+  // 数据
+  ontologies: Ontology[]
+  currentOntologyId: string | null
+  classes: OntologyClass[]
+  relations: Relation[]
+  properties: Property[]
+  instances: Instance[]
+
+  // 选择态
+  selectedClassId: string | null
+  selectedInstanceId: string | null
+
+  // 视图态
+  classGraphLayout: 'force' | 'layered'
+  classSearchQuery: string
+  classListPanelVisible: boolean
+  focusMode: boolean
+  layoutSpacing: number
+  instanceFilters: InstanceFilter
+  graphState: Record<string, GraphState>
+  pendingNodePositions: Record<string, { x: number; y: number }> | null
+  pendingEdgeHandles: Record<string, { sourceHandle: string; targetHandle: string }> | null
+  isDirty: boolean
+
+  // Actions
+  selectOntology: (id: string) => void
+  setClassGraphLayout: (layout: 'force' | 'layered') => void
+  setLayoutSpacing: (spacing: number) => void
+  setClassSearchQuery: (query: string) => void
+  toggleClassListPanel: () => void
+  toggleFocusMode: () => void
+  setInstanceFilters: (filters: Partial<InstanceFilter>) => void
+  selectClass: (id: string | null) => void
+  selectInstance: (id: string | null) => void
+  addClass: (data: Omit<OntologyClass, 'id' | 'createdAt' | 'updatedAt'>) => void
+  updateClass: (id: string, data: Partial<Omit<OntologyClass, 'id' | 'createdAt' | 'updatedAt'>>) => void
+  deleteClass: (id: string) => void
+  addProperty: (data: Omit<Property, 'id'>) => string
+  updateProperty: (id: string, data: Partial<Omit<Property, 'id'>>) => void
+  deleteProperty: (id: string) => void
+  updateGraphState: (ontologyId: string, state: Partial<GraphState>) => void
+  setPendingNodePositions: (positions: Record<string, { x: number; y: number }> | null) => void
+  setPendingEdgeHandles: (handles: Record<string, { sourceHandle: string; targetHandle: string }> | null) => void
+  saveGraphLayout: (ontologyId: string) => void
+  addRelation: (data: Omit<Relation, 'id'>) => string
+  updateRelation: (id: string, data: Partial<Omit<Relation, 'id'>>) => void
+  deleteRelation: (id: string) => void
+  saveOntology: (ontologyId: string) => void
+}
+
+const defaultFilters: InstanceFilter = {
+  search: '',
+  classIds: [],
+  status: 'all',
+  labelThreshold: 20,
+  forceLinkDistance: 200,
+  forceRepulsion: -600,
+}
+
+export const useOntologyStore = create<OntologyStore>((set, get) => ({
+  ontologies: mockOntologies,
+  currentOntologyId: null,
+  classes: [],
+  relations: [],
+  properties: [],
+  instances: [],
+
+  selectedClassId: null,
+  selectedInstanceId: null,
+
+  classGraphLayout: 'layered',
+  classSearchQuery: '',
+  classListPanelVisible: false,
+  focusMode: false,
+  layoutSpacing: 50,
+  instanceFilters: { ...defaultFilters },
+  graphState: loadGraphState(),
+  pendingNodePositions: null,
+    pendingEdgeHandles: null,
+    isDirty: false,
+
+  selectOntology: (id: string) => {
+    const saved = loadUserData()[id]
+    set({
+      currentOntologyId: id,
+      classes: saved?.classes ? saved.classes : getMockClasses(id),
+      relations: saved?.relations ? saved.relations : getMockRelations(id),
+      properties: saved?.properties ? saved.properties : getMockProperties(id),
+      instances: getMockInstances(id),
+      selectedClassId: null,
+      selectedInstanceId: null,
+      instanceFilters: { ...defaultFilters },
+    })
+  },
+
+  setClassGraphLayout: (layout) => set({ classGraphLayout: layout }),
+
+  setLayoutSpacing: (spacing) => set({ layoutSpacing: spacing }),
+
+  setClassSearchQuery: (query) => set({ classSearchQuery: query }),
+
+  toggleClassListPanel: () => set((s) => ({ classListPanelVisible: !s.classListPanelVisible })),
+
+  toggleFocusMode: () => set((s) => ({ focusMode: !s.focusMode })),
+
+  setInstanceFilters: (filters) =>
+    set((state) => ({
+      instanceFilters: { ...state.instanceFilters, ...filters },
+    })),
+
+  selectClass: (id) => set({ selectedClassId: id }),
+
+  selectInstance: (id) => set({ selectedInstanceId: id }),
+
+  addClass: (data) => {
+    const state = get()
+    const id = `${state.currentOntologyId}-class-${Date.now()}`
+    const now = new Date().toISOString().split('T')[0]
+    set({ classes: [...state.classes, { ...data, id, createdAt: now, updatedAt: now }], isDirty: true })
+  },
+
+  addRelation: (data: Omit<Relation, 'id'>) => {
+    const state = get()
+    const id = `${state.currentOntologyId}-rel-${Date.now()}`
+    set({ relations: [...state.relations, { ...data, id }], isDirty: true })
+    return id
+  },
+
+  updateRelation: (id: string, data: Partial<Omit<Relation, 'id'>>) =>
+    set((state) => ({
+      relations: state.relations.map((r) => (r.id === id ? { ...r, ...data } : r)),
+      isDirty: true,
+    })),
+
+  deleteRelation: (id: string) =>
+    set((state) => ({
+      relations: state.relations.filter((r) => r.id !== id),
+      isDirty: true,
+    })),
+
+  updateClass: (id, data) =>
+    set((state) => ({
+      classes: state.classes.map((c) => (c.id === id ? { ...c, ...data, updatedAt: new Date().toISOString().split('T')[0] } : c)),
+      isDirty: true,
+    })),
+
+  deleteClass: (id) =>
+    set((state) => ({
+      classes: state.classes.filter((c) => c.id !== id),
+      isDirty: true,
+    })),
+
+  addProperty: (data: Omit<Property, 'id'>) => {
+    const state = get()
+    const id = `${state.currentOntologyId}-prop-${Date.now()}`
+    set({ properties: [...state.properties, { ...data, id }], isDirty: true })
+    return id
+  },
+
+  updateProperty: (id: string, data: Partial<Omit<Property, 'id'>>) =>
+    set((state) => ({
+      properties: state.properties.map((p) => (p.id === id ? { ...p, ...data } : p)),
+      isDirty: true,
+    })),
+
+  deleteProperty: (id: string) =>
+    set((state) => ({
+      properties: state.properties.filter((p) => p.id !== id),
+      isDirty: true,
+    })),
+
+  updateGraphState: (ontologyId: string, partial: Partial<GraphState>) =>
+    set((state) => {
+      const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {} }
+      const next = {
+        ...state.graphState,
+        [ontologyId]: {
+          layered: { ...current.layered, ...partial.layered },
+          force: { ...current.force, ...partial.force },
+          edgeHandles: { ...current.edgeHandles, ...partial.edgeHandles },
+        },
+      }
+      saveGraphState(next)
+      return { graphState: next }
+    }),
+
+  setPendingNodePositions: (positions) => set({ pendingNodePositions: positions }),
+
+  setPendingEdgeHandles: (handles) => set({ pendingEdgeHandles: handles }),
+
+  saveGraphLayout: (ontologyId: string) => {
+    const state = get()
+    const pendingPos = state.pendingNodePositions
+    const pendingHandles = state.pendingEdgeHandles
+    if (!pendingPos && !pendingHandles) return
+    const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {} }
+    const updates: any = { ...current }
+    if (pendingPos) {
+      updates.layered = { ...current.layered, ...pendingPos }
+      updates.force = { ...current.force, ...pendingPos }
+    }
+    if (pendingHandles) {
+      updates.edgeHandles = { ...current.edgeHandles, ...pendingHandles }
+    }
+    const next = { ...state.graphState, [ontologyId]: updates }
+    saveGraphState(next)
+    set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null, isDirty: false })
+  },
+
+  saveOntology: (ontologyId: string) => {
+    const state = get()
+    saveOntologyData(ontologyId, {
+      classes: state.classes,
+      relations: state.relations,
+      properties: state.properties,
+    })
+    // 同时保存图状态
+    const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {} }
+    const pendingPos = state.pendingNodePositions
+    const pendingHandles = state.pendingEdgeHandles
+    const next = {
+      ...state.graphState,
+      [ontologyId]: {
+        layered: pendingPos ? { ...current.layered, ...pendingPos } : current.layered,
+        force: pendingPos ? { ...current.force, ...pendingPos } : current.force,
+        edgeHandles: pendingHandles ? { ...current.edgeHandles, ...pendingHandles } : current.edgeHandles,
+      },
+    }
+    saveGraphState(next)
+    set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null })
+  },
+}))
+
+// Selectors
+export function getCurrentOntology(state: OntologyStore): Ontology | undefined {
+  return state.ontologies.find((o) => o.id === state.currentOntologyId)
+}
+
+export function getClassById(state: OntologyStore, id: string): OntologyClass | undefined {
+  return state.classes.find((c) => c.id === id)
+}
+
+export function getFilteredInstances(state: OntologyStore): Instance[] {
+  const { instances, instanceFilters } = state
+  return instances.filter((inst) => {
+    if (instanceFilters.status !== 'all' && inst.status !== instanceFilters.status) return false
+    if (instanceFilters.classIds.length > 0 && !instanceFilters.classIds.includes(inst.classId)) return false
+    if (instanceFilters.search) {
+      const q = instanceFilters.search.toLowerCase()
+      if (!inst.name.toLowerCase().includes(q) && !inst.description.toLowerCase().includes(q)) return false
+    }
+    return true
+  })
+}
