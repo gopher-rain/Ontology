@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  /* 背景层级 */
+  --color-bg-primary: #0a0a0c;
+  --color-bg-secondary: #111114;
+  --color-bg-tertiary: #1a1a1f;
+  --color-bg-hover: #25252c;
+  --color-border: #27272a;
+
+  /* 文字层级 */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #9ca3af;
+  --color-text-muted: #6b7280;
+
+  /* 语义/强调色 */
+  --color-accent-purple: #a855f7;
+  --color-accent-orange: #f97316;
+  --color-accent-blue: #3b82f6;
+  --color-accent-green: #22c55e;
+  --color-accent-red: #ef4444;
+  --color-accent-yellow: #eab308;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-pink: #ec4899;
+
+  /* 圆角 */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /* shadcn 组件颜色（映射到 Tailwind v4 的 bg-* 工具类） */
+  --color-background: #0a0a0b;
+  --color-foreground: #ffffff;
+  --color-card: #0f0f12;
+  --color-card-foreground: #ffffff;
+  --color-popover: #0f0f12;
+  --color-popover-foreground: #ffffff;
+  --color-primary: #a855f7;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #1c1c22;
+  --color-secondary-foreground: #ffffff;
+  --color-muted: #1c1c22;
+  --color-muted-foreground: #6b7280;
+  --color-accent: #1c1c22;
+  --color-accent-foreground: #ffffff;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-ring: #a855f7;
+  --color-input: #27272a;
+
+  /* 字体 */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  :root {
+    /* shadcn sidebar variables — 覆盖为暗色主题 */
+    --sidebar-background: 260 8% 7%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 270 65% 64%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 270 5% 12%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 270 5% 15%;
+    --sidebar-ring: 270 65% 64%;
+    --radius: 0.5rem;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* 表格暗色主题 */
+table {
+  border-color: var(--color-border);
+}
+
+/* shadcn 组件暗色覆盖 */
+.dark,
+[data-theme="dark"] {
+  --background: 0 0% 4%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 6%;
+  --card-foreground: 0 0% 100%;
+  --popover: 0 0% 6%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 270 65% 64%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 270 5% 12%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 270 5% 15%;
+  --muted-foreground: 0 0% 42%;
+  --accent: 270 5% 12%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 270 5% 15%;
+  --input: 270 5% 15%;
+  --ring: 270 65% 64%;
+  --chart-1: 270 65% 64%;
+  --chart-2: 160 60% 45%;
+  --chart-3: 30 80% 55%;
+  --chart-4: 280 65% 60%;
+  --chart-5: 340 75% 55%;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #a855f7;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9333ea;
+}
