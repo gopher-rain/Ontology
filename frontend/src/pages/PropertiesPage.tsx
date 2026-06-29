@@ -1,171 +1,171 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useOntologyStore } from '@/store/ontologyStore'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination'
-import { Plus, Search, Pencil, Trash2 } from 'lucide-react'
+import type { DataType, PropertyConstraint, PropertyClassBinding } from '@/types'
 import { DATA_TYPE_LABELS } from '@/types'
-import type { DataType } from '@/types'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+import { Switch } from '@/components/ui/switch'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination'
+import { Plus, Search, Pencil, Trash2, SlidersHorizontal } from 'lucide-react'
 
-const dataTypeColors: Record<string, string> = {
-  text: 'bg-accent-purple/15 text-accent-purple',
-  integer: 'bg-accent-green/15 text-accent-green',
-  decimal: 'bg-accent-cyan/15 text-accent-cyan',
-  boolean: 'bg-accent-red/15 text-accent-red',
-  date: 'bg-accent-yellow/15 text-accent-yellow',
-  datetime: 'bg-accent-yellow/15 text-accent-yellow',
-}
-
+const DATA_TYPES: DataType[] = ['text', 'integer', 'decimal', 'boolean', 'date', 'datetime']
+const dataTypeColors: Record<string, string> = { text: 'bg-accent-purple/15 text-accent-purple', integer: 'bg-accent-green/15 text-accent-green', decimal: 'bg-accent-cyan/15 text-accent-cyan', boolean: 'bg-accent-red/15 text-accent-red', date: 'bg-accent-yellow/15 text-accent-yellow', datetime: 'bg-accent-yellow/15 text-accent-yellow' }
+const dataTypeIcons: Record<string, string> = { text: 'T', integer: '#', decimal: '#', boolean: '◉', date: 'D', datetime: 'DT' }
 const ROWS_PER_PAGE = 10
+const DEFAULT_BINDING: PropertyClassBinding = { classId: '', required: false }
+const DEFAULT_FORM = { name: '', description: '', dataType: 'text' as DataType }
+
+function constraintSummary(c?: PropertyConstraint): string[] | null {
+  if (!c) return null
+  const parts: string[] = []
+  if (c.minLength != null) parts.push(`最小长度:${c.minLength}`)
+  if (c.maxLength != null) parts.push(`最大长度:${c.maxLength}`)
+  if (c.pattern) parts.push(`模式:${c.pattern}`)
+  if (c.minValue != null) parts.push(`≥${c.minValue}`)
+  if (c.maxValue != null) parts.push(`≤${c.maxValue}`)
+  if (c.minDate) parts.push(`≥${c.minDate}`)
+  if (c.maxDate) parts.push(`≤${c.maxDate}`)
+  if (c.enumValues?.length) parts.push(c.enumValues.join('/'))
+  return parts.length > 0 ? parts : null
+}
 
 export default function PropertiesPage() {
   const { id } = useParams<{ id: string }>()
   const selectOntology = useOntologyStore((s) => s.selectOntology)
   const properties = useOntologyStore((s) => s.properties)
   const classes = useOntologyStore((s) => s.classes)
+  const addProperty = useOntologyStore((s) => s.addProperty)
+  const updateProperty = useOntologyStore((s) => s.updateProperty)
+  const deleteProperty = useOntologyStore((s) => s.deleteProperty)
+
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [name, setName] = useState(DEFAULT_FORM.name)
+  const [description, setDescription] = useState(DEFAULT_FORM.description)
+  const [dataType, setDataType] = useState<DataType>(DEFAULT_FORM.dataType)
+  const [bindings, setBindings] = useState<PropertyClassBinding[]>([{ ...DEFAULT_BINDING }])
+  const [expandedBinding, setExpandedBinding] = useState<number | null>(null)
 
-  useEffect(() => {
-    if (id) selectOntology(id)
-  }, [id, selectOntology])
-
-  const filtered = properties.filter((p) => {
-    if (!search) return true
-    const q = search.toLowerCase()
-    return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
-  })
-
+  useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
+  const isEdit = !!editingId
+  const filtered = properties.filter((p) => { if (!search) return true; const q = search.toLowerCase(); return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) })
   const totalPages = Math.ceil(filtered.length / ROWS_PER_PAGE)
   const paginated = filtered.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE)
+  const getClassName = (clsId: string) => classes.find((c) => c.id === clsId)?.label || classes.find((c) => c.id === clsId)?.name || clsId
 
-  const getClassName = (classId: string) => classes.find((c) => c.id === classId)?.name ?? classId
+  const resetForm = () => { setName(DEFAULT_FORM.name); setDescription(DEFAULT_FORM.description); setDataType(DEFAULT_FORM.dataType); setBindings([{ ...DEFAULT_BINDING }]); setExpandedBinding(null); setEditingId(null) }
+  const openCreate = () => { resetForm(); setDialogOpen(true) }
+  const openEdit = (prop: typeof properties[0]) => { setEditingId(prop.id); setName(prop.name); setDescription(prop.description); setDataType(prop.dataType); setBindings(prop.bindings.length > 0 ? prop.bindings.map((b) => ({ ...b })) : [{ ...DEFAULT_BINDING }]); setExpandedBinding(null); setDialogOpen(true) }
+  const addBinding = () => setBindings([...bindings, { ...DEFAULT_BINDING }])
+  const updateBinding = (i: number, u: Partial<PropertyClassBinding>) => setBindings(bindings.map((b, j) => j === i ? { ...b, ...u } : b))
+  const removeBinding = (i: number) => { if (bindings.length <= 1) return; setBindings(bindings.filter((_, j) => j !== i)) }
+  const toggleBindingConstraint = (i: number, key: keyof PropertyConstraint, value: any) => { const b = bindings[i]; const c = { ...b.constraints }; if (value === undefined || value === '' || value === null || (Array.isArray(value) && value.length === 0)) delete c[key]; else (c as any)[key] = value; updateBinding(i, { constraints: Object.keys(c).length > 0 ? c : undefined }) }
+  const handleSubmit = () => { const vb = bindings.filter((b) => b.classId); if (!name.trim() || !id) return; const d = { ontologyId: id, name: name.trim(), description: description.trim(), dataType, bindings: vb }; if (isEdit) updateProperty(editingId!, d); else addProperty(d); resetForm(); setDialogOpen(false); setPage(1) }
+  const handleDelete = () => { if (deleteId) { deleteProperty(deleteId); setDeleteId(null) } }
+  const handleOpenChange = (open: boolean) => { if (!open) resetForm(); setDialogOpen(open) }
+
+  const renderBindingBadges = (p: typeof properties[0]) => (
+    <div className="flex flex-col gap-1">
+      {p.bindings.map((b, i) => {
+        const cs = constraintSummary(b.constraints)
+        return (
+          <div key={i} className="flex items-center gap-1.5 flex-wrap">
+            <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-secondary">{getClassName(b.classId)}</Badge>
+            {b.required && <span className="text-[10px] text-accent-red">*必填</span>}
+            {b.defaultValue && <span className="text-[10px] text-text-muted">={b.defaultValue}</span>}
+            {cs && cs.map((s, j) => (<Badge key={j} variant="outline" className="border-border bg-bg-tertiary text-[9px] text-text-muted">{s}</Badge>))}
+          </div>
+        )
+      })}
+    </div>
+  )
 
   return (
     <div className="flex h-full flex-col p-6">
       <div className="mb-6 flex items-center justify-between">
-        <div className="relative w-60">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-          <Input
-            placeholder="Search properties..."
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-            className="border-border bg-bg-tertiary pl-9 text-sm"
-          />
+        <div className="flex items-center gap-3">
+          <div className="relative w-60"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" /><Input placeholder="搜索属性..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} className="border-border bg-bg-tertiary pl-9 text-sm" /></div>
+          <span className="text-xs text-text-muted">{filtered.length} 个属性</span>
         </div>
-        <Button className="gap-1.5 bg-accent-orange hover:bg-accent-orange/80">
-          <Plus className="h-4 w-4" />
-          New Property
-        </Button>
+        <Button className="gap-1.5 bg-accent-purple hover:bg-accent-purple/90" onClick={openCreate}><Plus className="h-4 w-4" />新建属性</Button>
       </div>
 
       <div className="flex-1 overflow-auto rounded-lg border border-border bg-bg-secondary">
         <Table>
-          <TableHeader>
-            <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-xs text-text-muted">Property</TableHead>
-              <TableHead className="text-xs text-text-muted">Description</TableHead>
-              <TableHead className="text-xs text-text-muted">Data Type</TableHead>
-              <TableHead className="text-xs text-text-muted">Class</TableHead>
-              <TableHead className="text-right text-xs text-text-muted">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
+          <TableHeader><TableRow className="border-border hover:bg-transparent"><TableHead className="text-xs text-text-muted">属性</TableHead><TableHead className="text-xs text-text-muted">描述</TableHead><TableHead className="text-xs text-text-muted">类型</TableHead><TableHead className="text-xs text-text-muted">适用主体 / 约束</TableHead><TableHead className="text-right text-xs text-text-muted w-[80px]">操作</TableHead></TableRow></TableHeader>
           <TableBody>
             {paginated.map((p) => (
               <TableRow key={p.id} className="border-border hover:bg-bg-hover">
-                <TableCell>
-                  <div className="flex items-center gap-2.5">
-                    <div className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold ${dataTypeColors[p.dataType] ?? 'bg-gray-500/15 text-gray-400'}`}>
-                      {p.dataType === 'text' ? 'T' : p.dataType === 'integer' ? '#' : p.dataType === 'decimal' ? '#' : p.dataType === 'boolean' ? '◉' : p.dataType === 'date' ? 'D' : p.dataType === 'datetime' ? 'DT' : '?'}
-                    </div>
-                    <span className="text-sm font-medium text-text-primary">{p.name}</span>
-                  </div>
-                </TableCell>
-                <TableCell className="text-sm text-text-secondary">{p.description}</TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={`border-0 text-xs ${dataTypeColors[p.dataType]}`}>
-                    {DATA_TYPE_LABELS[p.dataType as DataType]}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline" className="border-border bg-bg-tertiary text-xs text-text-secondary">
-                    {getClassName(p.classId)}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-text-primary">
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-accent-red">
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </TableCell>
+                <TableCell><div className="flex items-center gap-2.5"><div className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold ${dataTypeColors[p.dataType] ?? 'bg-gray-500/15 text-gray-400'}`}>{dataTypeIcons[p.dataType] ?? '?'}</div><span className="text-sm font-medium text-text-primary">{p.name}</span></div></TableCell>
+                <TableCell className="text-sm text-text-secondary max-w-[200px] truncate">{p.description || '—'}</TableCell>
+                <TableCell><Badge variant="outline" className={`border-0 text-xs ${dataTypeColors[p.dataType]}`}>{DATA_TYPE_LABELS[p.dataType as DataType]}</Badge></TableCell>
+                <TableCell>{renderBindingBadges(p)}</TableCell>
+                <TableCell className="text-right"><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-text-primary" onClick={() => openEdit(p)}><Pencil className="h-3.5 w-3.5" /></Button><Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-accent-red" onClick={() => setDeleteId(p.id)}><Trash2 className="h-3.5 w-3.5" /></Button></div></TableCell>
               </TableRow>
             ))}
-            {paginated.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="py-20 text-center text-text-muted">
-                  No properties found.
-                </TableCell>
-              </TableRow>
-            )}
+            {paginated.length === 0 && <TableRow><TableCell colSpan={5} className="py-20 text-center text-text-muted">{search ? '未找到匹配的属性' : '暂无属性定义'}</TableCell></TableRow>}
           </TableBody>
         </Table>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-border px-5 py-3">
-            <span className="text-xs text-text-muted">
-              Showing {(page - 1) * ROWS_PER_PAGE + 1}-{Math.min(page * ROWS_PER_PAGE, filtered.length)} of {filtered.length}
-            </span>
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className={page <= 1 ? 'pointer-events-none opacity-50' : ''}
-                  />
-                </PaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                  <PaginationItem key={p}>
-                    <PaginationLink
-                      onClick={() => setPage(p)}
-                      isActive={p === page}
-                    >
-                      {p}
-                    </PaginationLink>
-                  </PaginationItem>
-                ))}
-                <PaginationItem>
-                  <PaginationNext
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className={page >= totalPages ? 'pointer-events-none opacity-50' : ''}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
-        )}
+        {totalPages > 1 && (<div className="flex items-center justify-between border-t border-border px-5 py-3"><span className="text-xs text-text-muted">{(page - 1) * ROWS_PER_PAGE + 1}-{Math.min(page * ROWS_PER_PAGE, filtered.length)} / {filtered.length}</span><Pagination><PaginationContent><PaginationItem><PaginationPrevious onClick={() => setPage((p) => Math.max(1, p - 1))} className={page <= 1 ? 'pointer-events-none opacity-50' : ''} /></PaginationItem>{Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (<PaginationItem key={p}><PaginationLink onClick={() => setPage(p)} isActive={p === page}>{p}</PaginationLink></PaginationItem>))}<PaginationItem><PaginationNext onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className={page >= totalPages ? 'pointer-events-none opacity-50' : ''} /></PaginationItem></PaginationContent></Pagination></div>)}
       </div>
+
+      <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
+        <DialogContent className="border-border bg-bg-secondary sm:max-w-[580px]" onInteractOutside={(e) => e.preventDefault()}>
+          <DialogHeader><DialogTitle className="text-text-primary">{isEdit ? '编辑属性' : '新建属性'}</DialogTitle></DialogHeader>
+          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5"><Label className="text-text-secondary text-xs">名称 <span className="text-accent-red">*</span></Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：title" className="border-border bg-bg-tertiary text-text-primary text-sm" /></div>
+              <div className="space-y-1.5"><Label className="text-text-secondary text-xs">数据类型</Label><Select value={dataType} onValueChange={(v) => setDataType(v as DataType)}><SelectTrigger className="border-border bg-bg-tertiary text-text-primary text-sm h-9 min-w-[180px]"><SelectValue /></SelectTrigger><SelectContent className="border-border bg-bg-tertiary">{DATA_TYPES.map((t) => (<SelectItem key={t} value={t}>{DATA_TYPE_LABELS[t]}</SelectItem>))}</SelectContent></Select></div>
+            </div>
+            <div className="space-y-1.5"><Label className="text-text-secondary text-xs">描述</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="描述这个属性的含义" className="min-h-[60px] border-border bg-bg-tertiary text-text-primary text-sm" /></div>
+            <Separator className="bg-border" />
+
+            <div className="space-y-2">
+              <Label className="text-text-secondary text-xs font-medium">适用主体</Label>
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-xs">
+                  <thead><tr className="border-b border-border bg-bg-tertiary"><th className="px-3 py-2 text-left font-medium text-text-muted">适用主体</th><th className="px-3 py-2 text-center font-medium text-text-muted w-14">必填</th><th className="px-3 py-2 text-left font-medium text-text-muted">默认值</th><th className="px-3 py-2 text-center font-medium text-text-muted w-16">约束</th><th className="px-3 py-2 text-center font-medium text-text-muted w-10"></th></tr></thead>
+                  <tbody>
+                    {bindings.map((b, i) => (
+                      <React.Fragment key={i}>
+                        <tr className="border-b border-border last:border-0">
+                          <td className="px-3 py-1.5"><Select value={b.classId} onValueChange={(v) => updateBinding(i, { classId: v })}><SelectTrigger className="border-0 bg-transparent text-text-primary text-xs h-6 px-0 min-w-[120px] focus:ring-0"><SelectValue placeholder="选择类" /></SelectTrigger><SelectContent className="border-border bg-bg-tertiary">{classes.map((c) => (<SelectItem key={c.id} value={c.id}>{c.label || c.name}</SelectItem>))}</SelectContent></Select></td>
+                          <td className="px-3 py-1.5 text-center"><Switch checked={b.required} onCheckedChange={(v) => updateBinding(i, { required: v })} className="scale-75" /></td>
+                          <td className="px-3 py-1.5">{dataType === 'boolean' ? (<Switch checked={b.defaultValue === 'true'} onCheckedChange={(v) => updateBinding(i, { defaultValue: v ? 'true' : 'false' })} className="scale-75" />) : (<Input value={b.defaultValue || ''} onChange={(e) => updateBinding(i, { defaultValue: e.target.value || undefined })} type={dataType === 'integer' || dataType === 'decimal' ? 'number' : dataType === 'date' ? 'date' : dataType === 'datetime' ? 'datetime-local' : 'text'} placeholder="—" className="h-6 border-0 bg-transparent text-text-primary text-xs px-0 focus-visible:ring-0" />)}</td>
+                          <td className="px-3 py-1.5 text-center"><button onClick={() => setExpandedBinding(expandedBinding === i ? null : i)} className="rounded p-0.5 text-text-muted hover:text-text-secondary"><SlidersHorizontal className="h-3 w-3" /></button></td>
+                          <td className="px-3 py-1.5 text-center"><button onClick={() => removeBinding(i)} disabled={bindings.length <= 1} className="rounded p-0.5 text-text-muted hover:text-accent-red disabled:opacity-30"><Trash2 className="h-3 w-3" /></button></td>
+                        </tr>
+                        {b.constraints && Object.keys(b.constraints).length > 0 && expandedBinding !== i && (
+                          <tr className="border-b border-border last:border-0"><td colSpan={5} className="px-3 py-1"><div className="flex flex-wrap gap-1">{b.constraints.minLength != null && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最小长度: {b.constraints.minLength}</span>)}{b.constraints.maxLength != null && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最大长度: {b.constraints.maxLength}</span>)}{b.constraints.pattern && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">模式: {b.constraints.pattern}</span>)}{b.constraints.minValue != null && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最小值: {b.constraints.minValue}</span>)}{b.constraints.maxValue != null && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最大值: {b.constraints.maxValue}</span>)}{b.constraints.minDate && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最早: {b.constraints.minDate}</span>)}{b.constraints.maxDate && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最晚: {b.constraints.maxDate}</span>)}{b.constraints.enumValues && b.constraints.enumValues.length > 0 && (<span className="inline-flex items-center rounded border border-accent-purple/30 bg-accent-purple/10 px-1.5 py-0.5 text-[9px] text-accent-purple">{b.constraints.enumValues.join(' / ')}</span>)}</div></td></tr>
+                        )}
+                        {expandedBinding === i && (
+                          <tr className="border-b border-border last:border-0"><td colSpan={5} className="px-3 py-2"><div className="space-y-2">{dataType === 'text' && (<div className="grid grid-cols-2 gap-2"><div><label className="text-[10px] text-text-muted">最小长度</label><Input type="number" value={b.constraints?.minLength ?? ''} onChange={(e) => toggleBindingConstraint(i, 'minLength', e.target.value ? Number(e.target.value) : undefined)} className="h-7 border-border bg-bg-secondary text-text-primary text-xs" placeholder="不限" /></div><div><label className="text-[10px] text-text-muted">最大长度</label><Input type="number" value={b.constraints?.maxLength ?? ''} onChange={(e) => toggleBindingConstraint(i, 'maxLength', e.target.value ? Number(e.target.value) : undefined)} className="h-7 border-border bg-bg-secondary text-text-primary text-xs" placeholder="不限" /></div></div>)}{dataType === 'text' && (<div><label className="text-[10px] text-text-muted">正则模式</label><Input value={b.constraints?.pattern ?? ''} onChange={(e) => toggleBindingConstraint(i, 'pattern', e.target.value || undefined)} className="h-7 border-border bg-bg-secondary text-text-primary font-mono text-xs" placeholder="例如：^[a-zA-Z0-9_]+$" /></div>)}{(dataType === 'integer' || dataType === 'decimal') && (<div className="grid grid-cols-2 gap-2"><div><label className="text-[10px] text-text-muted">最小值</label><Input type="number" step={dataType === 'integer' ? '1' : '0.01'} value={b.constraints?.minValue ?? ''} onChange={(e) => toggleBindingConstraint(i, 'minValue', e.target.value ? Number(e.target.value) : undefined)} className="h-7 border-border bg-bg-secondary text-text-primary text-xs" placeholder="不限" /></div><div><label className="text-[10px] text-text-muted">最大值</label><Input type="number" step={dataType === 'integer' ? '1' : '0.01'} value={b.constraints?.maxValue ?? ''} onChange={(e) => toggleBindingConstraint(i, 'maxValue', e.target.value ? Number(e.target.value) : undefined)} className="h-7 border-border bg-bg-secondary text-text-primary text-xs" placeholder="不限" /></div></div>)}{(dataType === 'date' || dataType === 'datetime') && (<div className="grid grid-cols-2 gap-2"><div><label className="text-[10px] text-text-muted">最早日期</label><Input type={dataType === 'date' ? 'date' : 'datetime-local'} value={b.constraints?.minDate ?? ''} onChange={(e) => toggleBindingConstraint(i, 'minDate', e.target.value || undefined)} className="h-7 border-border bg-bg-secondary text-text-primary text-xs" /></div><div><label className="text-[10px] text-text-muted">最晚日期</label><Input type={dataType === 'date' ? 'date' : 'datetime-local'} value={b.constraints?.maxDate ?? ''} onChange={(e) => toggleBindingConstraint(i, 'maxDate', e.target.value || undefined)} className="h-7 border-border bg-bg-secondary text-text-primary text-xs" /></div></div>)}<div><label className="text-[10px] text-text-muted">枚举值（逗号分隔）</label><Input value={b.constraints?.enumValues?.join(', ') ?? ''} onChange={(e) => { const raw = e.target.value; toggleBindingConstraint(i, 'enumValues', raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : undefined) }} className="h-7 border-border bg-bg-secondary text-text-primary text-xs" placeholder="例如：草稿, 审核中, 已发布" /></div></div></td></tr>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Button type="button" variant="outline" className="w-full gap-1.5 border-dashed border-border bg-bg-tertiary text-xs text-text-muted hover:bg-bg-hover" onClick={addBinding}><Plus className="h-3.5 w-3.5" />添加</Button>
+            </div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setDialogOpen(false)}>取消</Button><Button className="bg-accent-purple hover:bg-accent-purple/90" onClick={handleSubmit} disabled={!name.trim()}>{isEdit ? '保存' : '创建'}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}><AlertDialogContent className="border-border bg-bg-secondary"><AlertDialogHeader><AlertDialogTitle className="text-text-primary">确认删除</AlertDialogTitle><AlertDialogDescription className="text-text-muted">确定要删除属性「{properties.find((p) => p.id === deleteId)?.name}」吗？</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel className="border-border bg-bg-tertiary text-text-secondary hover:bg-bg-hover">取消</AlertDialogCancel><AlertDialogAction className="bg-accent-red hover:bg-accent-red/90" onClick={handleDelete}>删除</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </div>
   )
 }

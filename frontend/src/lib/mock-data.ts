@@ -1,4 +1,4 @@
-import type { Ontology, OntologyClass, Relation, Property, Instance, CategoryDef, GraphState } from '@/types'
+import type { Ontology, OntologyClass, Relation, Property, Instance, CategoryDef, GraphState, InferenceRule } from '@/types'
 import dagre from 'dagre'
 import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide } from 'd3-force'
 
@@ -179,54 +179,54 @@ const aiCodingClasses: OntologyClass[] = [
 // === AI Coding 本体的 Relation 数据 ===
 
 const aiCodingRelations: Relation[] = [
-  { id: 'rel-1', ontologyId: 'ai-coding', name: 'hasIdea', description: '项目包含创意', sourceClassId: 'ac-project', targetClassId: 'ac-idea', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-2', ontologyId: 'ai-coding', name: 'hasFeature', description: '项目包含功能', sourceClassId: 'ac-project', targetClassId: 'ac-feature', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-3', ontologyId: 'ai-coding', name: 'hasJenkinsJob', description: '项目有 Jenkins 任务', sourceClassId: 'ac-project', targetClassId: 'ac-jenkinsjob', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-4', ontologyId: 'ai-coding', name: 'generatesSpec', description: 'Idea 生成 Spec', sourceClassId: 'ac-idea', targetClassId: 'ac-spec', cardinality: '1:1', properties: ['Functional'] },
-  { id: 'rel-5', ontologyId: 'ai-coding', name: 'generatesSpec', description: 'Feature 生成 Spec', sourceClassId: 'ac-feature', targetClassId: 'ac-spec', cardinality: '1:1', properties: ['Functional'] },
-  { id: 'rel-6', ontologyId: 'ai-coding', name: 'hasAnalysis', description: 'Spec 的分析报告', sourceClassId: 'ac-spec', targetClassId: 'ac-analysis', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-7', ontologyId: 'ai-coding', name: 'hasClarification', description: 'Spec 的澄清问题', sourceClassId: 'ac-spec', targetClassId: 'ac-clarify', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-8', ontologyId: 'ai-coding', name: 'hasPlan', description: 'Spec 的执行计划', sourceClassId: 'ac-spec', targetClassId: 'ac-plan', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-9', ontologyId: 'ai-coding', name: 'hasTask', description: 'Plan 包含任务', sourceClassId: 'ac-plan', targetClassId: 'ac-task', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-10', ontologyId: 'ai-coding', name: 'hasContract', description: 'Plan 的接口契约', sourceClassId: 'ac-plan', targetClassId: 'ac-contract', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-11', ontologyId: 'ai-coding', name: 'hasDataModel', description: 'Plan 的数据模型', sourceClassId: 'ac-plan', targetClassId: 'ac-datamodel', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-12', ontologyId: 'ai-coding', name: 'hasADR', description: 'Plan 的架构决策', sourceClassId: 'ac-plan', targetClassId: 'ac-adr', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-13', ontologyId: 'ai-coding', name: 'hasUserStory', description: 'Analysis 生成用户故事', sourceClassId: 'ac-analysis', targetClassId: 'ac-userstory', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-14', ontologyId: 'ai-coding', name: 'hasUserStory', description: 'Clarify 生成用户故事', sourceClassId: 'ac-clarify', targetClassId: 'ac-userstory', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-15', ontologyId: 'ai-coding', name: 'hasAcceptance', description: 'UserStory 的验收场景', sourceClassId: 'ac-userstory', targetClassId: 'ac-acceptance', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-16', ontologyId: 'ai-coding', name: 'hasTestSuite', description: 'UserStory 的测试套件', sourceClassId: 'ac-userstory', targetClassId: 'ac-testsuite', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-17', ontologyId: 'ai-coding', name: 'hasTestSuite', description: 'Plan 的测试套件', sourceClassId: 'ac-plan', targetClassId: 'ac-testsuite', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-18', ontologyId: 'ai-coding', name: 'hasTestCase', description: 'TestSuite 的测试用例', sourceClassId: 'ac-testsuite', targetClassId: 'ac-testcase', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-19', ontologyId: 'ai-coding', name: 'hasTestCase', description: 'Acceptance 生成测试用例', sourceClassId: 'ac-acceptance', targetClassId: 'ac-testcase', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-20', ontologyId: 'ai-coding', name: 'hasTestRun', description: 'TestCase 的测试运行', sourceClassId: 'ac-testcase', targetClassId: 'ac-testrun', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-21', ontologyId: 'ai-coding', name: 'hasChecklist', description: 'Plan 的检查清单', sourceClassId: 'ac-plan', targetClassId: 'ac-checklist', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-22', ontologyId: 'ai-coding', name: 'hasCheckItem', description: 'Checklist 的检查项', sourceClassId: 'ac-checklist', targetClassId: 'ac-checkitem', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-23', ontologyId: 'ai-coding', name: 'hasCheckItem', description: 'Task 的检查项', sourceClassId: 'ac-task', targetClassId: 'ac-checkitem', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-24', ontologyId: 'ai-coding', name: 'hasBug', description: 'Task 的缺陷', sourceClassId: 'ac-task', targetClassId: 'ac-bug', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-25', ontologyId: 'ai-coding', name: 'hasBuild', description: 'JenkinsJob 触发构建', sourceClassId: 'ac-jenkinsjob', targetClassId: 'ac-jenkinsbuild', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-26', ontologyId: 'ai-coding', name: 'hasMetric', description: 'Measurement 的指标', sourceClassId: 'ac-measurement', targetClassId: 'ac-metric', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-27', ontologyId: 'ai-coding', name: 'hasDimension', description: 'Metric 的维度', sourceClassId: 'ac-metric', targetClassId: 'ac-dimension', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'rel-28', ontologyId: 'ai-coding', name: 'hasCompliance', description: 'Analysis 的合规违规', sourceClassId: 'ac-analysis', targetClassId: 'ac-compliance', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'rel-1', ontologyId: 'ai-coding', name: 'hasIdea', description: '项目包含创意', endpoints: [{ sourceClassId: 'ac-project', targetClassId: 'ac-idea' }], properties: ['InvFunc'] },
+  { id: 'rel-2', ontologyId: 'ai-coding', name: 'hasFeature', description: '项目包含功能', endpoints: [{ sourceClassId: 'ac-project', targetClassId: 'ac-feature' }], properties: ['InvFunc'] },
+  { id: 'rel-3', ontologyId: 'ai-coding', name: 'hasJenkinsJob', description: '项目有 Jenkins 任务', endpoints: [{ sourceClassId: 'ac-project', targetClassId: 'ac-jenkinsjob' }], properties: ['InvFunc'] },
+  { id: 'rel-4', ontologyId: 'ai-coding', name: 'generatesSpec', description: 'Idea 生成 Spec', endpoints: [{ sourceClassId: 'ac-idea', targetClassId: 'ac-spec' }], properties: ['Functional'] },
+  { id: 'rel-5', ontologyId: 'ai-coding', name: 'generatesSpec', description: 'Feature 生成 Spec', endpoints: [{ sourceClassId: 'ac-feature', targetClassId: 'ac-spec' }], properties: ['Functional'] },
+  { id: 'rel-6', ontologyId: 'ai-coding', name: 'hasAnalysis', description: 'Spec 的分析报告', endpoints: [{ sourceClassId: 'ac-spec', targetClassId: 'ac-analysis' }], properties: ['InvFunc'] },
+  { id: 'rel-7', ontologyId: 'ai-coding', name: 'hasClarification', description: 'Spec 的澄清问题', endpoints: [{ sourceClassId: 'ac-spec', targetClassId: 'ac-clarify' }], properties: ['InvFunc'] },
+  { id: 'rel-8', ontologyId: 'ai-coding', name: 'hasPlan', description: 'Spec 的执行计划', endpoints: [{ sourceClassId: 'ac-spec', targetClassId: 'ac-plan' }], properties: ['InvFunc'] },
+  { id: 'rel-9', ontologyId: 'ai-coding', name: 'hasTask', description: 'Plan 包含任务', endpoints: [{ sourceClassId: 'ac-plan', targetClassId: 'ac-task' }], properties: ['InvFunc'] },
+  { id: 'rel-10', ontologyId: 'ai-coding', name: 'hasContract', description: 'Plan 的接口契约', endpoints: [{ sourceClassId: 'ac-plan', targetClassId: 'ac-contract' }], properties: ['InvFunc'] },
+  { id: 'rel-11', ontologyId: 'ai-coding', name: 'hasDataModel', description: 'Plan 的数据模型', endpoints: [{ sourceClassId: 'ac-plan', targetClassId: 'ac-datamodel' }], properties: ['InvFunc'] },
+  { id: 'rel-12', ontologyId: 'ai-coding', name: 'hasADR', description: 'Plan 的架构决策', endpoints: [{ sourceClassId: 'ac-plan', targetClassId: 'ac-adr' }], properties: ['InvFunc'] },
+  { id: 'rel-13', ontologyId: 'ai-coding', name: 'hasUserStory', description: 'Analysis 生成用户故事', endpoints: [{ sourceClassId: 'ac-analysis', targetClassId: 'ac-userstory' }], properties: ['InvFunc'] },
+  { id: 'rel-14', ontologyId: 'ai-coding', name: 'hasUserStory', description: 'Clarify 生成用户故事', endpoints: [{ sourceClassId: 'ac-clarify', targetClassId: 'ac-userstory' }], properties: ['InvFunc'] },
+  { id: 'rel-15', ontologyId: 'ai-coding', name: 'hasAcceptance', description: 'UserStory 的验收场景', endpoints: [{ sourceClassId: 'ac-userstory', targetClassId: 'ac-acceptance' }], properties: ['InvFunc'] },
+  { id: 'rel-16', ontologyId: 'ai-coding', name: 'hasTestSuite', description: 'UserStory 的测试套件', endpoints: [{ sourceClassId: 'ac-userstory', targetClassId: 'ac-testsuite' }], properties: ['InvFunc'] },
+  { id: 'rel-17', ontologyId: 'ai-coding', name: 'hasTestSuite', description: 'Plan 的测试套件', endpoints: [{ sourceClassId: 'ac-plan', targetClassId: 'ac-testsuite' }], properties: ['InvFunc'] },
+  { id: 'rel-18', ontologyId: 'ai-coding', name: 'hasTestCase', description: 'TestSuite 的测试用例', endpoints: [{ sourceClassId: 'ac-testsuite', targetClassId: 'ac-testcase' }], properties: ['InvFunc'] },
+  { id: 'rel-19', ontologyId: 'ai-coding', name: 'hasTestCase', description: 'Acceptance 生成测试用例', endpoints: [{ sourceClassId: 'ac-acceptance', targetClassId: 'ac-testcase' }], properties: ['InvFunc'] },
+  { id: 'rel-20', ontologyId: 'ai-coding', name: 'hasTestRun', description: 'TestCase 的测试运行', endpoints: [{ sourceClassId: 'ac-testcase', targetClassId: 'ac-testrun' }], properties: ['InvFunc'] },
+  { id: 'rel-21', ontologyId: 'ai-coding', name: 'hasChecklist', description: 'Plan 的检查清单', endpoints: [{ sourceClassId: 'ac-plan', targetClassId: 'ac-checklist' }], properties: ['InvFunc'] },
+  { id: 'rel-22', ontologyId: 'ai-coding', name: 'hasCheckItem', description: 'Checklist 的检查项', endpoints: [{ sourceClassId: 'ac-checklist', targetClassId: 'ac-checkitem' }], properties: ['InvFunc'] },
+  { id: 'rel-23', ontologyId: 'ai-coding', name: 'hasCheckItem', description: 'Task 的检查项', endpoints: [{ sourceClassId: 'ac-task', targetClassId: 'ac-checkitem' }], properties: ['InvFunc'] },
+  { id: 'rel-24', ontologyId: 'ai-coding', name: 'hasBug', description: 'Task 的缺陷', endpoints: [{ sourceClassId: 'ac-task', targetClassId: 'ac-bug' }], properties: ['InvFunc'] },
+  { id: 'rel-25', ontologyId: 'ai-coding', name: 'hasBuild', description: 'JenkinsJob 触发构建', endpoints: [{ sourceClassId: 'ac-jenkinsjob', targetClassId: 'ac-jenkinsbuild' }], properties: ['InvFunc'] },
+  { id: 'rel-26', ontologyId: 'ai-coding', name: 'hasMetric', description: 'Measurement 的指标', endpoints: [{ sourceClassId: 'ac-measurement', targetClassId: 'ac-metric' }], properties: ['InvFunc'] },
+  { id: 'rel-27', ontologyId: 'ai-coding', name: 'hasDimension', description: 'Metric 的维度', endpoints: [{ sourceClassId: 'ac-metric', targetClassId: 'ac-dimension' }], properties: ['InvFunc'] },
+  { id: 'rel-28', ontologyId: 'ai-coding', name: 'hasCompliance', description: 'Analysis 的合规违规', endpoints: [{ sourceClassId: 'ac-analysis', targetClassId: 'ac-compliance' }], properties: ['InvFunc'] },
 ]
 
 // === AI Coding 本体的 Property 数据 ===
 
 const aiCodingProperties: Property[] = [
-  { id: 'prop-1', ontologyId: 'ai-coding', classId: 'ac-project', name: 'name', description: '项目名称', dataType: 'text', required: true },
-  { id: 'prop-2', ontologyId: 'ai-coding', classId: 'ac-project', name: 'description', description: '项目描述', dataType: 'text', required: false },
-  { id: 'prop-3', ontologyId: 'ai-coding', classId: 'ac-spec', name: 'title', description: '规格标题', dataType: 'text', required: true },
-  { id: 'prop-4', ontologyId: 'ai-coding', classId: 'ac-spec', name: 'status', description: '规格状态', dataType: 'text', required: true },
-  { id: 'prop-5', ontologyId: 'ai-coding', classId: 'ac-task', name: 'title', description: '任务标题', dataType: 'text', required: true },
-  { id: 'prop-6', ontologyId: 'ai-coding', classId: 'ac-task', name: 'priority', description: '优先级', dataType: 'text', required: false },
-  { id: 'prop-7', ontologyId: 'ai-coding', classId: 'ac-task', name: 'deadline', description: '截止日期', dataType: 'date', required: false },
-  { id: 'prop-8', ontologyId: 'ai-coding', classId: 'ac-bug', name: 'severity', description: '严重程度', dataType: 'text', required: true },
-  { id: 'prop-9', ontologyId: 'ai-coding', classId: 'ac-bug', name: 'reproducible', description: '是否可复现', dataType: 'boolean', required: false },
-  { id: 'prop-10', ontologyId: 'ai-coding', classId: 'ac-testcase', name: 'expectedResult', description: '预期结果', dataType: 'text', required: true },
-  { id: 'prop-11', ontologyId: 'ai-coding', classId: 'ac-measurement', name: 'value', description: '度量值', dataType: 'decimal', required: true },
-  { id: 'prop-12', ontologyId: 'ai-coding', classId: 'ac-measurement', name: 'unit', description: '单位', dataType: 'text', required: false },
-  { id: 'prop-13', ontologyId: 'ai-coding', classId: 'ac-contract', name: 'endpoint', description: '接口地址', dataType: 'text', required: true },
-  { id: 'prop-14', ontologyId: 'ai-coding', classId: 'ac-contract', name: 'method', description: '请求方法', dataType: 'text', required: true },
-  { id: 'prop-15', ontologyId: 'ai-coding', classId: 'ac-datamodel', name: 'schema', description: '数据模式', dataType: 'text', required: true },
+  { id: 'prop-1', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-project', required: true }], name: 'name', description: '项目名称', dataType: 'text' },
+  { id: 'prop-2', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-project', required: false }], name: 'description', description: '项目描述', dataType: 'text' },
+  { id: 'prop-3', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-spec', required: true }], name: 'title', description: '规格标题', dataType: 'text' },
+  { id: 'prop-4', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-spec', required: true }], name: 'status', description: '规格状态', dataType: 'text' },
+  { id: 'prop-5', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-task', required: true }], name: 'title', description: '任务标题', dataType: 'text' },
+  { id: 'prop-6', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-task', required: false }], name: 'priority', description: '优先级', dataType: 'text' },
+  { id: 'prop-7', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-task', required: false }], name: 'deadline', description: '截止日期', dataType: 'date' },
+  { id: 'prop-8', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-bug', required: true }], name: 'severity', description: '严重程度', dataType: 'text' },
+  { id: 'prop-9', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-bug', required: false }], name: 'reproducible', description: '是否可复现', dataType: 'boolean' },
+  { id: 'prop-10', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-testcase', required: true }], name: 'expectedResult', description: '预期结果', dataType: 'text' },
+  { id: 'prop-11', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-measurement', required: true }], name: 'value', description: '度量值', dataType: 'decimal' },
+  { id: 'prop-12', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-measurement', required: false }], name: 'unit', description: '单位', dataType: 'text' },
+  { id: 'prop-13', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-contract', required: true }], name: 'endpoint', description: '接口地址', dataType: 'text' },
+  { id: 'prop-14', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-contract', required: true }], name: 'method', description: '请求方法', dataType: 'text' },
+  { id: 'prop-15', ontologyId: 'ai-coding', bindings: [{ classId: 'ac-datamodel', required: true }], name: 'schema', description: '数据模式', dataType: 'text' },
 ]
 
 // === AI Coding 本体的 Instance 数据 ===
@@ -272,61 +272,61 @@ const foodFactoryClasses: OntologyClass[] = [
 
 const foodFactoryRelations: Relation[] = [
   // === 仓库 → 厂房 ===
-  { id: 'ff-rel-1', ontologyId: 'food-factory', name: 'belongsToFactory', description: '仓库属于厂房', sourceClassId: 'ff-warehouse', targetClassId: 'ff-factory', cardinality: 'N:1', properties: ['Functional'] },
+  { id: 'ff-rel-1', ontologyId: 'food-factory', name: 'belongsToFactory', description: '仓库属于厂房', endpoints: [{ sourceClassId: 'ff-warehouse', targetClassId: 'ff-factory' }], properties: ['Functional'] },
 
   // === 厂房 ↔ 流水线（平行边） ===
-  { id: 'ff-rel-2', ontologyId: 'food-factory', name: 'hasProductionLine', description: '厂房拥有流水线', sourceClassId: 'ff-factory', targetClassId: 'ff-prodline', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'ff-rel-2b', ontologyId: 'food-factory', name: 'managesLine', description: '厂房管理流水线', sourceClassId: 'ff-factory', targetClassId: 'ff-prodline', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'ff-rel-2c', ontologyId: 'food-factory', name: 'inspectsLine', description: '厂房巡检流水线', sourceClassId: 'ff-factory', targetClassId: 'ff-prodline', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-2', ontologyId: 'food-factory', name: 'hasProductionLine', description: '厂房拥有流水线', endpoints: [{ sourceClassId: 'ff-factory', targetClassId: 'ff-prodline' }], properties: ['InvFunc'] },
+  { id: 'ff-rel-2b', ontologyId: 'food-factory', name: 'managesLine', description: '厂房管理流水线', endpoints: [{ sourceClassId: 'ff-factory', targetClassId: 'ff-prodline' }], properties: ['InvFunc'] },
+  { id: 'ff-rel-2c', ontologyId: 'food-factory', name: 'inspectsLine', description: '厂房巡检流水线', endpoints: [{ sourceClassId: 'ff-factory', targetClassId: 'ff-prodline' }], properties: ['InvFunc'] },
 
   // === 流水线 → 班组 ===
-  { id: 'ff-rel-3', ontologyId: 'food-factory', name: 'assignedTeam', description: '流水线分配班组', sourceClassId: 'ff-prodline', targetClassId: 'ff-workteam', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-3', ontologyId: 'food-factory', name: 'assignedTeam', description: '流水线分配班组', endpoints: [{ sourceClassId: 'ff-prodline', targetClassId: 'ff-workteam' }], properties: ['InvFunc'] },
 
   // === 班组 ↔ 工人（平行边） ===
-  { id: 'ff-rel-4', ontologyId: 'food-factory', name: 'hasMember', description: '班组包含工人', sourceClassId: 'ff-workteam', targetClassId: 'ff-worker', cardinality: 'N:N', properties: [] },
-  { id: 'ff-rel-4b', ontologyId: 'food-factory', name: 'supervisedBy', description: '工人受组长监管', sourceClassId: 'ff-workteam', targetClassId: 'ff-worker', cardinality: 'N:1', properties: ['Functional'] },
+  { id: 'ff-rel-4', ontologyId: 'food-factory', name: 'hasMember', description: '班组包含工人', endpoints: [{ sourceClassId: 'ff-workteam', targetClassId: 'ff-worker' }], properties: [] },
+  { id: 'ff-rel-4b', ontologyId: 'food-factory', name: 'supervisedBy', description: '工人受组长监管', endpoints: [{ sourceClassId: 'ff-workteam', targetClassId: 'ff-worker' }], properties: ['Functional'] },
 
   // === 班组 → 排班计划 ===
-  { id: 'ff-rel-5', ontologyId: 'food-factory', name: 'hasSchedule', description: '班组排班计划', sourceClassId: 'ff-workteam', targetClassId: 'ff-shiftschedule', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-5', ontologyId: 'food-factory', name: 'hasSchedule', description: '班组排班计划', endpoints: [{ sourceClassId: 'ff-workteam', targetClassId: 'ff-shiftschedule' }], properties: ['InvFunc'] },
 
   // === 流水线 ↔ 生产工单（平行边） ===
-  { id: 'ff-rel-6', ontologyId: 'food-factory', name: 'executesOrder', description: '流水线执行生产工单', sourceClassId: 'ff-prodline', targetClassId: 'ff-prodorder', cardinality: '1:N', properties: ['InvFunc'] },
-  { id: 'ff-rel-6b', ontologyId: 'food-factory', name: 'reportsProgress', description: '流水线报工进度', sourceClassId: 'ff-prodline', targetClassId: 'ff-prodorder', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-6', ontologyId: 'food-factory', name: 'executesOrder', description: '流水线执行生产工单', endpoints: [{ sourceClassId: 'ff-prodline', targetClassId: 'ff-prodorder' }], properties: ['InvFunc'] },
+  { id: 'ff-rel-6b', ontologyId: 'food-factory', name: 'reportsProgress', description: '流水线报工进度', endpoints: [{ sourceClassId: 'ff-prodline', targetClassId: 'ff-prodorder' }], properties: ['InvFunc'] },
 
   // === 食品产品 → 配方 ===
-  { id: 'ff-rel-7', ontologyId: 'food-factory', name: 'hasRecipe', description: '食品包含配方', sourceClassId: 'ff-foodproduct', targetClassId: 'ff-recipe', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-7', ontologyId: 'food-factory', name: 'hasRecipe', description: '食品包含配方', endpoints: [{ sourceClassId: 'ff-foodproduct', targetClassId: 'ff-recipe' }], properties: ['InvFunc'] },
 
   // === 配方 → 配方明细 ===
-  { id: 'ff-rel-8', ontologyId: 'food-factory', name: 'hasRecipeItem', description: '配方包含配方明细', sourceClassId: 'ff-recipe', targetClassId: 'ff-recipeitem', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-8', ontologyId: 'food-factory', name: 'hasRecipeItem', description: '配方包含配方明细', endpoints: [{ sourceClassId: 'ff-recipe', targetClassId: 'ff-recipeitem' }], properties: ['InvFunc'] },
 
   // === 流水线 → 故障记录 ===
-  { id: 'ff-rel-9', ontologyId: 'food-factory', name: 'hasFaultRecord', description: '流水线故障记录', sourceClassId: 'ff-prodline', targetClassId: 'ff-faultrecord', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-9', ontologyId: 'food-factory', name: 'hasFaultRecord', description: '流水线故障记录', endpoints: [{ sourceClassId: 'ff-prodline', targetClassId: 'ff-faultrecord' }], properties: ['InvFunc'] },
 
   // === 质检 ↔ 生产工单（双向） ===
-  { id: 'ff-rel-10', ontologyId: 'food-factory', name: 'inspectedOrder', description: '质检记录对应的生产工单', sourceClassId: 'ff-quality', targetClassId: 'ff-prodorder', cardinality: 'N:1', properties: ['Functional'] },
-  { id: 'ff-rel-10b', ontologyId: 'food-factory', name: 'requiresInspection', description: '生产工单需要质检', sourceClassId: 'ff-prodorder', targetClassId: 'ff-quality', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-10', ontologyId: 'food-factory', name: 'inspectedOrder', description: '质检记录对应的生产工单', endpoints: [{ sourceClassId: 'ff-quality', targetClassId: 'ff-prodorder' }], properties: ['Functional'] },
+  { id: 'ff-rel-10b', ontologyId: 'food-factory', name: 'requiresInspection', description: '生产工单需要质检', endpoints: [{ sourceClassId: 'ff-prodorder', targetClassId: 'ff-quality' }], properties: ['InvFunc'] },
 
   // === 工人自关联（汇报关系） ===
-  { id: 'ff-rel-11', ontologyId: 'food-factory', name: 'reportsTo', description: '工人汇报给上级', sourceClassId: 'ff-worker', targetClassId: 'ff-worker', cardinality: 'N:1', properties: ['Functional'] },
+  { id: 'ff-rel-11', ontologyId: 'food-factory', name: 'reportsTo', description: '工人汇报给上级', endpoints: [{ sourceClassId: 'ff-worker', targetClassId: 'ff-worker' }], properties: ['Functional'] },
 
   // === 厂房 → 仓库（反向） ===
-  { id: 'ff-rel-12', ontologyId: 'food-factory', name: 'managesWarehouse', description: '厂房管理仓库', sourceClassId: 'ff-factory', targetClassId: 'ff-warehouse', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-12', ontologyId: 'food-factory', name: 'managesWarehouse', description: '厂房管理仓库', endpoints: [{ sourceClassId: 'ff-factory', targetClassId: 'ff-warehouse' }], properties: ['InvFunc'] },
 
   // === 食品产品 → 生产工单 ===
-  { id: 'ff-rel-13', ontologyId: 'food-factory', name: 'producedBy', description: '产品由工单生产', sourceClassId: 'ff-foodproduct', targetClassId: 'ff-prodorder', cardinality: '1:N', properties: ['InvFunc'] },
+  { id: 'ff-rel-13', ontologyId: 'food-factory', name: 'producedBy', description: '产品由工单生产', endpoints: [{ sourceClassId: 'ff-foodproduct', targetClassId: 'ff-prodorder' }], properties: ['InvFunc'] },
 ]
 
 const foodFactoryProperties: Property[] = [
-  { id: 'ff-prop-1', ontologyId: 'food-factory', classId: 'ff-factory', name: 'factoryName', description: '厂房名称', dataType: 'text', required: true },
-  { id: 'ff-prop-2', ontologyId: 'food-factory', classId: 'ff-factory', name: 'factoryAddress', description: '厂房地址', dataType: 'text', required: true },
-  { id: 'ff-prop-3', ontologyId: 'food-factory', classId: 'ff-warehouse', name: 'currentLoad', description: '当前存储量', dataType: 'decimal', required: false },
-  { id: 'ff-prop-4', ontologyId: 'food-factory', classId: 'ff-worker', name: 'contactPerson', description: '联系人', dataType: 'text', required: false },
-  { id: 'ff-prop-5', ontologyId: 'food-factory', classId: 'ff-worker', name: 'contactPhone', description: '联系电话', dataType: 'text', required: false },
-  { id: 'ff-prop-6', ontologyId: 'food-factory', classId: 'ff-prodorder', name: 'deadline', description: '交付截止日期', dataType: 'date', required: true },
-  { id: 'ff-prop-7', ontologyId: 'food-factory', classId: 'ff-prodorder', name: 'batchNumber', description: '批次号', dataType: 'integer', required: true },
-  { id: 'ff-prop-8', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: 'expiryDate', description: '原料过期日期', dataType: 'date', required: false },
-  { id: 'ff-prop-9', ontologyId: 'food-factory', classId: 'ff-prodline', name: 'isActive', description: '是否激活', dataType: 'boolean', required: false },
-  { id: 'ff-prop-10', ontologyId: 'food-factory', classId: 'ff-worker', name: 'deliveryLeadTime', description: '供应商交货前置时间', dataType: 'text', required: false },
+  { id: 'ff-prop-1', ontologyId: 'food-factory', bindings: [{ classId: 'ff-factory', required: true }], name: 'factoryName', description: '厂房名称', dataType: 'text' },
+  { id: 'ff-prop-2', ontologyId: 'food-factory', bindings: [{ classId: 'ff-factory', required: true }], name: 'factoryAddress', description: '厂房地址', dataType: 'text' },
+  { id: 'ff-prop-3', ontologyId: 'food-factory', bindings: [{ classId: 'ff-warehouse', required: false }], name: 'currentLoad', description: '当前存储量', dataType: 'decimal' },
+  { id: 'ff-prop-4', ontologyId: 'food-factory', bindings: [{ classId: 'ff-worker', required: false }], name: 'contactPerson', description: '联系人', dataType: 'text' },
+  { id: 'ff-prop-5', ontologyId: 'food-factory', bindings: [{ classId: 'ff-worker', required: false }], name: 'contactPhone', description: '联系电话', dataType: 'text' },
+  { id: 'ff-prop-6', ontologyId: 'food-factory', bindings: [{ classId: 'ff-prodorder', required: true }], name: 'deadline', description: '交付截止日期', dataType: 'date' },
+  { id: 'ff-prop-7', ontologyId: 'food-factory', bindings: [{ classId: 'ff-prodorder', required: true }], name: 'batchNumber', description: '批次号', dataType: 'integer' },
+  { id: 'ff-prop-8', ontologyId: 'food-factory', bindings: [{ classId: 'ff-recipeitem', required: false }], name: 'expiryDate', description: '原料过期日期', dataType: 'date' },
+  { id: 'ff-prop-9', ontologyId: 'food-factory', bindings: [{ classId: 'ff-prodline', required: false }], name: 'isActive', description: '是否激活', dataType: 'boolean' },
+  { id: 'ff-prop-10', ontologyId: 'food-factory', bindings: [{ classId: 'ff-worker', required: false }], name: 'deliveryLeadTime', description: '供应商交货前置时间', dataType: 'text' },
 ]
 
 const foodFactoryInstances: Instance[] = [
@@ -395,12 +395,49 @@ const foodFactoryInstances: Instance[] = [
   { id: 'ff-inst-qc-3', ontologyId: 'food-factory', classId: 'ff-quality', name: '虾片抽检-20260622', description: '虾片抽检 5 袋，检测项目：膨化度、含油率、过氧化值，含油率超标 0.5%，判定不合格', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-10', targetInstanceId: 'ff-inst-po-3' }], createdAt: '2026-06-22', updatedAt: '2026-06-22' },
 ]
 
+// === 推理规则模拟数据 ===
+
+const aiCodingInferenceRules = [
+  {
+    id: 'ir-1', ontologyId: 'ai-coding', name: '高价值需求判定', description: '成本低、周期短、收益高的需求为高价值',
+    priority: 1, classId: 'ac-spec',
+    conditions: [
+      { id: 'irc-1', propertyId: 'prop-3', operator: 'eq' as const, value: '高' },
+    ],
+    conclusions: [
+      { id: 'ire-1', type: 'classify' as const, targetClassId: 'ac-feature', value: '高价值' },
+    ],
+  },
+  {
+    id: 'ir-2', ontologyId: 'ai-coding', name: '紧急任务标记', description: '优先级为高的任务自动标记为紧急',
+    priority: 2, classId: 'ac-task',
+    conditions: [
+      { id: 'irc-2', propertyId: 'prop-6', operator: 'eq' as const, value: 'high' },
+    ],
+    conclusions: [
+      { id: 'ire-2', type: 'setProperty' as const, propertyId: 'prop-5', value: 'URGENT' },
+    ],
+  },
+  {
+    id: 'ir-3', ontologyId: 'ai-coding', name: '严重缺陷分类', description: '严重程度为 critical 的可复现缺陷归类为阻塞性问题',
+    priority: 3, classId: 'ac-bug',
+    conditions: [
+      { id: 'irc-3', propertyId: 'prop-8', operator: 'eq' as const, value: 'critical' },
+      { id: 'irc-4', propertyId: 'prop-9', operator: 'eq' as const, value: 'true' },
+    ],
+    conclusions: [
+      { id: 'ire-3', type: 'classify' as const, targetClassId: 'ac-compliance', value: '阻塞' },
+    ],
+  },
+]
+
 // === 导出：按本体 ID 获取数据 ===
 
-function enrichClass(c: Omit<OntologyClass, 'isAbstract' | 'isDeprecated' | 'createdAt' | 'updatedAt'> & Partial<OntologyClass>): OntologyClass {
+function enrichClass(c: Omit<OntologyClass, 'isAbstract' | 'isDeprecated' | 'disjointClassIds' | 'createdAt' | 'updatedAt'> & Partial<OntologyClass>): OntologyClass {
   return {
     isAbstract: false,
     isDeprecated: false,
+    disjointClassIds: [],
     createdAt: '2025-01-15',
     updatedAt: '2026-04-20',
     ...c,
@@ -420,7 +457,13 @@ export function getMockRelations(ontologyId: string): Relation[] {
     'ai-coding': aiCodingRelations,
     'food-factory': foodFactoryRelations,
   }
-  return map[ontologyId] ?? []
+  return (map[ontologyId] ?? []).map((r) => ({
+    inverseRelationId: undefined,
+    domainClassIds: [],
+    rangeClassIds: [],
+    endpoints: r.endpoints || [{ sourceClassId: (r as any).sourceClassId, targetClassId: (r as any).targetClassId }],
+    ...r,
+  }))
 }
 
 export function getMockProperties(ontologyId: string): Property[] {
@@ -428,13 +471,23 @@ export function getMockProperties(ontologyId: string): Property[] {
     'ai-coding': aiCodingProperties,
     'food-factory': foodFactoryProperties,
   }
-  return map[ontologyId] ?? []
+  return (map[ontologyId] ?? []).map((p: any) => ({
+    ...p,
+    bindings: p.bindings || (p.classId ? [{ classId: p.classId, required: p.required || false }] : []),
+  }))
 }
 
 export function getMockInstances(ontologyId: string): Instance[] {
   const map: Record<string, Instance[]> = {
     'ai-coding': aiCodingInstances,
     'food-factory': foodFactoryInstances,
+  }
+  return map[ontologyId] ?? []
+}
+
+export function getMockInferenceRules(ontologyId: string): InferenceRule[] {
+  const map: Record<string, InferenceRule[]> = {
+    'ai-coding': aiCodingInferenceRules,
   }
   return map[ontologyId] ?? []
 }
@@ -451,7 +504,7 @@ function computeGraphState(classes: OntologyClass[], relations: Relation[]): Gra
   g.setDefaultEdgeLabel(() => ({}))
 
   classes.forEach((c) => g.setNode(c.id, { width: NODE_WIDTH, height: NODE_HEIGHT }))
-  relations.forEach((r) => g.setEdge(r.sourceClassId, r.targetClassId))
+  relations.forEach((r) => g.setEdge(r.endpoints[0].sourceClassId, r.endpoints[0].targetClassId))
 
   dagre.layout(g)
 
@@ -472,7 +525,7 @@ function computeGraphState(classes: OntologyClass[], relations: Relation[]): Gra
     x: 400 + (Math.random() - 0.5) * 100,
     y: 300 + (Math.random() - 0.5) * 100,
   }))
-  const simLinks = relations.map((r) => ({ source: r.sourceClassId, target: r.targetClassId }))
+  const simLinks = relations.map((r) => ({ source: r.endpoints[0].sourceClassId, target: r.endpoints[0].targetClassId }))
   forceSimulation(simNodes)
     .force('link', forceLink(simLinks).id((d: any) => d.id).distance(120))
     .force('charge', forceManyBody().strength(-400))

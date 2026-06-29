@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import type { Ontology, OntologyClass, Relation, Property, Instance, InstanceFilter, GraphState } from '@/types'
-import { mockOntologies, getMockClasses, getMockRelations, getMockProperties, getMockInstances } from '@/lib/mock-data'
+import type { Ontology, OntologyClass, Relation, Property, Instance, InstanceFilter, GraphState, InferenceRule } from '@/types'
+import { mockOntologies, getMockClasses, getMockRelations, getMockProperties, getMockInstances, getMockInferenceRules } from '@/lib/mock-data'
 
 const GRAPH_STATE_KEY = 'ontology-graph-state'
 const USER_DATA_KEY = 'ontology-user-data'
@@ -24,6 +24,7 @@ interface UserData {
   classes: OntologyClass[]
   relations: Relation[]
   properties: Property[]
+  inferenceRules: InferenceRule[]
 }
 
 function saveOntologyData(ontologyId: string, data: Partial<UserData>) {
@@ -50,6 +51,7 @@ interface OntologyStore {
   relations: Relation[]
   properties: Property[]
   instances: Instance[]
+  inferenceRules: InferenceRule[]
 
   // 选择态
   selectedClassId: string | null
@@ -90,6 +92,9 @@ interface OntologyStore {
   addRelation: (data: Omit<Relation, 'id'>) => string
   updateRelation: (id: string, data: Partial<Omit<Relation, 'id'>>) => void
   deleteRelation: (id: string) => void
+  addInferenceRule: (data: Omit<InferenceRule, 'id'>) => string
+  updateInferenceRule: (id: string, data: Partial<Omit<InferenceRule, 'id'>>) => void
+  deleteInferenceRule: (id: string) => void
   saveOntology: (ontologyId: string) => void
 }
 
@@ -109,6 +114,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   relations: [],
   properties: [],
   instances: [],
+  inferenceRules: [],
 
   selectedClassId: null,
   selectedInstanceId: null,
@@ -126,12 +132,31 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
 
   selectOntology: (id: string) => {
     const saved = loadUserData()[id]
+    // 迁移旧数据：没有 endpoints 的 Relation 转换为新格式
+    const migratedRelations = saved?.relations
+      ? saved.relations.map((r: any) => ({
+          ...r,
+          endpoints: r.endpoints || (r.sourceClassId && r.targetClassId
+            ? [{ sourceClassId: r.sourceClassId, targetClassId: r.targetClassId }]
+            : []),
+          domainClassIds: r.domainClassIds || [],
+          rangeClassIds: r.rangeClassIds || [],
+        }))
+      : undefined
+    // 迁移旧数据：classId/required → bindings
+    const migratedProperties = saved?.properties
+      ? saved.properties.map((p: any) => ({
+          ...p,
+          bindings: p.bindings || (p.classId ? [{ classId: p.classId, required: p.required || false, defaultValue: p.defaultValue, constraints: p.constraints }] : p.classIds ? p.classIds.map((cid: string) => ({ classId: cid, required: p.required || false, defaultValue: p.defaultValue, constraints: p.constraints })) : []),
+        }))
+      : undefined
     set({
       currentOntologyId: id,
       classes: saved?.classes ? saved.classes : getMockClasses(id),
-      relations: saved?.relations ? saved.relations : getMockRelations(id),
-      properties: saved?.properties ? saved.properties : getMockProperties(id),
+      relations: migratedRelations || getMockRelations(id),
+      properties: migratedProperties || getMockProperties(id),
       instances: getMockInstances(id),
+      inferenceRules: saved?.inferenceRules ? saved.inferenceRules : getMockInferenceRules(id),
       selectedClassId: null,
       selectedInstanceId: null,
       instanceFilters: { ...defaultFilters },
@@ -180,6 +205,25 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   deleteRelation: (id: string) =>
     set((state) => ({
       relations: state.relations.filter((r) => r.id !== id),
+      isDirty: true,
+    })),
+
+  addInferenceRule: (data) => {
+    const state = get()
+    const id = `${state.currentOntologyId}-ir-${Date.now()}`
+    set({ inferenceRules: [...state.inferenceRules, { ...data, id }], isDirty: true })
+    return id
+  },
+
+  updateInferenceRule: (id, data) =>
+    set((state) => ({
+      inferenceRules: state.inferenceRules.map((r) => (r.id === id ? { ...r, ...data } : r)),
+      isDirty: true,
+    })),
+
+  deleteInferenceRule: (id) =>
+    set((state) => ({
+      inferenceRules: state.inferenceRules.filter((r) => r.id !== id),
       isDirty: true,
     })),
 
@@ -258,6 +302,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
       classes: state.classes,
       relations: state.relations,
       properties: state.properties,
+      inferenceRules: state.inferenceRules,
     })
     // 同时保存图状态
     const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {} }

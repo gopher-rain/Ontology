@@ -8,6 +8,7 @@ import PropertiesPage from '@/pages/PropertiesPage'
 import InstancesPage from '@/pages/InstancesPage'
 import InstancesListPage from '@/pages/InstancesListPage'
 import ActionTypesPlaceholder from '@/pages/ActionTypesPlaceholder'
+import InferenceRulesPage from '@/pages/InferenceRulesPage'
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/ontologies/:id/instances" element={<InstancesPage />} />
           <Route path="/ontologies/:id/instances/list" element={<InstancesListPage />} />
           <Route path="/ontologies/:id/action-types" element={<ActionTypesPlaceholder />} />
+          <Route path="/ontologies/:id/inference-rules" element={<InferenceRulesPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

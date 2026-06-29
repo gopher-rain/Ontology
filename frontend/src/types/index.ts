@@ -35,8 +35,15 @@ export interface OntologyClass {
   borderStyle?: 'solid' | 'dashed'
   versionInfo?: string
   seeAlso?: string
+  restrictions: ClassRestriction[]
+  disjointClassIds: string[]
   createdAt: string
   updatedAt: string
+}
+
+export interface RelationEndpoint {
+  sourceClassId: string
+  targetClassId: string
 }
 
 export interface Relation {
@@ -44,24 +51,86 @@ export interface Relation {
   ontologyId: string
   name: string
   description: string
-  sourceClassId: string
-  targetClassId: string
-  cardinality: Cardinality
+  endpoints: RelationEndpoint[]
   properties: RelationProperty[]
+  inverseRelationId?: string
+  domainClassIds: string[]
+  rangeClassIds: string[]
 }
 
-export type Cardinality = '1:1' | '1:N' | 'N:1' | 'N:N'
 export type RelationProperty = 'Functional' | 'InvFunc' | 'Transitive' | 'Symmetric' | 'Asymmetric' | 'Reflexive'
+
+// === 类级限制（Class Restrictions） ===
+
+export type RestrictionType =
+  | 'someValuesFrom'     // ∃ — 至少关联一个指定类型的实例
+  | 'allValuesFrom'      // ∀ — 关联的实例必须都是指定类型
+  | 'minCardinality'     // ≥ — 关联的实例至少 N 个
+  | 'maxCardinality'     // ≤ — 关联的实例最多 N 个
+  | 'exactCardinality'   // = — 关联的实例恰好 N 个
+  | 'hasValue'           // ∋ — 关联的实例必须包含指定值
+
+export const RESTRICTION_TYPE_LABELS: Record<RestrictionType, string> = {
+  someValuesFrom: '存在性 (some)',
+  allValuesFrom: '全称性 (only)',
+  minCardinality: '最少基数 (min)',
+  maxCardinality: '最多基数 (max)',
+  exactCardinality: '精确基数 (exactly)',
+  hasValue: '固定值 (has)',
+}
+
+export interface ClassRestriction {
+  id: string
+  type: RestrictionType
+  relationId: string         // 关系 ID
+  targetClassId?: string     // 目标类 ID（someValuesFrom / allValuesFrom）
+  cardinality?: number       // 基数（minCardinality / maxCardinality / exactCardinality）
+  value?: string             // 固定值（hasValue）
+}
+
+// === 决策规则（Decision Rules） ===
+
+export type RuleOperator = 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'notContains' | 'between'
+
+export const RULE_OPERATOR_LABELS: Record<RuleOperator, string> = {
+  eq: '等于',
+  neq: '不等于',
+  gt: '大于',
+  gte: '大于等于',
+  lt: '小于',
+  lte: '小于等于',
+  contains: '包含',
+  notContains: '不包含',
+  between: '介于',
+}
+
+export interface PropertyConstraint {
+  minLength?: number
+  maxLength?: number
+  pattern?: string
+  minValue?: number
+  maxValue?: number
+  enumValues?: string[]
+  minDate?: string
+  maxDate?: string
+}
+
+// === 属性类绑定 ===
+
+export interface PropertyClassBinding {
+  classId: string
+  required: boolean
+  defaultValue?: string
+  constraints?: PropertyConstraint
+}
 
 export interface Property {
   id: string
   ontologyId: string
-  classId: string
   name: string
   description: string
   dataType: DataType
-  required: boolean
-  defaultValue?: string
+  bindings: PropertyClassBinding[]
 }
 
 export type DataType =
@@ -174,4 +243,33 @@ export interface InstanceFilter {
   labelThreshold: number
   forceLinkDistance: number
   forceRepulsion: number
+}
+
+// === 推理规则（Inference Rules / SWRL） ===
+
+export interface InferenceCondition {
+  id: string
+  propertyId: string
+  operator: RuleOperator
+  value: string
+  value2?: string   // between 的第二个值
+}
+
+export interface InferenceConclusion {
+  id: string
+  type: 'classify' | 'setProperty'
+  targetClassId?: string   // classify 的目标类
+  propertyId?: string      // setProperty 的目标属性
+  value: string
+}
+
+export interface InferenceRule {
+  id: string
+  ontologyId: string
+  name: string
+  description: string
+  priority: number
+  classId: string          // 规则适用的主体类
+  conditions: InferenceCondition[]
+  conclusions: InferenceConclusion[]
 }

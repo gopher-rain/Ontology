@@ -70,6 +70,7 @@ export function AppSidebar() {
         { title: 'Properties', url: `/ontologies/${id}/properties`, icon: List },
         { title: 'Instances', url: `/ontologies/${id}/instances`, icon: Layers },
         { title: 'Action Types', url: `/ontologies/${id}/action-types`, icon: Zap },
+        { title: 'Inference Rules', url: `/ontologies/${id}/inference-rules`, icon: Brain },
       ],
     },
     {

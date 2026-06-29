@@ -30,8 +30,9 @@ import { Separator } from '@/components/ui/separator'
 import { IconPicker } from '@/components/IconPicker'
 import { ColorPicker } from '@/components/ColorPicker'
 import { DATA_TYPE_LABELS } from '@/types'
-import type { DataType } from '@/types'
-import { Plus, Info, Settings, ListPlus, Trash2 } from 'lucide-react'
+import type { DataType, PropertyConstraint, RestrictionType, ClassRestriction } from '@/types'
+import { RESTRICTION_TYPE_LABELS } from '@/types'
+import { Plus, Info, Settings, ListPlus, Trash2, SlidersHorizontal, ShieldCheck } from 'lucide-react'
 
 interface Props {
   open: boolean
@@ -42,9 +43,11 @@ interface Props {
 export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
   const { id } = useParams<{ id: string }>()
   const classes = useOntologyStore((s) => s.classes)
+  const relations = useOntologyStore((s) => s.relations)
   const addClass = useOntologyStore((s) => s.addClass)
   const updateClass = useOntologyStore((s) => s.updateClass)
   const addProperty = useOntologyStore((s) => s.addProperty)
+  const updateProperty = useOntologyStore((s) => s.updateProperty)
   const storeProperties = useOntologyStore((s) => s.properties)
 
   const isEditMode = !!classId
@@ -61,6 +64,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
   const [borderStyle, setBorderStyle] = useState<'solid' | 'dashed'>('solid')
   const [versionInfo, setVersionInfo] = useState('')
   const [seeAlso, setSeeAlso] = useState('')
+  const [disjointClassIds, setDisjointClassIds] = useState<string[]>([])
 
   // 属性相关状态
   interface TempProperty {
@@ -70,6 +74,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
     dataType: string
     required: boolean
     defaultValue: string
+    constraints: PropertyConstraint
   }
   const [tempProperties, setTempProperties] = useState<TempProperty[]>([])
 
@@ -81,6 +86,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
       dataType: 'text',
       required: false,
       defaultValue: '',
+      constraints: {},
     }])
   }
 
@@ -90,6 +96,40 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
 
   const removeTempProperty = (key: string) => {
     setTempProperties(tempProperties.filter((p) => p.key !== key))
+    setExpandedConstraintKey(null)
+  }
+
+  // 约束编辑弹窗状态
+  const [expandedConstraintKey, setExpandedConstraintKey] = useState<string | null>(null)
+
+  // 类级限制状态
+  interface TempRestriction {
+    key: string
+    type: RestrictionType
+    relationId: string
+    targetClassId: string
+    cardinality: string
+    value: string
+  }
+  const [tempRestrictions, setTempRestrictions] = useState<TempRestriction[]>([])
+
+  const addTempRestriction = () => {
+    setTempRestrictions([...tempRestrictions, {
+      key: `restr-${Date.now()}`,
+      type: 'someValuesFrom',
+      relationId: '',
+      targetClassId: '',
+      cardinality: '',
+      value: '',
+    }])
+  }
+
+  const updateTempRestriction = (key: string, updates: Partial<TempRestriction>) => {
+    setTempRestrictions(tempRestrictions.map((r) => (r.key === key ? { ...r, ...updates } : r)))
+  }
+
+  const removeTempRestriction = (key: string) => {
+    setTempRestrictions(tempRestrictions.filter((r) => r.key !== key))
   }
 
   useEffect(() => {
@@ -105,7 +145,18 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
       setBorderStyle(editingClass.borderStyle || 'solid')
       setVersionInfo(editingClass.versionInfo || '')
       setSeeAlso(editingClass.seeAlso || '')
+      setDisjointClassIds(editingClass.disjointClassIds || [])
       setTempProperties([])
+      setTempRestrictions(
+        (editingClass.restrictions || []).map((r) => ({
+          key: r.id,
+          type: r.type,
+          relationId: r.relationId,
+          targetClassId: r.targetClassId || '',
+          cardinality: r.cardinality?.toString() || '',
+          value: r.value || '',
+        }))
+      )
     }
   }, [editingClass])
 
@@ -113,18 +164,40 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
     if (!name.trim() || !description.trim() || !id) return
 
     if (isEditMode && classId) {
-      const newPropIds = tempProperties.map((p) =>
-        addProperty({
+      const newPropIds = tempProperties.map((p) => {
+        // 已有属性：追加绑定
+        const existing = storeProperties.find((sp) => sp.name === p.name.trim())
+        if (existing && existing.name) {
+          const newBinding = { classId, required: p.required, defaultValue: p.defaultValue.trim() || undefined, constraints: Object.keys(p.constraints).length > 0 ? { ...p.constraints } : undefined }
+          updateProperty(existing.id, { bindings: [...existing.bindings, newBinding] })
+          return existing.id
+        }
+        // 新属性
+        return addProperty({
           ontologyId: id,
-          classId,
+          bindings: [{ classId, required: p.required, defaultValue: p.defaultValue.trim() || undefined, constraints: Object.keys(p.constraints).length > 0 ? { ...p.constraints } : undefined }],
           name: p.name.trim(),
           description: p.description.trim(),
           dataType: p.dataType as any,
-          required: p.required,
-          defaultValue: p.defaultValue.trim() || undefined,
         })
-      )
+      })
       const existingPropIds = editingClass?.properties || []
+      const newRestrictions: ClassRestriction[] = tempRestrictions
+        .filter((r) => r.relationId)
+        .map((r) => {
+          const base = {
+            id: r.key,
+            type: r.type,
+            relationId: r.relationId,
+          }
+          if (r.type === 'someValuesFrom' || r.type === 'allValuesFrom') {
+            return { ...base, targetClassId: r.targetClassId || undefined }
+          }
+          if (r.type === 'minCardinality' || r.type === 'maxCardinality' || r.type === 'exactCardinality') {
+            return { ...base, cardinality: r.cardinality ? Number(r.cardinality) : undefined }
+          }
+          return { ...base, value: r.value || undefined }
+        })
       updateClass(classId, {
         name: name.trim(),
         label: label.trim() || undefined,
@@ -137,21 +210,43 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
         borderStyle,
         versionInfo: versionInfo.trim() || undefined,
         seeAlso: seeAlso.trim() || undefined,
+        disjointClassIds,
         properties: [...existingPropIds, ...newPropIds],
+        restrictions: newRestrictions,
       })
     } else {
       const classId2 = `${id}-class-${Date.now()}`
-      const newPropIds = tempProperties.map((p) =>
-        addProperty({
+      const newPropIds = tempProperties.map((p) => {
+        const existing = storeProperties.find((sp) => sp.name === p.name.trim())
+        if (existing && existing.name) {
+          const newBinding = { classId: classId2, required: p.required, defaultValue: p.defaultValue.trim() || undefined, constraints: Object.keys(p.constraints).length > 0 ? { ...p.constraints } : undefined }
+          updateProperty(existing.id, { bindings: [...existing.bindings, newBinding] })
+          return existing.id
+        }
+        return addProperty({
           ontologyId: id,
-          classId: classId2,
+          bindings: [{ classId: classId2, required: p.required, defaultValue: p.defaultValue.trim() || undefined, constraints: Object.keys(p.constraints).length > 0 ? { ...p.constraints } : undefined }],
           name: p.name.trim(),
           description: p.description.trim(),
           dataType: p.dataType as any,
-          required: p.required,
-          defaultValue: p.defaultValue.trim() || undefined,
         })
-      )
+      })
+      const newRestrictions: ClassRestriction[] = tempRestrictions
+        .filter((r) => r.relationId)
+        .map((r) => {
+          const base = {
+            id: r.key,
+            type: r.type,
+            relationId: r.relationId,
+          }
+          if (r.type === 'someValuesFrom' || r.type === 'allValuesFrom') {
+            return { ...base, targetClassId: r.targetClassId || undefined }
+          }
+          if (r.type === 'minCardinality' || r.type === 'maxCardinality' || r.type === 'exactCardinality') {
+            return { ...base, cardinality: r.cardinality ? Number(r.cardinality) : undefined }
+          }
+          return { ...base, value: r.value || undefined }
+        })
       addClass({
         ontologyId: id,
         name: name.trim(),
@@ -166,6 +261,8 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
         borderStyle,
         versionInfo: versionInfo.trim() || undefined,
         seeAlso: seeAlso.trim() || undefined,
+        disjointClassIds,
+        restrictions: newRestrictions,
       })
     }
 
@@ -185,7 +282,13 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
     setBorderStyle('solid')
     setVersionInfo('')
     setSeeAlso('')
+    setDisjointClassIds([])
     setTempProperties([])
+    setExpandedConstraintKey(null)
+    setTempRestrictions([])
+    setStateMachinePropId('')
+    setTempStates([])
+    setTempTransitions([])
   }
 
   const handleOpenChange = (open: boolean) => {
@@ -211,7 +314,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
         </DialogHeader>
 
         <Tabs defaultValue="basic" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-bg-tertiary">
+          <TabsList className="grid w-full grid-cols-4 bg-bg-tertiary">
             <TabsTrigger value="basic" className="gap-1.5 text-xs">
               <Info className="h-3.5 w-3.5" />
               基本信息
@@ -219,6 +322,10 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
             <TabsTrigger value="properties" className="gap-1.5 text-xs">
               <ListPlus className="h-3.5 w-3.5" />
               属性
+            </TabsTrigger>
+            <TabsTrigger value="restrictions" className="gap-1.5 text-xs">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              限制
             </TabsTrigger>
             <TabsTrigger value="advanced" className="gap-1.5 text-xs">
               <Settings className="h-3.5 w-3.5" />
@@ -352,6 +459,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                       <th className="px-3 py-2 text-center font-medium text-text-muted w-14">必填</th>
                       <th className="px-3 py-2 text-left font-medium text-text-muted">默认值</th>
                       <th className="px-3 py-2 text-left font-medium text-text-muted">注释</th>
+                      <th className="px-3 py-2 text-center font-medium text-text-muted w-16">约束</th>
                       <th className="px-3 py-2 text-center font-medium text-text-muted w-10"></th>
                     </tr>
                   </thead>
@@ -360,12 +468,35 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                     {tempProperties.map((p) => (
                       <tr key={p.key} className="border-b border-border last:border-0">
                         <td className="px-3 py-1.5">
-                          <Input
+                          <Select
                             value={p.name}
-                            onChange={(e) => updateTempProperty(p.key, { name: e.target.value })}
-                            className="h-7 border-0 bg-transparent text-text-primary font-mono text-xs px-0 focus-visible:ring-0"
-                            placeholder="属性名"
-                          />
+                            onValueChange={(v) => {
+                              if (v === '__new__') {
+                                updateTempProperty(p.key, { name: '' })
+                                return
+                              }
+                              const existing = storeProperties.find((sp) => sp.name === v)
+                              if (existing) {
+                                updateTempProperty(p.key, {
+                                  name: existing.name,
+                                  dataType: existing.dataType,
+                                  description: existing.description,
+                                })
+                              }
+                            }}
+                          >
+                            <SelectTrigger className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 min-w-[120px] focus:ring-0">
+                              <SelectValue placeholder="选择属性" />
+                            </SelectTrigger>
+                            <SelectContent className="border-border bg-bg-tertiary">
+                              {[...new Map(storeProperties.map((sp) => [sp.name, sp])).values()].map((sp) => (
+                                <SelectItem key={sp.id} value={sp.name}>
+                                  {sp.name}
+                                  <span className="text-text-muted ml-2">({DATA_TYPE_LABELS[sp.dataType as DataType] || sp.dataType})</span>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </td>
                         <td className="px-3 py-1.5">
                           <Select
@@ -435,6 +566,15 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                             placeholder="注释"
                           />
                         </td>
+                        <td className="px-3 py-1.5 text-center relative">
+                          <button
+                            onClick={() => setExpandedConstraintKey(expandedConstraintKey === p.key ? null : p.key)}
+                            className={`rounded p-0.5 ${Object.keys(p.constraints).length > 0 ? 'text-accent-purple' : 'text-text-muted hover:text-text-secondary'}`}
+                            title="约束条件"
+                          >
+                            <SlidersHorizontal className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
                         <td className="px-3 py-1.5 text-center">
                           <button
                             onClick={() => removeTempProperty(p.key)}
@@ -448,6 +588,136 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                   </tbody>
                 </table>
               </div>
+
+              {/* 约束编辑弹窗 */}
+              {expandedConstraintKey && (() => {
+                const prop = tempProperties.find((p) => p.key === expandedConstraintKey)
+                if (!prop) return null
+                const c = prop.constraints
+                const dt = prop.dataType
+                const setC = (updates: Partial<PropertyConstraint>) =>
+                  updateTempProperty(prop.key, { constraints: { ...c, ...updates } })
+
+                return (
+                  <div className="rounded-lg border border-accent-purple/30 bg-bg-tertiary p-3 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-accent-purple" />
+                      <span className="text-xs font-medium text-accent-purple">
+                        约束条件 — {prop.name || '(未命名属性)'}
+                      </span>
+                      <span className="text-[10px] text-text-muted ml-auto">
+                        {DATA_TYPE_LABELS[dt as DataType] || dt}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      {/* 文本类型约束 */}
+                      {dt === 'text' && (
+                        <>
+                          <div className="space-y-1">
+                            <label className="text-[10px] text-text-muted">最小长度</label>
+                            <Input
+                              type="number"
+                              value={c.minLength ?? ''}
+                              onChange={(e) => setC({ minLength: e.target.value ? Number(e.target.value) : undefined })}
+                              className="h-7 border-border bg-bg-secondary text-text-primary text-xs"
+                              placeholder="不限"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[10px] text-text-muted">最大长度</label>
+                            <Input
+                              type="number"
+                              value={c.maxLength ?? ''}
+                              onChange={(e) => setC({ maxLength: e.target.value ? Number(e.target.value) : undefined })}
+                              className="h-7 border-border bg-bg-secondary text-text-primary text-xs"
+                              placeholder="不限"
+                            />
+                          </div>
+                          <div className="col-span-2 space-y-1">
+                            <label className="text-[10px] text-text-muted">正则模式</label>
+                            <Input
+                              value={c.pattern ?? ''}
+                              onChange={(e) => setC({ pattern: e.target.value || undefined })}
+                              className="h-7 border-border bg-bg-secondary text-text-primary font-mono text-xs"
+                              placeholder="例如：^[a-zA-Z0-9_]+$"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      {/* 数值类型约束 */}
+                      {(dt === 'integer' || dt === 'decimal') && (
+                        <>
+                          <div className="space-y-1">
+                            <label className="text-[10px] text-text-muted">最小值</label>
+                            <Input
+                              type="number"
+                              step={dt === 'integer' ? '1' : '0.01'}
+                              value={c.minValue ?? ''}
+                              onChange={(e) => setC({ minValue: e.target.value ? Number(e.target.value) : undefined })}
+                              className="h-7 border-border bg-bg-secondary text-text-primary text-xs"
+                              placeholder="不限"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[10px] text-text-muted">最大值</label>
+                            <Input
+                              type="number"
+                              step={dt === 'integer' ? '1' : '0.01'}
+                              value={c.maxValue ?? ''}
+                              onChange={(e) => setC({ maxValue: e.target.value ? Number(e.target.value) : undefined })}
+                              className="h-7 border-border bg-bg-secondary text-text-primary text-xs"
+                              placeholder="不限"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      {/* 日期类型约束 */}
+                      {(dt === 'date' || dt === 'datetime') && (
+                        <>
+                          <div className="space-y-1">
+                            <label className="text-[10px] text-text-muted">最早日期</label>
+                            <Input
+                              type={dt === 'date' ? 'date' : 'datetime-local'}
+                              value={c.minDate ?? ''}
+                              onChange={(e) => setC({ minDate: e.target.value || undefined })}
+                              className="h-7 border-border bg-bg-secondary text-text-primary text-xs"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[10px] text-text-muted">最晚日期</label>
+                            <Input
+                              type={dt === 'date' ? 'date' : 'datetime-local'}
+                              value={c.maxDate ?? ''}
+                              onChange={(e) => setC({ maxDate: e.target.value || undefined })}
+                              className="h-7 border-border bg-bg-secondary text-text-primary text-xs"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      {/* 枚举值（所有类型通用） */}
+                      <div className="col-span-2 space-y-1">
+                        <label className="text-[10px] text-text-muted">
+                          枚举值（逗号分隔，留空表示不限）
+                        </label>
+                        <Input
+                          value={c.enumValues?.join(', ') ?? ''}
+                          onChange={(e) => {
+                            const raw = e.target.value
+                            const values = raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : undefined
+                            setC({ enumValues: values })
+                          }}
+                          className="h-7 border-border bg-bg-secondary text-text-primary text-xs"
+                          placeholder="例如：草稿, 审核中, 已发布"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )
+              })()}
 
               {tempProperties.length === 0 && (
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-8 text-center">
@@ -468,6 +738,149 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                 添加属性
               </Button>
             </TabsContent>
+
+            <TabsContent value="restrictions" className="mt-4 space-y-3">
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border bg-bg-tertiary">
+                      <th className="px-3 py-2 text-left font-medium text-text-muted">类型</th>
+                      <th className="px-3 py-2 text-left font-medium text-text-muted">关系</th>
+                      <th className="px-3 py-2 text-left font-medium text-text-muted">约束值</th>
+                      <th className="px-3 py-2 text-center font-medium text-text-muted w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tempRestrictions.map((r) => {
+                      const needsTarget = r.type === 'someValuesFrom' || r.type === 'allValuesFrom'
+                      const needsCardinality = r.type === 'minCardinality' || r.type === 'maxCardinality' || r.type === 'exactCardinality'
+                      const needsValue = r.type === 'hasValue'
+
+                      return (
+                        <tr key={r.key} className="border-b border-border last:border-0">
+                          <td className="px-3 py-1.5">
+                            <Select
+                              value={r.type}
+                              onValueChange={(v) => updateTempRestriction(r.key, { type: v as RestrictionType })}
+                            >
+                              <SelectTrigger className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 min-w-[140px] focus:ring-0">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="border-border bg-bg-tertiary">
+                                {(Object.keys(RESTRICTION_TYPE_LABELS) as RestrictionType[]).map((t) => (
+                                  <SelectItem key={t} value={t}>{RESTRICTION_TYPE_LABELS[t]}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </td>
+                          <td className="px-3 py-1.5">
+                            <Select
+                              value={r.relationId}
+                              onValueChange={(v) => updateTempRestriction(r.key, { relationId: v })}
+                            >
+                              <SelectTrigger className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 min-w-[120px] focus:ring-0">
+                                <SelectValue placeholder="选择关系" />
+                              </SelectTrigger>
+                              <SelectContent className="border-border bg-bg-tertiary">
+                                {relations
+                                  .filter((rel) => rel.ontologyId === id)
+                                  .map((rel) => (
+                                    <SelectItem key={rel.id} value={rel.id}>
+                                      {rel.name}
+                                    </SelectItem>
+                                  ))}
+                              </SelectContent>
+                            </Select>
+                          </td>
+                          <td className="px-3 py-1.5">
+                            {needsTarget && (
+                              <Select
+                                value={r.targetClassId}
+                                onValueChange={(v) => updateTempRestriction(r.key, { targetClassId: v })}
+                              >
+                                <SelectTrigger className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 min-w-[120px] focus:ring-0">
+                                  <SelectValue placeholder="目标类" />
+                                </SelectTrigger>
+                                <SelectContent className="border-border bg-bg-tertiary">
+                                  {classes
+                                    .filter((c) => c.name !== name.trim())
+                                    .map((c) => (
+                                      <SelectItem key={c.id} value={c.id}>
+                                        {c.label || c.name}
+                                      </SelectItem>
+                                    ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                            {needsCardinality && (
+                              <Input
+                                type="number"
+                                min="0"
+                                value={r.cardinality}
+                                onChange={(e) => updateTempRestriction(r.key, { cardinality: e.target.value })}
+                                className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 focus-visible:ring-0"
+                                placeholder="数量"
+                              />
+                            )}
+                            {needsValue && (
+                              <Input
+                                value={r.value}
+                                onChange={(e) => updateTempRestriction(r.key, { value: e.target.value })}
+                                className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 focus-visible:ring-0"
+                                placeholder="固定值"
+                              />
+                            )}
+                          </td>
+                          <td className="px-3 py-1.5 text-center">
+                            <button
+                              onClick={() => removeTempRestriction(r.key)}
+                              className="rounded p-0.5 text-text-muted hover:text-accent-red"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {tempRestrictions.length === 0 && (
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-8 text-center">
+                  <ShieldCheck className="mb-2 h-8 w-8 text-text-muted" />
+                  <p className="text-xs text-text-muted">暂无限制</p>
+                  <p className="mt-0.5 text-[10px] text-text-muted">
+                    为类添加 OWL 限制，约束实例必须满足的条件
+                  </p>
+                </div>
+              )}
+
+              <Button
+                variant="outline"
+                className="w-full gap-1.5 border-dashed border-border bg-bg-tertiary text-xs text-text-muted hover:bg-bg-hover hover:text-text-secondary"
+                onClick={addTempRestriction}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                添加限制
+              </Button>
+
+              <div className="rounded-lg border border-border bg-bg-tertiary/50 p-3">
+                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  限制类型说明
+                </div>
+                <ul className="space-y-1 text-xs text-text-muted">
+                  <li>• <span className="text-text-secondary font-mono">存在性 (some)</span> — 必须至少关联一个指定类型的实例</li>
+                  <li>• <span className="text-text-secondary font-mono">全称性 (only)</span> — 通过该关系关联的实例必须是指定类型</li>
+                  <li>• <span className="text-text-secondary font-mono">最少基数 (min)</span> — 通过该关系关联的实例至少 N 个</li>
+                  <li>• <span className="text-text-secondary font-mono">最多基数 (max)</span> — 通过该关系关联的实例最多 N 个</li>
+                  <li>• <span className="text-text-secondary font-mono">精确基数 (exactly)</span> — 通过该关系关联的实例恰好 N 个</li>
+                  <li>• <span className="text-text-secondary font-mono">固定值 (has)</span> — 该关系必须关联到特定值的实例</li>
+                </ul>
+              </div>
+            </TabsContent>
+
+
 
             <TabsContent value="advanced" className="mt-4 space-y-5">
               <div className="flex items-center justify-between rounded-lg border border-border bg-bg-tertiary p-3">
@@ -492,6 +905,42 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                   </p>
                 </div>
                 <Switch id="isDeprecated" checked={isDeprecated} onCheckedChange={setIsDeprecated} />
+              </div>
+
+              <Separator className="bg-border" />
+
+              {/* 类互斥（DisjointWith） */}
+              <div className="space-y-2">
+                <Label className="text-text-secondary text-sm font-medium">
+                  类互斥（Disjoint With）
+                </Label>
+                <p className="text-xs text-text-muted">
+                  owl:disjointWith — 声明此类与选中的类互不相交，不能有共同的实例。
+                </p>
+                <div className="max-h-32 overflow-y-auto rounded-lg border border-border bg-bg-tertiary p-2">
+                  {availableClasses.length === 0 ? (
+                    <p className="text-xs text-text-muted p-2">暂无其他类可选</p>
+                  ) : (
+                    availableClasses.map((c) => (
+                      <label
+                        key={c.id}
+                        className="flex items-center gap-2 cursor-pointer rounded px-2 py-1.5 hover:bg-bg-hover"
+                      >
+                        <Checkbox
+                          checked={disjointClassIds.includes(c.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setDisjointClassIds([...disjointClassIds, c.id])
+                            } else {
+                              setDisjointClassIds(disjointClassIds.filter((id) => id !== c.id))
+                            }
+                          }}
+                        />
+                        <span className="text-xs text-text-primary">{c.label || c.name}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
               </div>
 
               <Separator className="bg-border" />

@@ -42,7 +42,8 @@ import DraggableLabelEdge from '@/components/DraggableLabelEdge'
 import SelfLoopEdge from '@/components/SelfLoopEdge'
 import { getMockGraphState } from '@/lib/mock-data'
 import { getIconComponentByName } from '@/lib/icon-utils'
-import { DATA_TYPE_LABELS } from '@/types'
+import { DATA_TYPE_LABELS, RESTRICTION_TYPE_LABELS } from '@/types'
+import type { RestrictionType } from '@/types'
 
 // Handle 类型转换：target → source
 function toSourceHandle(h: string): string {
@@ -74,9 +75,9 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
   const [pendingConnection, setPendingConnection] = useState<{ source: string; target: string; sourceHandle?: string; targetHandle?: string } | null>(null)
   const [editingEdge, setEditingEdge] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null) // 正在编辑的边 ID
-  const [editRelationForm, setEditRelationForm] = useState({ name: '', description: '', cardinality: '1:N' as const })
+  const [editRelationForm, setEditRelationForm] = useState({ name: '', description: '' as const, inverseRelationId: '' })
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; type: 'node' | 'edge' | 'pane'; id?: string } | null>(null)
-  const [relationForm, setRelationForm] = useState({ name: '', description: '', cardinality: '1:N' as const })
+  const [relationForm, setRelationForm] = useState({ name: '', description: '' as const, inverseRelationId: '' })
 
   const deleteRelation = useOntologyStore((s) => s.deleteRelation)
   const deleteClass = useOntologyStore((s) => s.deleteClass)
@@ -115,37 +116,42 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
     const connected = new Set<string>()
     connected.add(selectedClassId)
     relations.forEach((r) => {
-      if (r.sourceClassId === selectedClassId) connected.add(r.targetClassId)
-      if (r.targetClassId === selectedClassId) connected.add(r.sourceClassId)
+      r.endpoints.forEach((ep) => {
+        if (ep.sourceClassId === selectedClassId) connected.add(ep.targetClassId)
+        if (ep.targetClassId === selectedClassId) connected.add(ep.sourceClassId)
+      })
     })
     return connected
   }, [exploreMode, selectedClassId, relations])
 
   const rfEdges = useMemo<Edge[]>(() => {
-    const relationEdges = relations
-      .filter(
-        (r) =>
-          filteredClasses.some((c) => c.id === r.sourceClassId) &&
-          filteredClasses.some((c) => c.id === r.targetClassId),
-      )
-      .map((r) => {
-        const sourceClass = filteredClasses.find((c) => c.id === r.sourceClassId)
-        const color = sourceClass?.iconColor || '#a78bfa'
-        return {
-          id: r.id,
-          source: r.sourceClassId,
-          target: r.targetClassId,
-          label: showEdgeLabels ? (exploreNodes && !(exploreNodes.has(r.sourceClassId) && exploreNodes.has(r.targetClassId)) ? undefined : r.name) : undefined,
-          type: 'draggableLabel',
-          reconnectable: true,
-          style: { stroke: color, strokeWidth: 1.5, opacity: 0.6 },
-          markerEnd: { type: MarkerType.ArrowClosed, color },
-          labelStyle: { fill: '#e4e4e7', fontSize: 11, fontWeight: 400 },
-          labelBgStyle: { fill: '#1a1a24', fillOpacity: 0.95 },
-          labelBgPadding: [8, 4] as [number, number],
-          labelBgBorderRadius: 6,
-        }
-      })
+    const relationEdges = relations.flatMap((r) =>
+      r.endpoints
+        .filter(
+          (ep) =>
+            filteredClasses.some((c) => c.id === ep.sourceClassId) &&
+            filteredClasses.some((c) => c.id === ep.targetClassId),
+        )
+        .map((ep) => {
+          const sourceClass = filteredClasses.find((c) => c.id === ep.sourceClassId)
+          const color = sourceClass?.iconColor || '#a78bfa'
+          const edgeId = r.endpoints.length > 1 ? `${r.id}-${ep.sourceClassId}-${ep.targetClassId}` : r.id
+          return {
+            id: edgeId,
+            source: ep.sourceClassId,
+            target: ep.targetClassId,
+            label: showEdgeLabels ? (exploreNodes && !(exploreNodes.has(ep.sourceClassId) && exploreNodes.has(ep.targetClassId)) ? undefined : r.name) : undefined,
+            type: 'draggableLabel',
+            reconnectable: true,
+            style: { stroke: color, strokeWidth: 1.5, opacity: 0.6 },
+            markerEnd: { type: MarkerType.ArrowClosed, color },
+            labelStyle: { fill: '#e4e4e7', fontSize: 11, fontWeight: 400 },
+            labelBgStyle: { fill: '#1a1a24', fillOpacity: 0.95 },
+            labelBgPadding: [8, 4] as [number, number],
+            labelBgBorderRadius: 6,
+          }
+        }),
+    )
 
     const subClassOfEdges = filteredClasses
       .filter((c) => c.parentClassId && filteredClasses.some((fc) => fc.id === c.parentClassId))
@@ -176,7 +182,7 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
         isAbstract: c.isAbstract,
         isDeprecated: c.isDeprecated,
         borderStyle: c.borderStyle,
-        properties: properties.filter((p) => p.classId === c.id),
+        properties: properties.filter((p) => p.bindings.some((b: any) => b.classId === c.id)),
       },
       position: { x: 0, y: 0 },
     }))
@@ -315,11 +321,21 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
 
   const selectedEdge = useMemo(() => {
     if (!selectedEdgeId) return null
-    const rel = relations.find((r) => r.id === selectedEdgeId)
+    const rel = relations.find((r) => {
+      if (r.id === selectedEdgeId) return true
+      // 复合 ID：rel-id-sourceClassId-targetClassId
+      if (selectedEdgeId.startsWith(r.id + '-')) return true
+      return false
+    })
     if (!rel) return null
-    const sourceCls = classes.find((c) => c.id === rel.sourceClassId)
-    const targetCls = classes.find((c) => c.id === rel.targetClassId)
-    return { ...rel, sourceName: sourceCls?.label || sourceCls?.name || rel.sourceClassId, targetName: targetCls?.label || targetCls?.name || rel.targetClassId }
+    // 根据 edgeId 找到对应的 endpoint
+    const ep = rel.endpoints.find((e) => {
+      const edgeId = rel.endpoints.length > 1 ? `${rel.id}-${e.sourceClassId}-${e.targetClassId}` : rel.id
+      return edgeId === selectedEdgeId
+    }) || rel.endpoints[0]
+    const sourceCls = classes.find((c) => c.id === ep.sourceClassId)
+    const targetCls = classes.find((c) => c.id === ep.targetClassId)
+    return { ...rel, sourceName: sourceCls?.label || sourceCls?.name || ep.sourceClassId, targetName: targetCls?.label || targetCls?.name || ep.targetClassId }
   }, [selectedEdgeId, relations, classes])
 
   const onPaneClick = useCallback(() => {
@@ -374,16 +390,22 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
         onCloseDetail()
       }
     } else {
+      // 从复合 edge ID 中提取关系 ID
+      const rel = relations.find((r) => {
+        if (r.id === contextMenu.id) return true
+        if (contextMenu.id!.startsWith(r.id + '-')) return true
+        return false
+      })
+      const relationId = rel?.id || contextMenu.id!
       if (action === 'view') {
         setSelectedEdgeId(contextMenu.id!)
       } else if (action === 'edit') {
-        const rel = relations.find((r) => r.id === contextMenu.id)
         if (rel) {
-          setEditingEdge(contextMenu.id)
-          setEditRelationForm({ name: rel.name, description: rel.description, cardinality: rel.cardinality })
+          setEditingEdge(relationId)
+          setEditRelationForm({ name: rel.name, description: rel.description, cardinality: rel.cardinality, inverseRelationId: rel.inverseRelationId || '' })
         }
       } else {
-        deleteRelation(contextMenu.id)
+        deleteRelation(relationId)
       }
     }
     setContextMenu(null)
@@ -426,7 +448,7 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
         sourceHandle: connection.sourceHandle || 'bottom-50',
         targetHandle: connection.targetHandle || 'top-50',
       })
-      setRelationForm({ name: '', description: '', cardinality: '1:N' })
+      setRelationForm({ name: '', description: '', inverseRelationId: '' })
     }
   }, [])
 
@@ -436,6 +458,7 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
       name: editRelationForm.name.trim(),
       description: editRelationForm.description.trim(),
       cardinality: editRelationForm.cardinality,
+      inverseRelationId: editRelationForm.inverseRelationId || undefined,
     })
     setEditingEdge(null)
   }, [editingEdge, editRelationForm, updateRelation])
@@ -450,10 +473,18 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
       const prev = useOntologyStore.getState().pendingEdgeHandles || {}
       setPendingEdgeHandles({ ...prev, [oldEdge.id]: { sourceHandle: sh, targetHandle: th } })
       if (newConnection.source !== oldEdge.source || newConnection.target !== oldEdge.target) {
-        updateRelation(oldEdge.id, {
-          sourceClassId: newConnection.source,
-          targetClassId: newConnection.target,
-        })
+        const rel = useOntologyStore.getState().relations.find((r) => r.id === oldEdge.id)
+        if (rel) {
+          const newEndpoints = rel.endpoints.map((ep, i) => {
+            // 判断是哪个 endpoint 被重连了：edge id 匹配或只有单个 endpoint
+            const edgeId = rel.endpoints.length > 1 ? `${rel.id}-${ep.sourceClassId}-${ep.targetClassId}` : rel.id
+            if (edgeId === oldEdge.id) {
+              return { sourceClassId: newConnection.source, targetClassId: newConnection.target }
+            }
+            return ep
+          })
+          updateRelation(oldEdge.id, { endpoints: newEndpoints })
+        }
       }
     },
     [setPendingEdgeHandles, updateRelation],
@@ -469,10 +500,12 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
       ontologyId: oid,
       name: rf.name.trim(),
       description: rf.description.trim(),
-      sourceClassId: pc.source,
-      targetClassId: pc.target,
+      endpoints: [{ sourceClassId: pc.source, targetClassId: pc.target }],
       cardinality: rf.cardinality,
       properties: [],
+      inverseRelationId: rf.inverseRelationId || undefined,
+      domainClassIds: [],
+      rangeClassIds: [],
     })
     const prev = useOntologyStore.getState().pendingEdgeHandles || {}
     setPendingEdgeHandles({ ...prev, [id]: { sourceHandle: pc.sourceHandle || 'bottom-50', targetHandle: pc.targetHandle || 'top-50' } })
@@ -489,21 +522,29 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
         name: cls.name,
         label: cls.label,
         description: cls.description,
-        propertyCount: properties.filter((p) => p.classId === cls.id).length,
+        propertyCount: properties.filter((p) => p.bindings.some((b: any) => b.classId === cls.id)).length,
       }
     }
     if (tooltip.edgeId) {
-      const rel = relations.find((r) => r.id === tooltip.edgeId)
+      const rel = relations.find((r) => {
+        if (r.id === tooltip.edgeId) return true
+        if (tooltip.edgeId!.startsWith(r.id + '-')) return true
+        return false
+      })
       if (!rel) return null
-      const sourceCls = classes.find((c) => c.id === rel.sourceClassId)
-      const targetCls = classes.find((c) => c.id === rel.targetClassId)
+      const ep = rel.endpoints.find((e) => {
+        const edgeId = rel.endpoints.length > 1 ? `${rel.id}-${e.sourceClassId}-${e.targetClassId}` : rel.id
+        return edgeId === tooltip.edgeId
+      }) || rel.endpoints[0]
+      const sourceCls = classes.find((c) => c.id === ep.sourceClassId)
+      const targetCls = classes.find((c) => c.id === ep.targetClassId)
       return {
         type: 'edge' as const,
         name: rel.name,
         description: rel.description,
         cardinality: rel.cardinality,
-        source: sourceCls?.label || sourceCls?.name || rel.sourceClassId,
-        target: targetCls?.label || targetCls?.name || rel.targetClassId,
+        source: sourceCls?.label || sourceCls?.name || ep.sourceClassId,
+        target: targetCls?.label || targetCls?.name || ep.targetClassId,
       }
     }
     return null
@@ -623,6 +664,19 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
                   <option value="N:N">N:N</option>
                 </select>
               </div>
+              <div>
+                <label className="text-xs text-zinc-400 mb-1 block">反向关系 (Inverse Of)</label>
+                <select
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
+                  value={relationForm.inverseRelationId}
+                  onChange={(e) => setRelationForm((f) => ({ ...f, inverseRelationId: e.target.value }))}
+                >
+                  <option value="">无</option>
+                  {relations.map((r) => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div className="flex justify-end gap-2 mt-4">
               <button
@@ -691,6 +745,19 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
                   <option value="1:N">1:N</option>
                   <option value="N:1">N:1</option>
                   <option value="N:N">N:N</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs text-zinc-400 mb-1 block">反向关系 (Inverse Of)</label>
+                <select
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
+                  value={editRelationForm.inverseRelationId}
+                  onChange={(e) => setEditRelationForm((f) => ({ ...f, inverseRelationId: e.target.value }))}
+                >
+                  <option value="">无</option>
+                  {relations.map((r) => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -793,6 +860,14 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
                 <Badge variant="outline" className="border-zinc-700 bg-zinc-800 text-xs text-zinc-300">{selectedEdge.cardinality}</Badge>
               </div>
             </div>
+            {selectedEdge.inverseRelationId && (
+              <div>
+                <span className="text-xs text-zinc-500">反向关系 (Inverse Of)</span>
+                <p className="text-sm text-zinc-300 mt-1">
+                  {relations.find((r) => r.id === selectedEdge.inverseRelationId)?.name || selectedEdge.inverseRelationId}
+                </p>
+              </div>
+            )}
           </div>
           </div>
         </>
@@ -829,7 +904,7 @@ export default function ClassesPage() {
   const [showMiniMap, setShowMiniMap] = useState(true)
   const [autoFocus, setAutoFocus] = useState(true)
   const [exploreMode, setExploreMode] = useState(false)
-  const [panelOpen, setPanelOpen] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(false)
   const [detailClassId, setDetailClassId] = useState<string | null>(null)
   const [layoutTrigger, setLayoutTrigger] = useState(0)
 
@@ -969,7 +1044,7 @@ export default function ClassesPage() {
                 
               </div>
 
-                          </div>
+            </div>
           </div>
         ) : (
           <Button
@@ -1076,30 +1151,48 @@ export default function ClassesPage() {
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">属性（字段）</h4>
                 <span className="text-[10px] text-text-muted">
-                  {properties.filter((p) => p.classId === selectedClass?.id).length} 个
+                  {properties.filter((p) => p.bindings.some((b: any) => b.classId === selectedClass?.id)).length} 个
                 </span>
               </div>
 
-              {properties.filter((p) => p.classId === selectedClass?.id).length > 0 ? (
+              {properties.filter((p) => p.bindings.some((b: any) => b.classId === selectedClass?.id)).length > 0 ? (
                 <div className="space-y-1.5">
                   {properties
-                    .filter((p) => p.classId === selectedClass?.id)
-                    .map((p) => (
-                      <div key={p.id} className="flex items-center justify-between rounded-lg border border-border bg-bg-tertiary p-2.5">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-medium text-text-primary">{p.name}</span>
-                            {p.required && <span className="text-[10px] text-accent-red">*必填</span>}
+                    .filter((p) => p.bindings.some((b: any) => b.classId === selectedClass?.id))
+                    .map((p) => {
+                      const binding = p.bindings.find((b: any) => b.classId === selectedClass?.id)
+                      const c = binding?.constraints
+                      return (
+                      <div key={p.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5">
+                        <div className="flex items-center justify-between">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-medium text-text-primary">{p.name}</span>
+                              {binding?.required && <span className="text-[10px] text-accent-red">*必填</span>}
+                              {binding?.defaultValue && <span className="text-[10px] text-text-muted">={binding.defaultValue}</span>}
+                            </div>
+                            {p.description && (
+                              <p className="mt-0.5 truncate text-[10px] text-text-muted">{p.description}</p>
+                            )}
                           </div>
-                          {p.description && (
-                            <p className="mt-0.5 truncate text-[10px] text-text-muted">{p.description}</p>
-                          )}
+                          <Badge variant="outline" className="ml-2 shrink-0 border-border bg-bg-secondary text-[10px] text-text-secondary">
+                            {DATA_TYPE_LABELS[p.dataType as keyof typeof DATA_TYPE_LABELS] || p.dataType}
+                          </Badge>
                         </div>
-                        <Badge variant="outline" className="ml-2 shrink-0 border-border bg-bg-secondary text-[10px] text-text-secondary">
-                          {DATA_TYPE_LABELS[p.dataType as keyof typeof DATA_TYPE_LABELS] || p.dataType}
-                        </Badge>
+                        {c && Object.keys(c).length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap gap-1">
+                            {c.minLength != null && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最小长度: {c.minLength}</span>)}
+                            {c.maxLength != null && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最大长度: {c.maxLength}</span>)}
+                            {c.pattern && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">模式: {c.pattern}</span>)}
+                            {c.minValue != null && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最小值: {c.minValue}</span>)}
+                            {c.maxValue != null && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最大值: {c.maxValue}</span>)}
+                            {c.minDate && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最早: {c.minDate}</span>)}
+                            {c.maxDate && (<span className="inline-flex items-center rounded border border-border bg-bg-secondary px-1.5 py-0.5 text-[9px] text-text-muted">最晚: {c.maxDate}</span>)}
+                            {c.enumValues && c.enumValues.length > 0 && (<span className="inline-flex items-center rounded border border-accent-purple/30 bg-accent-purple/10 px-1.5 py-0.5 text-[9px] text-accent-purple">{c.enumValues.join(' / ')}</span>)}
+                          </div>
+                        )}
                       </div>
-                    ))}
+                    )})}
                 </div>
               ) : (
                 <p className="text-xs text-text-muted">暂无属性定义</p>
@@ -1109,23 +1202,89 @@ export default function ClassesPage() {
             <Separator className="bg-border" />
 
             <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">类级限制</h4>
+                <span className="text-[10px] text-text-muted">
+                  {selectedClass?.restrictions?.length || 0} 条
+                </span>
+              </div>
+
+              {selectedClass?.restrictions && selectedClass.restrictions.length > 0 ? (
+                <div className="space-y-1.5">
+                  {selectedClass.restrictions.map((r) => {
+                    const rel = relations.find((rel) => rel.id === r.relationId)
+                    const targetCls = r.targetClassId ? classes.find((c) => c.id === r.targetClassId) : null
+                    return (
+                      <div key={r.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5">
+                        <div className="flex items-center gap-1.5">
+                          <Badge variant="outline" className="border-accent-purple/30 bg-accent-purple/10 text-[10px] text-accent-purple">
+                            {RESTRICTION_TYPE_LABELS[r.type]}
+                          </Badge>
+                          <span className="text-xs text-text-primary">{rel?.name || r.relationId}</span>
+                        </div>
+                        <div className="mt-1 text-[10px] text-text-muted">
+                          {(r.type === 'someValuesFrom' || r.type === 'allValuesFrom') && r.targetClassId && (
+                            <span>→ {targetCls?.label || targetCls?.name || r.targetClassId}</span>
+                          )}
+                          {(r.type === 'minCardinality' || r.type === 'maxCardinality' || r.type === 'exactCardinality') && r.cardinality != null && (
+                            <span>基数: {r.cardinality}</span>
+                          )}
+                          {r.type === 'hasValue' && r.value && (
+                            <span>值: {r.value}</span>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-text-muted">暂无限制定义</p>
+              )}
+            </div>
+
+            <Separator className="bg-border" />
+
+            {selectedClass?.disjointClassIds && selectedClass.disjointClassIds.length > 0 && (
+              <>
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">类互斥 (Disjoint With)</h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedClass.disjointClassIds.map((cid) => {
+                      const disjointCls = classes.find((c) => c.id === cid)
+                      return (
+                        <Badge key={cid} variant="outline" className="border-accent-orange/30 bg-accent-orange/10 text-[10px] text-accent-orange">
+                          {disjointCls?.label || disjointCls?.name || cid}
+                        </Badge>
+                      )
+                    })}
+                  </div>
+                </div>
+                <Separator className="bg-border" />
+              </>
+            )}
+
+            <div className="space-y-2.5">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">相关关系</h4>
               {relations
-                .filter((r) => r.sourceClassId === selectedClass?.id || r.targetClassId === selectedClass?.id)
-                .map((r) => {
-                  const sourceClass = classes.find((c) => c.id === r.sourceClassId)
-                  const targetClass = classes.find((c) => c.id === r.targetClassId)
-                  return (
-                    <div key={r.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5 text-xs">
-                      <div className="font-medium text-text-primary">{r.name}</div>
-                      <div className="mt-1 text-text-muted">
-                        {sourceClass?.name} → {targetClass?.name} ({r.cardinality})
-                      </div>
-                    </div>
-                  )
-                })}
+                .filter((r) => r.endpoints.some((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id))
+                .flatMap((r) =>
+                  r.endpoints
+                    .filter((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id)
+                    .map((ep) => {
+                      const sourceClass = classes.find((c) => c.id === ep.sourceClassId)
+                      const targetClass = classes.find((c) => c.id === ep.targetClassId)
+                      return (
+                        <div key={r.endpoints.length > 1 ? `${r.id}-${ep.sourceClassId}-${ep.targetClassId}` : r.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5 text-xs">
+                          <div className="font-medium text-text-primary">{r.name}</div>
+                          <div className="mt-1 text-text-muted">
+                            {sourceClass?.name} → {targetClass?.name} ({r.cardinality})
+                          </div>
+                        </div>
+                      )
+                    }),
+                )}
               {relations.filter(
-                (r) => r.sourceClassId === selectedClass?.id || r.targetClassId === selectedClass?.id
+                (r) => r.endpoints.some((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id)
               ).length === 0 && <p className="text-xs text-text-muted">暂无相关关系</p>}
             </div>
 
