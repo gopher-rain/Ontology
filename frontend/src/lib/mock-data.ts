@@ -1,4 +1,4 @@
-import type { Ontology, OntologyClass, Relation, Property, Instance, CategoryDef, GraphState, InferenceRule } from '@/types'
+import type { Ontology, OntologyClass, Relation, Property, Instance, CategoryDef, GraphState, InferenceRule, ActionType } from '@/types'
 import dagre from 'dagre'
 import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide } from 'd3-force'
 
@@ -232,22 +232,22 @@ const aiCodingProperties: Property[] = [
 // === AI Coding 本体的 Instance 数据 ===
 
 const aiCodingInstances: Instance[] = [
-  { id: 'inst-1', ontologyId: 'ai-coding', classId: 'ac-command', name: 'tasks', description: '任务分解命令', status: 'active', properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-04-01' },
-  { id: 'inst-2', ontologyId: 'ai-coding', classId: 'ac-command', name: 'implement', description: '实现命令', status: 'active', properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-04-01' },
-  { id: 'inst-3', ontologyId: 'ai-coding', classId: 'ac-command', name: 'deploy', description: '部署命令：触发 Jenkins 构建并部署指定服务到目标环境', status: 'active', properties: {}, relations: [], createdAt: '2025-07-01', updatedAt: '2026-04-15' },
-  { id: 'inst-4', ontologyId: 'ai-coding', classId: 'ac-command', name: 'archive', description: '归档命令：检查代码与制品一致性，把代码源移交给归档', status: 'active', properties: {}, relations: [], createdAt: '2025-08-01', updatedAt: '2026-03-01' },
-  { id: 'inst-5', ontologyId: 'ai-coding', classId: 'ac-command', name: 'extract-standards', description: '从现有项目代码中逆向提取编码规范、架构规范、UI 规范', status: 'active', properties: {}, relations: [], createdAt: '2025-09-01', updatedAt: '2026-02-01' },
-  { id: 'inst-6', ontologyId: 'ai-coding', classId: 'ac-command', name: 'prioritize', description: '优先级排序命令：使用 MoSCoW 分类和 RICE 评分对 Spec 进行优先级排序', status: 'active', properties: {}, relations: [], createdAt: '2025-10-01', updatedAt: '2026-05-01' },
-  { id: 'inst-7', ontologyId: 'ai-coding', classId: 'ac-command', name: 'reverse', description: '逆向工程命令：从现有代码库提取需求，创建 Ontology 实体', status: 'active', properties: {}, relations: [], createdAt: '2025-11-01', updatedAt: '2026-04-01' },
-  { id: 'inst-8', ontologyId: 'ai-coding', classId: 'ac-command', name: 'propagate', description: '变更传播命令：当发生技术选型、需求或设计变更时，沿依赖链传播更新', status: 'active', properties: {}, relations: [], createdAt: '2025-12-01', updatedAt: '2026-03-15' },
-  { id: 'inst-9', ontologyId: 'ai-coding', classId: 'ac-command', name: 'bug', description: '录入 Bug 并建立完整测试链关系（TestCase → TestRun → Bug）', status: 'active', properties: {}, relations: [], createdAt: '2026-01-01', updatedAt: '2026-04-01' },
-  { id: 'inst-10', ontologyId: 'ai-coding', classId: 'ac-command', name: 'checklist', description: '管理检查清单', status: 'active', properties: {}, relations: [], createdAt: '2026-01-15', updatedAt: '2026-04-01' },
-  { id: 'inst-11', ontologyId: 'ai-coding', classId: 'ac-command', name: 'taskstoissues', description: '将 Task 同步为 GitHub Issues', status: 'active', properties: {}, relations: [], createdAt: '2026-02-01', updatedAt: '2026-04-01' },
-  { id: 'inst-12', ontologyId: 'ai-coding', classId: 'ac-command', name: 'constitution', description: '管理项目宪法规则', status: 'active', properties: {}, relations: [], createdAt: '2026-02-15', updatedAt: '2026-04-01' },
-  { id: 'inst-13', ontologyId: 'ai-coding', classId: 'ac-command', name: 'status', description: '只读命令：检查 Spec 全链路工作流完成状态，覆盖实现、测试、部署各阶段', status: 'active', properties: {}, relations: [], createdAt: '2026-03-01', updatedAt: '2026-04-01' },
-  { id: 'inst-14', ontologyId: 'ai-coding', classId: 'ac-command', name: 'reflect', description: '阶段反思命令：对任意阶段产出进行结构化反思，生成 Reflection 记录', status: 'active', properties: {}, relations: [], createdAt: '2026-03-15', updatedAt: '2026-04-01' },
-  { id: 'inst-15', ontologyId: 'ai-coding', classId: 'ac-command', name: 'testcase', description: '从 AcceptanceScenario 生成具体 TestCase 实例', status: 'active', properties: {}, relations: [], createdAt: '2026-04-01', updatedAt: '2026-04-15' },
-  { id: 'inst-16', ontologyId: 'ai-coding', classId: 'ac-command', name: 'analyze', description: '分析命令', status: 'active', properties: {}, relations: [], createdAt: '2026-04-01', updatedAt: '2026-04-01' },
+  { id: 'inst-1', ontologyId: 'ai-coding', classId: 'ac-command', name: 'tasks', description: '任务分解命令',  properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-04-01' },
+  { id: 'inst-2', ontologyId: 'ai-coding', classId: 'ac-command', name: 'implement', description: '实现命令',  properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-04-01' },
+  { id: 'inst-3', ontologyId: 'ai-coding', classId: 'ac-command', name: 'deploy', description: '部署命令：触发 Jenkins 构建并部署指定服务到目标环境',  properties: {}, relations: [], createdAt: '2025-07-01', updatedAt: '2026-04-15' },
+  { id: 'inst-4', ontologyId: 'ai-coding', classId: 'ac-command', name: 'archive', description: '归档命令：检查代码与制品一致性，把代码源移交给归档',  properties: {}, relations: [], createdAt: '2025-08-01', updatedAt: '2026-03-01' },
+  { id: 'inst-5', ontologyId: 'ai-coding', classId: 'ac-command', name: 'extract-standards', description: '从现有项目代码中逆向提取编码规范、架构规范、UI 规范',  properties: {}, relations: [], createdAt: '2025-09-01', updatedAt: '2026-02-01' },
+  { id: 'inst-6', ontologyId: 'ai-coding', classId: 'ac-command', name: 'prioritize', description: '优先级排序命令：使用 MoSCoW 分类和 RICE 评分对 Spec 进行优先级排序',  properties: {}, relations: [], createdAt: '2025-10-01', updatedAt: '2026-05-01' },
+  { id: 'inst-7', ontologyId: 'ai-coding', classId: 'ac-command', name: 'reverse', description: '逆向工程命令：从现有代码库提取需求，创建 Ontology 实体',  properties: {}, relations: [], createdAt: '2025-11-01', updatedAt: '2026-04-01' },
+  { id: 'inst-8', ontologyId: 'ai-coding', classId: 'ac-command', name: 'propagate', description: '变更传播命令：当发生技术选型、需求或设计变更时，沿依赖链传播更新',  properties: {}, relations: [], createdAt: '2025-12-01', updatedAt: '2026-03-15' },
+  { id: 'inst-9', ontologyId: 'ai-coding', classId: 'ac-command', name: 'bug', description: '录入 Bug 并建立完整测试链关系（TestCase → TestRun → Bug）',  properties: {}, relations: [], createdAt: '2026-01-01', updatedAt: '2026-04-01' },
+  { id: 'inst-10', ontologyId: 'ai-coding', classId: 'ac-command', name: 'checklist', description: '管理检查清单',  properties: {}, relations: [], createdAt: '2026-01-15', updatedAt: '2026-04-01' },
+  { id: 'inst-11', ontologyId: 'ai-coding', classId: 'ac-command', name: 'taskstoissues', description: '将 Task 同步为 GitHub Issues',  properties: {}, relations: [], createdAt: '2026-02-01', updatedAt: '2026-04-01' },
+  { id: 'inst-12', ontologyId: 'ai-coding', classId: 'ac-command', name: 'constitution', description: '管理项目宪法规则',  properties: {}, relations: [], createdAt: '2026-02-15', updatedAt: '2026-04-01' },
+  { id: 'inst-13', ontologyId: 'ai-coding', classId: 'ac-command', name: 'status', description: '只读命令：检查 Spec 全链路工作流完成状态，覆盖实现、测试、部署各阶段',  properties: {}, relations: [], createdAt: '2026-03-01', updatedAt: '2026-04-01' },
+  { id: 'inst-14', ontologyId: 'ai-coding', classId: 'ac-command', name: 'reflect', description: '阶段反思命令：对任意阶段产出进行结构化反思，生成 Reflection 记录',  properties: {}, relations: [], createdAt: '2026-03-15', updatedAt: '2026-04-01' },
+  { id: 'inst-15', ontologyId: 'ai-coding', classId: 'ac-command', name: 'testcase', description: '从 AcceptanceScenario 生成具体 TestCase 实例',  properties: {}, relations: [], createdAt: '2026-04-01', updatedAt: '2026-04-15' },
+  { id: 'inst-16', ontologyId: 'ai-coding', classId: 'ac-command', name: 'analyze', description: '分析命令',  properties: {}, relations: [], createdAt: '2026-04-01', updatedAt: '2026-04-01' },
 ]
 
 // === 食品厂生产供应链本体的数据 ===
@@ -331,103 +331,193 @@ const foodFactoryProperties: Property[] = [
 
 const foodFactoryInstances: Instance[] = [
   // === 厂房 ===
-  { id: 'ff-inst-factory-1', ontologyId: 'food-factory', classId: 'ff-factory', name: '一号厂房', description: '主要生产车间，占地 5000m²，配备饼干、面包两条产线', status: 'active', properties: { factoryName: '一号厂房', factoryAddress: '工业园区A区1号' }, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-factory-2', ontologyId: 'food-factory', classId: 'ff-factory', name: '二号厂房', description: '扩建车间，占地 3000m²，配备蛋糕、膨化食品两条产线', status: 'active', properties: { factoryName: '二号厂房', factoryAddress: '工业园区A区3号' }, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-factory-1', ontologyId: 'food-factory', classId: 'ff-factory', name: '一号厂房', description: '主要生产车间，占地 5000m²，配备饼干、面包两条产线',  properties: { factoryName: '一号厂房', factoryAddress: '工业园区A区1号' }, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-factory-2', ontologyId: 'food-factory', classId: 'ff-factory', name: '二号厂房', description: '扩建车间，占地 3000m²，配备蛋糕、膨化食品两条产线',  properties: { factoryName: '二号厂房', factoryAddress: '工业园区A区3号' }, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
 
   // === 仓库 ===
-  { id: 'ff-inst-wh-1', ontologyId: 'food-factory', classId: 'ff-warehouse', name: '原料仓A', description: '面粉、糖类干货原料存储，恒温 25°C，湿度 ≤60%', status: 'active', properties: { currentLoad: 85.5 }, relations: [{ relationId: 'ff-rel-1', targetInstanceId: 'ff-inst-factory-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-wh-2', ontologyId: 'food-factory', classId: 'ff-warehouse', name: '成品仓B', description: '成品暂存区，支持先进先出批次管理，最大容量 5000 箱', status: 'active', properties: { currentLoad: 42.0 }, relations: [{ relationId: 'ff-rel-1', targetInstanceId: 'ff-inst-factory-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-10' },
-  { id: 'ff-inst-wh-3', ontologyId: 'food-factory', classId: 'ff-warehouse', name: '冷库C', description: '黄油、奶油等冷藏原料，恒温 4°C，24 小时温控监控', status: 'active', properties: { currentLoad: 60.2 }, relations: [{ relationId: 'ff-rel-1', targetInstanceId: 'ff-inst-factory-2' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-wh-1', ontologyId: 'food-factory', classId: 'ff-warehouse', name: '原料仓A', description: '面粉、糖类干货原料存储，恒温 25°C，湿度 ≤60%',  properties: { currentLoad: 85.5 }, relations: [{ relationId: 'ff-rel-1', targetInstanceId: 'ff-inst-factory-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-wh-2', ontologyId: 'food-factory', classId: 'ff-warehouse', name: '成品仓B', description: '成品暂存区，支持先进先出批次管理，最大容量 5000 箱',  properties: { currentLoad: 42.0 }, relations: [{ relationId: 'ff-rel-1', targetInstanceId: 'ff-inst-factory-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-10' },
+  { id: 'ff-inst-wh-3', ontologyId: 'food-factory', classId: 'ff-warehouse', name: '冷库C', description: '黄油、奶油等冷藏原料，恒温 4°C，24 小时温控监控',  properties: { currentLoad: 60.2 }, relations: [{ relationId: 'ff-rel-1', targetInstanceId: 'ff-inst-factory-2' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
 
   // === 生产流水线 ===
-  { id: 'ff-inst-pl-1', ontologyId: 'food-factory', classId: 'ff-prodline', name: '饼干生产线', description: '苏打饼干专用产线，产能 2000 袋/小时，含和面→压片→成型→烘烤→包装五工段', status: 'active', properties: { isActive: true }, relations: [{ relationId: 'ff-rel-2', targetInstanceId: 'ff-inst-factory-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-10' },
-  { id: 'ff-inst-pl-2', ontologyId: 'food-factory', classId: 'ff-prodline', name: '面包生产线', description: '牛奶面包产线，产能 1500 个/小时，含和面→发酵→成型→烘烤→冷却→包装六工段', status: 'active', properties: { isActive: true }, relations: [{ relationId: 'ff-rel-2', targetInstanceId: 'ff-inst-factory-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-pl-3', ontologyId: 'food-factory', classId: 'ff-prodline', name: '蛋糕生产线', description: '抹茶蛋糕产线，产能 800 个/小时，含打发→拌粉→注模→烘烤→冷却→包装六工段', status: 'active', properties: { isActive: true }, relations: [{ relationId: 'ff-rel-2', targetInstanceId: 'ff-inst-factory-2' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-pl-4', ontologyId: 'food-factory', classId: 'ff-prodline', name: '膨化食品生产线', description: '虾片产线，产能 1200 袋/小时，含拌料→挤压→膨化→烘干→调味→包装六工段', status: 'active', properties: { isActive: false }, relations: [{ relationId: 'ff-rel-2', targetInstanceId: 'ff-inst-factory-2' }], createdAt: '2025-09-01', updatedAt: '2026-06-01' },
+  { id: 'ff-inst-pl-1', ontologyId: 'food-factory', classId: 'ff-prodline', name: '饼干生产线', description: '苏打饼干专用产线，产能 2000 袋/小时，含和面→压片→成型→烘烤→包装五工段',  properties: { isActive: true }, relations: [{ relationId: 'ff-rel-2', targetInstanceId: 'ff-inst-factory-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-10' },
+  { id: 'ff-inst-pl-2', ontologyId: 'food-factory', classId: 'ff-prodline', name: '面包生产线', description: '牛奶面包产线，产能 1500 个/小时，含和面→发酵→成型→烘烤→冷却→包装六工段',  properties: { isActive: true }, relations: [{ relationId: 'ff-rel-2', targetInstanceId: 'ff-inst-factory-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-pl-3', ontologyId: 'food-factory', classId: 'ff-prodline', name: '蛋糕生产线', description: '抹茶蛋糕产线，产能 800 个/小时，含打发→拌粉→注模→烘烤→冷却→包装六工段',  properties: { isActive: true }, relations: [{ relationId: 'ff-rel-2', targetInstanceId: 'ff-inst-factory-2' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-pl-4', ontologyId: 'food-factory', classId: 'ff-prodline', name: '膨化食品生产线', description: '虾片产线，产能 1200 袋/小时，含拌料→挤压→膨化→烘干→调味→包装六工段',  properties: { isActive: false }, relations: [{ relationId: 'ff-rel-2', targetInstanceId: 'ff-inst-factory-2' }], createdAt: '2025-09-01', updatedAt: '2026-06-01' },
 
   // === 工人 ===
-  { id: 'ff-inst-worker-1', ontologyId: 'food-factory', classId: 'ff-worker', name: '张三', description: '饼干线和面工段操作工，从业 5 年', status: 'active', properties: { contactPerson: '张三', contactPhone: '13800001111' }, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-worker-2', ontologyId: 'food-factory', classId: 'ff-worker', name: '李四', description: '饼干线烘烤工段操作工，从业 3 年', status: 'active', properties: { contactPerson: '李四', contactPhone: '13800002222' }, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-worker-3', ontologyId: 'food-factory', classId: 'ff-worker', name: '王五', description: '面包线发酵工段操作工，从业 8 年', status: 'active', properties: { contactPerson: '王五', contactPhone: '13800003333' }, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-worker-4', ontologyId: 'food-factory', classId: 'ff-worker', name: '赵六', description: '蛋糕线包装工段操作工，从业 2 年', status: 'active', properties: { contactPerson: '赵六', contactPhone: '13800004444' }, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-worker-5', ontologyId: 'food-factory', classId: 'ff-worker', name: '钱七', description: '膨化食品线工段长，负责产线日常调度与质量巡检', status: 'active', properties: { contactPerson: '钱七', contactPhone: '13800005555' }, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-worker-1', ontologyId: 'food-factory', classId: 'ff-worker', name: '张三', description: '饼干线和面工段操作工，从业 5 年',  properties: { contactPerson: '张三', contactPhone: '13800001111' }, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-worker-2', ontologyId: 'food-factory', classId: 'ff-worker', name: '李四', description: '饼干线烘烤工段操作工，从业 3 年',  properties: { contactPerson: '李四', contactPhone: '13800002222' }, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-worker-3', ontologyId: 'food-factory', classId: 'ff-worker', name: '王五', description: '面包线发酵工段操作工，从业 8 年',  properties: { contactPerson: '王五', contactPhone: '13800003333' }, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-worker-4', ontologyId: 'food-factory', classId: 'ff-worker', name: '赵六', description: '蛋糕线包装工段操作工，从业 2 年',  properties: { contactPerson: '赵六', contactPhone: '13800004444' }, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-worker-5', ontologyId: 'food-factory', classId: 'ff-worker', name: '钱七', description: '膨化食品线工段长，负责产线日常调度与质量巡检',  properties: { contactPerson: '钱七', contactPhone: '13800005555' }, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
 
   // === 班组 ===
-  { id: 'ff-inst-team-1', ontologyId: 'food-factory', classId: 'ff-workteam', name: '甲班', description: '白班生产班组，负责饼干线和面包线 8:00-16:00', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-3', targetInstanceId: 'ff-inst-pl-1' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-1' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-3' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-team-2', ontologyId: 'food-factory', classId: 'ff-workteam', name: '乙班', description: '夜班生产班组，负责饼干线和面包线 16:00-24:00', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-3', targetInstanceId: 'ff-inst-pl-1' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-2' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-team-3', ontologyId: 'food-factory', classId: 'ff-workteam', name: '丙班', description: '白班生产班组，负责蛋糕线和膨化食品线 8:00-16:00', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-3', targetInstanceId: 'ff-inst-pl-3' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-4' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-5' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-team-1', ontologyId: 'food-factory', classId: 'ff-workteam', name: '甲班', description: '白班生产班组，负责饼干线和面包线 8:00-16:00',  properties: {}, relations: [{ relationId: 'ff-rel-3', targetInstanceId: 'ff-inst-pl-1' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-1' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-3' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-team-2', ontologyId: 'food-factory', classId: 'ff-workteam', name: '乙班', description: '夜班生产班组，负责饼干线和面包线 16:00-24:00',  properties: {}, relations: [{ relationId: 'ff-rel-3', targetInstanceId: 'ff-inst-pl-1' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-2' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-team-3', ontologyId: 'food-factory', classId: 'ff-workteam', name: '丙班', description: '白班生产班组，负责蛋糕线和膨化食品线 8:00-16:00',  properties: {}, relations: [{ relationId: 'ff-rel-3', targetInstanceId: 'ff-inst-pl-3' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-4' }, { relationId: 'ff-rel-4', targetInstanceId: 'ff-inst-worker-5' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
 
   // === 排班计划 ===
-  { id: 'ff-inst-sched-1', ontologyId: 'food-factory', classId: 'ff-shiftschedule', name: '甲班-2026W26', description: '2026年第26周排班，甲班周一至周五白班', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-5', targetInstanceId: 'ff-inst-team-1' }], createdAt: '2026-06-20', updatedAt: '2026-06-20' },
-  { id: 'ff-inst-sched-2', ontologyId: 'food-factory', classId: 'ff-shiftschedule', name: '乙班-2026W26', description: '2026年第26周排班，乙班周一至周五夜班', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-5', targetInstanceId: 'ff-inst-team-2' }], createdAt: '2026-06-20', updatedAt: '2026-06-20' },
+  { id: 'ff-inst-sched-1', ontologyId: 'food-factory', classId: 'ff-shiftschedule', name: '甲班-2026W26', description: '2026年第26周排班，甲班周一至周五白班',  properties: {}, relations: [{ relationId: 'ff-rel-5', targetInstanceId: 'ff-inst-team-1' }], createdAt: '2026-06-20', updatedAt: '2026-06-20' },
+  { id: 'ff-inst-sched-2', ontologyId: 'food-factory', classId: 'ff-shiftschedule', name: '乙班-2026W26', description: '2026年第26周排班，乙班周一至周五夜班',  properties: {}, relations: [{ relationId: 'ff-rel-5', targetInstanceId: 'ff-inst-team-2' }], createdAt: '2026-06-20', updatedAt: '2026-06-20' },
 
   // === 食品产品 ===
-  { id: 'ff-inst-prod-1', ontologyId: 'food-factory', classId: 'ff-foodproduct', name: '苏打饼干', description: '经典咸味苏打饼干，净含量 200g/袋，保质期 12 个月', status: 'active', properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-prod-2', ontologyId: 'food-factory', classId: 'ff-foodproduct', name: '牛奶面包', description: '软式牛奶面包，净含量 150g/个，保质期 7 天', status: 'active', properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-prod-3', ontologyId: 'food-factory', classId: 'ff-foodproduct', name: '抹茶蛋糕', description: '日式抹茶蛋糕，净含量 100g/个，保质期 5 天', status: 'active', properties: {}, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-prod-4', ontologyId: 'food-factory', classId: 'ff-foodproduct', name: '虾片', description: '鲜虾膨化虾片，净含量 80g/袋，保质期 9 个月', status: 'active', properties: {}, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-prod-1', ontologyId: 'food-factory', classId: 'ff-foodproduct', name: '苏打饼干', description: '经典咸味苏打饼干，净含量 200g/袋，保质期 12 个月',  properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-prod-2', ontologyId: 'food-factory', classId: 'ff-foodproduct', name: '牛奶面包', description: '软式牛奶面包，净含量 150g/个，保质期 7 天',  properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-prod-3', ontologyId: 'food-factory', classId: 'ff-foodproduct', name: '抹茶蛋糕', description: '日式抹茶蛋糕，净含量 100g/个，保质期 5 天',  properties: {}, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-prod-4', ontologyId: 'food-factory', classId: 'ff-foodproduct', name: '虾片', description: '鲜虾膨化虾片，净含量 80g/袋，保质期 9 个月',  properties: {}, relations: [], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
 
   // === 配方 ===
-  { id: 'ff-inst-recipe-1', ontologyId: 'food-factory', classId: 'ff-recipe', name: '苏打饼干配方', description: '标准苏打饼干配方，含 8 种原料，烘烤温度 180°C，时间 12 分钟', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-7', targetInstanceId: 'ff-inst-prod-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-recipe-2', ontologyId: 'food-factory', classId: 'ff-recipe', name: '牛奶面包配方', description: '牛奶面包配方，含 6 种原料，发酵 60 分钟，烘烤温度 170°C，时间 25 分钟', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-7', targetInstanceId: 'ff-inst-prod-2' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-recipe-3', ontologyId: 'food-factory', classId: 'ff-recipe', name: '抹茶蛋糕配方', description: '抹茶蛋糕配方，含 7 种原料，烘烤温度 160°C，时间 35 分钟', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-7', targetInstanceId: 'ff-inst-prod-3' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-recipe-1', ontologyId: 'food-factory', classId: 'ff-recipe', name: '苏打饼干配方', description: '标准苏打饼干配方，含 8 种原料，烘烤温度 180°C，时间 12 分钟',  properties: {}, relations: [{ relationId: 'ff-rel-7', targetInstanceId: 'ff-inst-prod-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-recipe-2', ontologyId: 'food-factory', classId: 'ff-recipe', name: '牛奶面包配方', description: '牛奶面包配方，含 6 种原料，发酵 60 分钟，烘烤温度 170°C，时间 25 分钟',  properties: {}, relations: [{ relationId: 'ff-rel-7', targetInstanceId: 'ff-inst-prod-2' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-recipe-3', ontologyId: 'food-factory', classId: 'ff-recipe', name: '抹茶蛋糕配方', description: '抹茶蛋糕配方，含 7 种原料，烘烤温度 160°C，时间 35 分钟',  properties: {}, relations: [{ relationId: 'ff-rel-7', targetInstanceId: 'ff-inst-prod-3' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
 
   // === 配方明细 ===
-  { id: 'ff-inst-ri-1', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '面粉-苏打饼干', description: '中筋面粉，用量 500g/批', status: 'active', properties: { expiryDate: '2026-12-31' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-ri-2', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '酵母-苏打饼干', description: '高活性干酵母，用量 5g/批', status: 'active', properties: { expiryDate: '2026-08-15' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-ri-3', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '面粉-牛奶面包', description: '高筋面粉，用量 600g/批', status: 'active', properties: { expiryDate: '2026-12-31' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-2' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-ri-4', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '黄油-牛奶面包', description: '无盐黄油，用量 80g/批', status: 'active', properties: { expiryDate: '2026-07-20' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-2' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-ri-5', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '面粉-抹茶蛋糕', description: '低筋面粉，用量 300g/批', status: 'active', properties: { expiryDate: '2026-12-31' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-3' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
-  { id: 'ff-inst-ri-6', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '抹茶粉-抹茶蛋糕', description: '日本宇治抹茶粉，用量 15g/批', status: 'active', properties: { expiryDate: '2026-09-30' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-3' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-ri-1', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '面粉-苏打饼干', description: '中筋面粉，用量 500g/批',  properties: { expiryDate: '2026-12-31' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-ri-2', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '酵母-苏打饼干', description: '高活性干酵母，用量 5g/批',  properties: { expiryDate: '2026-08-15' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-1' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-ri-3', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '面粉-牛奶面包', description: '高筋面粉，用量 600g/批',  properties: { expiryDate: '2026-12-31' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-2' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-ri-4', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '黄油-牛奶面包', description: '无盐黄油，用量 80g/批',  properties: { expiryDate: '2026-07-20' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-2' }], createdAt: '2025-06-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-ri-5', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '面粉-抹茶蛋糕', description: '低筋面粉，用量 300g/批',  properties: { expiryDate: '2026-12-31' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-3' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
+  { id: 'ff-inst-ri-6', ontologyId: 'food-factory', classId: 'ff-recipeitem', name: '抹茶粉-抹茶蛋糕', description: '日本宇治抹茶粉，用量 15g/批',  properties: { expiryDate: '2026-09-30' }, relations: [{ relationId: 'ff-rel-8', targetInstanceId: 'ff-inst-recipe-3' }], createdAt: '2025-09-01', updatedAt: '2026-05-01' },
 
   // === 生产工单 ===
-  { id: 'ff-inst-po-1', ontologyId: 'food-factory', classId: 'ff-prodorder', name: 'PO-2026-001', description: '2026年春节备货工单，苏打饼干 5000 袋', status: 'active', properties: { deadline: '2026-01-15', batchNumber: 2026001 }, relations: [{ relationId: 'ff-rel-6', targetInstanceId: 'ff-inst-pl-1' }], createdAt: '2026-01-01', updatedAt: '2026-01-15' },
-  { id: 'ff-inst-po-2', ontologyId: 'food-factory', classId: 'ff-prodorder', name: 'PO-2026-002', description: '2026年端午节备货工单，牛奶面包 3000 个', status: 'active', properties: { deadline: '2026-06-10', batchNumber: 2026002 }, relations: [{ relationId: 'ff-rel-6', targetInstanceId: 'ff-inst-pl-2' }], createdAt: '2026-06-01', updatedAt: '2026-06-10' },
-  { id: 'ff-inst-po-3', ontologyId: 'food-factory', classId: 'ff-prodorder', name: 'PO-2026-003', description: '2026年中秋节备货工单，抹茶蛋糕 2000 个', status: 'active', properties: { deadline: '2026-09-15', batchNumber: 2026003 }, relations: [{ relationId: 'ff-rel-6', targetInstanceId: 'ff-inst-pl-3' }], createdAt: '2026-09-01', updatedAt: '2026-09-15' },
+  { id: 'ff-inst-po-1', ontologyId: 'food-factory', classId: 'ff-prodorder', name: 'PO-2026-001', description: '2026年春节备货工单，苏打饼干 5000 袋',  properties: { deadline: '2026-01-15', batchNumber: 2026001 }, relations: [{ relationId: 'ff-rel-6', targetInstanceId: 'ff-inst-pl-1' }], createdAt: '2026-01-01', updatedAt: '2026-01-15' },
+  { id: 'ff-inst-po-2', ontologyId: 'food-factory', classId: 'ff-prodorder', name: 'PO-2026-002', description: '2026年端午节备货工单，牛奶面包 3000 个',  properties: { deadline: '2026-06-10', batchNumber: 2026002 }, relations: [{ relationId: 'ff-rel-6', targetInstanceId: 'ff-inst-pl-2' }], createdAt: '2026-06-01', updatedAt: '2026-06-10' },
+  { id: 'ff-inst-po-3', ontologyId: 'food-factory', classId: 'ff-prodorder', name: 'PO-2026-003', description: '2026年中秋节备货工单，抹茶蛋糕 2000 个',  properties: { deadline: '2026-09-15', batchNumber: 2026003 }, relations: [{ relationId: 'ff-rel-6', targetInstanceId: 'ff-inst-pl-3' }], createdAt: '2026-09-01', updatedAt: '2026-09-15' },
 
   // === 故障记录 ===
-  { id: 'ff-inst-fault-1', ontologyId: 'food-factory', classId: 'ff-faultrecord', name: '饼干线烤箱故障-20260615', description: '烘烤工段烤箱温度失控，实际温度 220°C（设定 180°C），导致 200 袋饼干过焦报废', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-9', targetInstanceId: 'ff-inst-pl-1' }], createdAt: '2026-06-15', updatedAt: '2026-06-15' },
-  { id: 'ff-inst-fault-2', ontologyId: 'food-factory', classId: 'ff-faultrecord', name: '面包线和面机故障-20260618', description: '和面机电机过载停机，维修耗时 4 小时，更换电机轴承后恢复正常', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-9', targetInstanceId: 'ff-inst-pl-2' }], createdAt: '2026-06-18', updatedAt: '2026-06-18' },
+  { id: 'ff-inst-fault-1', ontologyId: 'food-factory', classId: 'ff-faultrecord', name: '饼干线烤箱故障-20260615', description: '烘烤工段烤箱温度失控，实际温度 220°C（设定 180°C），导致 200 袋饼干过焦报废',  properties: {}, relations: [{ relationId: 'ff-rel-9', targetInstanceId: 'ff-inst-pl-1' }], createdAt: '2026-06-15', updatedAt: '2026-06-15' },
+  { id: 'ff-inst-fault-2', ontologyId: 'food-factory', classId: 'ff-faultrecord', name: '面包线和面机故障-20260618', description: '和面机电机过载停机，维修耗时 4 小时，更换电机轴承后恢复正常',  properties: {}, relations: [{ relationId: 'ff-rel-9', targetInstanceId: 'ff-inst-pl-2' }], createdAt: '2026-06-18', updatedAt: '2026-06-18' },
 
   // === 质检记录 ===
-  { id: 'ff-inst-qc-1', ontologyId: 'food-factory', classId: 'ff-quality', name: '苏打饼干抽检-20260620', description: '批次 2026001 抽检 10 袋，检测项目：水分含量、碱度、感官指标，全部合格', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-10', targetInstanceId: 'ff-inst-po-1' }], createdAt: '2026-06-20', updatedAt: '2026-06-20' },
-  { id: 'ff-inst-qc-2', ontologyId: 'food-factory', classId: 'ff-quality', name: '牛奶面包抽检-20260621', description: '批次 2026002 抽检 8 个，检测项目：比容、酸度、微生物指标，全部合格', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-10', targetInstanceId: 'ff-inst-po-2' }], createdAt: '2026-06-21', updatedAt: '2026-06-21' },
-  { id: 'ff-inst-qc-3', ontologyId: 'food-factory', classId: 'ff-quality', name: '虾片抽检-20260622', description: '虾片抽检 5 袋，检测项目：膨化度、含油率、过氧化值，含油率超标 0.5%，判定不合格', status: 'active', properties: {}, relations: [{ relationId: 'ff-rel-10', targetInstanceId: 'ff-inst-po-3' }], createdAt: '2026-06-22', updatedAt: '2026-06-22' },
+  { id: 'ff-inst-qc-1', ontologyId: 'food-factory', classId: 'ff-quality', name: '苏打饼干抽检-20260620', description: '批次 2026001 抽检 10 袋，检测项目：水分含量、碱度、感官指标，全部合格',  properties: {}, relations: [{ relationId: 'ff-rel-10', targetInstanceId: 'ff-inst-po-1' }], createdAt: '2026-06-20', updatedAt: '2026-06-20' },
+  { id: 'ff-inst-qc-2', ontologyId: 'food-factory', classId: 'ff-quality', name: '牛奶面包抽检-20260621', description: '批次 2026002 抽检 8 个，检测项目：比容、酸度、微生物指标，全部合格',  properties: {}, relations: [{ relationId: 'ff-rel-10', targetInstanceId: 'ff-inst-po-2' }], createdAt: '2026-06-21', updatedAt: '2026-06-21' },
+  { id: 'ff-inst-qc-3', ontologyId: 'food-factory', classId: 'ff-quality', name: '虾片抽检-20260622', description: '虾片抽检 5 袋，检测项目：膨化度、含油率、过氧化值，含油率超标 0.5%，判定不合格',  properties: {}, relations: [{ relationId: 'ff-rel-10', targetInstanceId: 'ff-inst-po-3' }], createdAt: '2026-06-22', updatedAt: '2026-06-22' },
 ]
 
 // === 推理规则模拟数据 ===
 
-const aiCodingInferenceRules = [
+const aiCodingInferenceRules: InferenceRule[] = [
   {
     id: 'ir-1', ontologyId: 'ai-coding', name: '高价值需求判定', description: '成本低、周期短、收益高的需求为高价值',
-    priority: 1, classId: 'ac-spec',
-    conditions: [
-      { id: 'irc-1', propertyId: 'prop-3', operator: 'eq' as const, value: '高' },
+    classId: 'ac-spec',
+    variables: [
+      { id: 'v-ac-spec', name: 'spec', classId: 'ac-spec' },
     ],
+    conditions: [
+      { id: 'irc-1', variableId: 'v-ac-spec', propertyId: 'prop-3', operator: 'eq' as const, value: '高' },
+    ],
+    relationConditions: [],
     conclusions: [
-      { id: 'ire-1', type: 'classify' as const, targetClassId: 'ac-feature', value: '高价值' },
+      { id: 'ire-1', variableId: 'v-ac-spec', type: 'classify' as const, targetClassId: 'ac-feature', value: '高价值' },
     ],
   },
   {
     id: 'ir-2', ontologyId: 'ai-coding', name: '紧急任务标记', description: '优先级为高的任务自动标记为紧急',
-    priority: 2, classId: 'ac-task',
-    conditions: [
-      { id: 'irc-2', propertyId: 'prop-6', operator: 'eq' as const, value: 'high' },
+    classId: 'ac-task',
+    variables: [
+      { id: 'v-ac-task', name: 'task', classId: 'ac-task' },
     ],
+    conditions: [
+      { id: 'irc-2', variableId: 'v-ac-task', propertyId: 'prop-6', operator: 'eq' as const, value: 'high' },
+    ],
+    relationConditions: [],
     conclusions: [
-      { id: 'ire-2', type: 'setProperty' as const, propertyId: 'prop-5', value: 'URGENT' },
+      { id: 'ire-2', variableId: 'v-ac-task', type: 'setProperty' as const, propertyId: 'prop-5', value: 'URGENT' },
     ],
   },
   {
     id: 'ir-3', ontologyId: 'ai-coding', name: '严重缺陷分类', description: '严重程度为 critical 的可复现缺陷归类为阻塞性问题',
-    priority: 3, classId: 'ac-bug',
+    classId: 'ac-bug',
+    variables: [
+      { id: 'v-ac-bug', name: 'bug', classId: 'ac-bug' },
+    ],
     conditions: [
-      { id: 'irc-3', propertyId: 'prop-8', operator: 'eq' as const, value: 'critical' },
-      { id: 'irc-4', propertyId: 'prop-9', operator: 'eq' as const, value: 'true' },
+      { id: 'irc-3', variableId: 'v-ac-bug', propertyId: 'prop-8', operator: 'eq' as const, value: 'critical' },
+      { id: 'irc-4', variableId: 'v-ac-bug', propertyId: 'prop-9', operator: 'eq' as const, value: 'true' },
+    ],
+    relationConditions: [],
+    conclusions: [
+      { id: 'ire-3', variableId: 'v-ac-bug', type: 'classify' as const, targetClassId: 'ac-compliance', value: '阻塞' },
+    ],
+  },
+  {
+    id: 'ir-4', ontologyId: 'ai-coding', name: '跨类关联推理', description: '当 Spec 关联的 Project 名称为空时，标记为缺失项目',
+    classId: 'ac-spec',
+    variables: [
+      { id: 'v-ac-spec', name: 'spec', classId: 'ac-spec' },
+      { id: 'v-ac-project', name: 'project', classId: 'ac-project' },
+    ],
+    conditions: [
+      { id: 'irc-5', variableId: 'v-ac-project', propertyId: 'prop-1', operator: 'eq' as const, value: '' },
+    ],
+    relationConditions: [
+      { id: 'rrc-1', sourceVariableId: 'v-ac-project', targetVariableId: 'v-ac-spec', relationId: 'rel-1' },
     ],
     conclusions: [
-      { id: 'ire-3', type: 'classify' as const, targetClassId: 'ac-compliance', value: '阻塞' },
+      { id: 'ire-4', variableId: 'v-ac-spec', type: 'setProperty' as const, propertyId: 'prop-4', value: '缺失项目' },
     ],
+  },
+]
+
+// === AI Coding 本体的 ActionType 数据 ===
+
+const aiCodingActionTypes: ActionType[] = [
+  {
+    id: 'at-1', ontologyId: 'ai-coding', classId: 'ac-command',
+    name: 'analyze', description: '分析命令：对 Spec 进行结构化需求分析，生成 AnalysisReport 与 UserStory',
+    
+    params: [
+      { name: 'specId', type: 'text', required: true, description: '目标 Spec 的 ID' },
+      { name: 'depth', type: 'text', required: false, description: '分析深度：quick / full', defaultValue: 'full' },
+    ],
+    scriptBody: 'execute analyze --spec-id=${specId} --depth=${depth}',
+    createdAt: '2025-06-01', updatedAt: '2026-04-01',
+  },
+  {
+    id: 'at-2', ontologyId: 'ai-coding', classId: 'ac-command',
+    name: 'plan', description: '计划命令：根据 Spec 与 AnalysisReport 生成执行计划，分解 Task 并定义 Contract',
+    
+    params: [
+      { name: 'specId', type: 'text', required: true, description: '目标 Spec 的 ID' },
+      { name: 'strategy', type: 'text', required: false, description: '计划策略：agile / waterfall', defaultValue: 'agile' },
+    ],
+    scriptBody: 'execute plan --spec-id=${specId} --strategy=${strategy}',
+    createdAt: '2025-06-01', updatedAt: '2026-04-01',
+  },
+  {
+    id: 'at-3', ontologyId: 'ai-coding', classId: 'ac-command',
+    name: 'implement', description: '实现命令：根据 Task 与 Contract 执行代码实现，生成源码与测试',
+    
+    params: [
+      { name: 'taskId', type: 'text', required: true, description: '目标 Task 的 ID' },
+      { name: 'autoTest', type: 'boolean', required: false, description: '是否自动生成测试用例', defaultValue: true },
+    ],
+    scriptBody: 'execute implement --task-id=${taskId} --auto-test=${autoTest}',
+    createdAt: '2025-06-01', updatedAt: '2026-04-01',
+  },
+  {
+    id: 'at-4', ontologyId: 'ai-coding', classId: 'ac-command',
+    name: 'deploy', description: '部署命令：触发 Jenkins 构建并部署指定服务到目标环境',
+    
+    params: [
+      { name: 'serviceId', type: 'text', required: true, description: '目标服务 ID' },
+      { name: 'environment', type: 'text', required: true, description: '目标环境：dev / staging / prod' },
+      { name: 'version', type: 'text', required: false, description: '部署版本号', defaultValue: 'latest' },
+    ],
+    scriptBody: 'execute deploy --service-id=${serviceId} --environment=${environment} --version=${version}',
+    createdAt: '2025-07-01', updatedAt: '2026-04-15',
+  },
+  {
+    id: 'at-5', ontologyId: 'ai-coding', classId: 'ac-command',
+    name: 'archive', description: '归档命令：检查代码与制品一致性，将代码源移交归档',
+    
+    params: [
+      { name: 'projectId', type: 'text', required: true, description: '目标 Project 的 ID' },
+      { name: 'includeArtifacts', type: 'boolean', required: false, description: '是否包含制品归档', defaultValue: true },
+    ],
+    scriptBody: 'execute archive --project-id=${projectId} --include-artifacts=${includeArtifacts}',
+    createdAt: '2025-08-01', updatedAt: '2026-03-01',
   },
 ]
 
@@ -488,6 +578,13 @@ export function getMockInstances(ontologyId: string): Instance[] {
 export function getMockInferenceRules(ontologyId: string): InferenceRule[] {
   const map: Record<string, InferenceRule[]> = {
     'ai-coding': aiCodingInferenceRules,
+  }
+  return map[ontologyId] ?? []
+}
+
+export function getMockActionTypes(ontologyId: string): ActionType[] {
+  const map: Record<string, ActionType[]> = {
+    'ai-coding': aiCodingActionTypes,
   }
   return map[ontologyId] ?? []
 }

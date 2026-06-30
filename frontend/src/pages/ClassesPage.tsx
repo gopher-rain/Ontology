@@ -1074,7 +1074,7 @@ export default function ClassesPage() {
 
       {/* 详情侧边栏 */}
       <Sheet open={!!detailClassId} onOpenChange={() => setDetailClassId(null)}>
-        <SheetContent className="flex flex-col border-l border-border bg-bg-secondary p-0 sm:max-w-[400px]">
+        <SheetContent className="flex flex-col border-l border-border bg-bg-secondary p-0 sm:max-w-[400px] top-14 h-[calc(100%-3.5rem)] [&>button]:hidden">
           {/* 头部 */}
           <div className="shrink-0 border-b border-border px-5 py-4">
             <div className="flex items-start justify-between">

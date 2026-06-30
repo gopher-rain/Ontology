@@ -49,8 +49,39 @@ export function TopBar() {
     || (pendingEdgeHandles !== null && Object.keys(pendingEdgeHandles).length > 0)
   const [saved, setSaved] = useState(false)
 
-  const segments = location.pathname.split('/').filter(Boolean).filter(s => s !== 'ontologies')
+  const segments = location.pathname.split('/').filter(Boolean).filter(s => s !== 'ontologies' && s !== 'list')
   const isClassesPage = location.pathname.includes('/classes')
+  const isInstancesPage = location.pathname.includes('/instances') && !location.pathname.includes('/graph')
+  const instanceViewMode = useOntologyStore((s) => s.instanceViewMode)
+  const setInstanceViewMode = useOntologyStore((s) => s.setInstanceViewMode)
+  const instanceClassFilter = useOntologyStore((s) => s.instanceClassFilter)
+  const classes = useOntologyStore((s) => s.classes)
+  const instances = useOntologyStore((s) => s.instances)
+  const instanceSearchQuery = useOntologyStore((s) => s.instanceSearchQuery)
+  const setInstanceSearchQuery = useOntologyStore((s) => s.setInstanceSearchQuery)
+  const [instanceSearchOpen, setInstanceSearchOpen] = useState(false)
+  const instanceSearchResults = (() => {
+    const filtered = instanceClassFilter === 'all'
+      ? instances
+      : instances.filter((inst) => inst.classId === instanceClassFilter)
+    if (!instanceSearchQuery) return filtered.slice(0, 8)
+    const q = instanceSearchQuery.toLowerCase()
+    return filtered.filter((inst) => inst.name.toLowerCase().includes(q)).slice(0, 8)
+  })()
+  const getClassName = (clsId: string) => classes.find((c) => c.id === clsId)?.label || classes.find((c) => c.id === clsId)?.name || clsId
+  const isRelationsPage = location.pathname.includes('/relations')
+  const isPropertiesPage = location.pathname.includes('/properties')
+  const isActionTypesPage = location.pathname.includes('/action-types')
+  const isInferenceRulesPage = location.pathname.includes('/inference-rules')
+  const setInstanceCreateDialogOpen = useOntologyStore((s) => s.setInstanceCreateDialogOpen)
+  const relationSearchQuery = useOntologyStore((s) => s.relationSearchQuery)
+  const setRelationSearchQuery = useOntologyStore((s) => s.setRelationSearchQuery)
+  const setRelationCreateDialogOpen = useOntologyStore((s) => s.setRelationCreateDialogOpen)
+  const propertySearchQuery = useOntologyStore((s) => s.propertySearchQuery)
+  const setPropertySearchQuery = useOntologyStore((s) => s.setPropertySearchQuery)
+  const setPropertyCreateDialogOpen = useOntologyStore((s) => s.setPropertyCreateDialogOpen)
+  const setActionTypeCreateDialogOpen = useOntologyStore((s) => s.setActionTypeCreateDialogOpen)
+  const setInferenceRuleCreateDialogOpen = useOntologyStore((s) => s.setInferenceRuleCreateDialogOpen)
 
   const handleSavePosition = () => {
     if (!id) return
@@ -134,7 +165,84 @@ export function TopBar() {
             </ToggleGroup>
           </>
         )}
-        {id && (
+        {isInstancesPage && id && (
+          <>
+            <div className="relative w-52">
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
+              <Input
+                placeholder="搜索实例..."
+                value={instanceSearchQuery}
+                onChange={(e) => setInstanceSearchQuery(e.target.value)}
+                onFocus={() => setInstanceSearchOpen(true)}
+                onBlur={() => setTimeout(() => setInstanceSearchOpen(false), 200)}
+                className="h-8 border-border bg-bg-tertiary pl-8 pr-3 text-xs text-text-primary placeholder:text-text-muted"
+              />
+              {instanceSearchOpen && (
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-md border border-border bg-bg-secondary shadow-lg z-50 max-h-60 overflow-y-auto">
+                  {instanceSearchResults.length > 0 ? (
+                    instanceSearchResults.map((inst) => (
+                      <button
+                        key={inst.id}
+                        className="w-full text-left px-3 py-1.5 text-xs text-text-primary hover:bg-bg-hover"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => { setInstanceSearchQuery(inst.name); setInstanceSearchOpen(false) }}
+                      >
+                        {inst.name}
+                        <span className="text-text-muted ml-2">{getClassName(inst.classId)}</span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3 py-3 text-xs text-text-muted text-center">未找到匹配的实例</div>
+                  )}
+                </div>
+              )}
+            </div>
+            <ToggleGroup type="single" className="border border-border rounded-md" value={instanceViewMode} onValueChange={(v) => v && setInstanceViewMode(v as 'list' | 'graph')}>
+              <ToggleGroupItem value="list" aria-label="列表视图" className="h-8 w-8 px-2">
+                <List className="h-3.5 w-3.5" />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="graph" aria-label="拓扑视图" className="h-8 w-8 px-2">
+                <Share2 className="h-3.5 w-3.5" />
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setInstanceCreateDialogOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />新建实例
+            </Button>
+          </>
+        )}
+        {isRelationsPage && id && (
+          <>
+            <div className="relative w-52">
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
+              <Input placeholder="搜索关系..." value={relationSearchQuery} onChange={(e) => setRelationSearchQuery(e.target.value)} className="h-8 border-border bg-bg-tertiary pl-8 pr-3 text-xs text-text-primary placeholder:text-text-muted" />
+            </div>
+            <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setRelationCreateDialogOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />新建关系
+            </Button>
+          </>
+        )}
+        {isPropertiesPage && id && (
+          <>
+            <div className="relative w-52">
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
+              <Input placeholder="搜索属性..." value={propertySearchQuery} onChange={(e) => setPropertySearchQuery(e.target.value)} className="h-8 border-border bg-bg-tertiary pl-8 pr-3 text-xs text-text-primary placeholder:text-text-muted" />
+            </div>
+            <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setPropertyCreateDialogOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />新建属性
+            </Button>
+          </>
+        )}
+        {isActionTypesPage && id && (
+          <Button size="sm" className="h-8 gap-1.5 bg-accent-orange text-xs hover:bg-accent-orange/90" onClick={() => setActionTypeCreateDialogOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />新建动作
+          </Button>
+        )}
+        {isInferenceRulesPage && id && (
+          <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setInferenceRuleCreateDialogOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />新建规则
+          </Button>
+        )}
+        {id && isClassesPage && (
           <Button
             size="sm"
             className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90"

@@ -33,7 +33,7 @@ export function ColorPicker({ value, onChange }: Props) {
         <div className="h-5 w-5 rounded-sm border border-zinc-600" style={{ backgroundColor: value }} />
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-border bg-bg-secondary sm:max-w-[320px]">
+        <DialogContent className="p-[5px] border-border bg-bg-secondary sm:max-w-[320px]">
           <DialogHeader>
             <DialogTitle className="text-text-primary text-sm">选择颜色</DialogTitle>
           </DialogHeader>

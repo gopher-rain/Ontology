@@ -19,7 +19,9 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Plus, Search, Pencil, Trash2, ArrowLeftRight } from 'lucide-react'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Plus, Search, Pencil, Trash2, ArrowLeftRight, ChevronRight, ChevronDown, Box } from 'lucide-react'
+import { getIconComponentByName } from '@/lib/icon-utils'
 
 const RELATION_PROPERTIES: { value: RelationProperty; label: string; desc: string }[] = [
   { value: 'Functional', label: 'Functional', desc: '每个主体最多关联一个客体' },
@@ -42,6 +44,10 @@ export default function RelationsPage() {
   const selectOntology = useOntologyStore((s) => s.selectOntology)
   const relations = useOntologyStore((s) => s.relations)
   const classes = useOntologyStore((s) => s.classes)
+  const relationSearchQuery = useOntologyStore((s) => s.relationSearchQuery)
+  const setRelationSearchQuery = useOntologyStore((s) => s.setRelationSearchQuery)
+  const relationCreateDialogOpen = useOntologyStore((s) => s.relationCreateDialogOpen)
+  const setRelationCreateDialogOpen = useOntologyStore((s) => s.setRelationCreateDialogOpen)
   const addRelation = useOntologyStore((s) => s.addRelation)
   const updateRelation = useOntologyStore((s) => s.updateRelation)
   const deleteRelation = useOntologyStore((s) => s.deleteRelation)
@@ -50,6 +56,9 @@ export default function RelationsPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [classFilter, setClassFilter] = useState('all')
+  const [classSearch, setClassSearch] = useState('')
+  const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
 
   const [name, setName] = useState(DEFAULT_FORM.name)
   const [description, setDescription] = useState(DEFAULT_FORM.description)
@@ -58,14 +67,61 @@ export default function RelationsPage() {
   const [inverseRelationId, setInverseRelationId] = useState(DEFAULT_FORM.inverseRelationId)
 
   useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
+  useEffect(() => { if (relationCreateDialogOpen) { openCreate(); setRelationCreateDialogOpen(false) } }, [relationCreateDialogOpen])
   const isEdit = !!editingId
 
   const filtered = relations.filter((r) => {
-    if (!search) return true
-    const q = search.toLowerCase()
+    if (!relationSearchQuery) return true
+    const q = relationSearchQuery.toLowerCase()
     return r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q)
+  }).filter((r) => {
+    if (classFilter === 'all') return true
+    return r.endpoints.some((ep) => ep.sourceClassId === classFilter || ep.targetClassId === classFilter)
   })
   const getClassName = (clsId: string) => classes.find((c) => c.id === clsId)?.label || classes.find((c) => c.id === clsId)?.name || clsId
+
+  // 类树
+  const filteredClasses = classes.filter((c) => {
+    if (!classSearch.trim()) return true
+    const q = classSearch.toLowerCase()
+    return c.name.toLowerCase().includes(q) || (c.label && c.label.toLowerCase().includes(q))
+  })
+  const classTree = (() => {
+    const roots = filteredClasses.filter((c) => !c.parentClassId)
+    const children = filteredClasses.filter((c) => c.parentClassId)
+    const build = (parent: any): any => ({ ...parent, children: children.filter((c) => c.parentClassId === parent.id).map(build) })
+    return roots.map(build)
+  })()
+  const relationCountByClass: Record<string, number> = {}
+  relations.forEach((r) => { r.endpoints.forEach((ep) => { relationCountByClass[ep.sourceClassId] = (relationCountByClass[ep.sourceClassId] || 0) + 1; relationCountByClass[ep.targetClassId] = (relationCountByClass[ep.targetClassId] || 0) + 1 }) })
+  const renderClassTree = (nodes: any[], depth: number = 0): React.ReactNode[] => {
+    return nodes.flatMap((cls) => {
+      const IconComp = getIconComponentByName(cls.icon) || Box
+      const count = relationCountByClass[cls.id] || 0
+      const isSelected = classFilter === cls.id
+      const hasChildren = cls.children && cls.children.length > 0
+      const isCollapsed = collapsedClasses.has(cls.id)
+      const result = [
+        <button key={cls.id} onClick={() => setClassFilter(classFilter === cls.id ? 'all' : cls.id)}
+          className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${isSelected ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
+          style={{ paddingLeft: `${12 + depth * 16}px` }}
+        >
+          {hasChildren ? (
+            <button onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0">
+              {isCollapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            </button>
+          ) : <div className="w-4 shrink-0" />}
+          <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${isSelected ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}>
+            <IconComp className="h-3.5 w-3.5" style={{ color: cls.iconColor }} />
+          </div>
+          <span className="flex-1 text-left truncate">{cls.label || cls.name}</span>
+          <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{count}</Badge>
+        </button>,
+      ]
+      if (hasChildren && !isCollapsed) result.push(...renderClassTree(cls.children, depth + 1))
+      return result
+    })
+  }
 
   const addEndpoint = () => setEndpoints([...endpoints, { sourceClassId: '', targetClassId: '' }])
   const updateEndpoint = (i: number, u: Partial<RelationEndpoint>) => setEndpoints(endpoints.map((ep, j) => j === i ? { ...ep, ...u } : ep))
@@ -103,19 +159,33 @@ export default function RelationsPage() {
   const toggleProperty = (prop: RelationProperty) => setProperties((prev) => prev.includes(prop) ? prev.filter((p) => p !== prop) : [...prev, prop])
 
   return (
-    <div className="flex h-full flex-col p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div><h1 className="text-lg font-semibold text-text-primary">Relations</h1><p className="mt-0.5 text-xs text-text-muted">定义类之间的对象属性（Object Properties）</p></div>
-        <div className="flex items-center gap-3">
-          <div className="relative w-60">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-            <Input placeholder="搜索关系..." value={search} onChange={(e) => setSearch(e.target.value)} className="border-border bg-bg-tertiary pl-9 text-sm" />
+    <div className="flex h-full flex-col">
+      <div className="flex flex-1 min-h-0 gap-0">
+        {/* 左侧：类树 */}
+        <div className="w-56 shrink-0 border-r border-border bg-bg-secondary flex flex-col rounded-l-lg">
+          <div className="px-3 py-2">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
+              <Input placeholder="筛选类..." value={classSearch} onChange={(e) => setClassSearch(e.target.value)} className="h-7 border-border bg-bg-tertiary pl-7 text-xs" />
+            </div>
           </div>
-          <Button className="gap-1.5 bg-accent-purple hover:bg-accent-purple/90" onClick={openCreate}><Plus className="h-4 w-4" />新建关系</Button>
+          <ScrollArea className="flex-1">
+            <div className="p-2 space-y-0.5">
+              <button onClick={() => setClassFilter('all')}
+                className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${classFilter === 'all' ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
+              >
+                <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${classFilter === 'all' ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}><Box className="h-3.5 w-3.5" /></div>
+                <span className="flex-1 text-left">全部</span>
+                <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{relations.length}</Badge>
+              </button>
+              {renderClassTree(classTree)}
+            </div>
+          </ScrollArea>
         </div>
-      </div>
 
-      <div className="flex-1 overflow-auto rounded-lg border border-border bg-bg-secondary">
+        {/* 右侧：关系表格 */}
+        <div className="flex-1 min-w-0">
+          <div className="flex-1 overflow-auto rounded-r-lg border border-border bg-bg-secondary">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
@@ -162,15 +232,17 @@ export default function RelationsPage() {
                 </TableCell>
               </TableRow>
             ))}
-            {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="py-20 text-center text-text-muted">{search ? '未找到匹配的关系' : '暂无关系定义'}</TableCell></TableRow>}
+            {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="py-20 text-center text-text-muted">{relationSearchQuery || classFilter !== 'all' ? '未找到匹配的关系' : '暂无关系定义'}</TableCell></TableRow>}
           </TableBody>
         </Table>
+      </div>
+        </div>
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
         <DialogContent className="border-border bg-bg-secondary sm:max-w-[560px]" onInteractOutside={(e) => e.preventDefault()}>
           <DialogHeader><DialogTitle className="text-text-primary">{isEdit ? '编辑关系' : '新建关系'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-1 pl-1">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label className="text-text-secondary text-xs">名称 <span className="text-accent-red">*</span></Label>

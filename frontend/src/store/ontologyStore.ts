@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import type { Ontology, OntologyClass, Relation, Property, Instance, InstanceFilter, GraphState, InferenceRule } from '@/types'
-import { mockOntologies, getMockClasses, getMockRelations, getMockProperties, getMockInstances, getMockInferenceRules } from '@/lib/mock-data'
+import type { Ontology, OntologyClass, Relation, Property, Instance, InstanceFilter, GraphState, InferenceRule, ActionType } from '@/types'
+import { mockOntologies, getMockClasses, getMockRelations, getMockProperties, getMockInstances, getMockInferenceRules, getMockActionTypes } from '@/lib/mock-data'
 
 const GRAPH_STATE_KEY = 'ontology-graph-state'
 const USER_DATA_KEY = 'ontology-user-data'
@@ -25,11 +25,13 @@ interface UserData {
   relations: Relation[]
   properties: Property[]
   inferenceRules: InferenceRule[]
+  actionTypes: ActionType[]
+  instances: Instance[]
 }
 
 function saveOntologyData(ontologyId: string, data: Partial<UserData>) {
   const all = loadUserData()
-  const current = all[ontologyId] || { classes: [], relations: [], properties: [] }
+  const current = all[ontologyId] || { classes: [], relations: [], properties: [], instances: [] }
   all[ontologyId] = { ...current, ...data }
   localStorage.setItem(USER_DATA_KEY, JSON.stringify(all))
 }
@@ -52,6 +54,7 @@ interface OntologyStore {
   properties: Property[]
   instances: Instance[]
   inferenceRules: InferenceRule[]
+  actionTypes: ActionType[]
 
   // 选择态
   selectedClassId: string | null
@@ -62,6 +65,16 @@ interface OntologyStore {
   classSearchQuery: string
   classListPanelVisible: boolean
   focusMode: boolean
+  instanceSearchQuery: string
+  instanceCreateDialogOpen: boolean
+  instanceViewMode: 'list' | 'graph'
+  instanceClassFilter: string
+  relationSearchQuery: string
+  relationCreateDialogOpen: boolean
+  propertySearchQuery: string
+  propertyCreateDialogOpen: boolean
+  actionTypeCreateDialogOpen: boolean
+  inferenceRuleCreateDialogOpen: boolean
   layoutSpacing: number
   instanceFilters: InstanceFilter
   graphState: Record<string, GraphState>
@@ -76,6 +89,16 @@ interface OntologyStore {
   setClassSearchQuery: (query: string) => void
   toggleClassListPanel: () => void
   toggleFocusMode: () => void
+  setInstanceSearchQuery: (query: string) => void
+  setInstanceCreateDialogOpen: (open: boolean) => void
+  setInstanceViewMode: (mode: 'list' | 'graph') => void
+  setInstanceClassFilter: (classId: string) => void
+  setRelationSearchQuery: (query: string) => void
+  setRelationCreateDialogOpen: (open: boolean) => void
+  setPropertySearchQuery: (query: string) => void
+  setPropertyCreateDialogOpen: (open: boolean) => void
+  setActionTypeCreateDialogOpen: (open: boolean) => void
+  setInferenceRuleCreateDialogOpen: (open: boolean) => void
   setInstanceFilters: (filters: Partial<InstanceFilter>) => void
   selectClass: (id: string | null) => void
   selectInstance: (id: string | null) => void
@@ -95,6 +118,12 @@ interface OntologyStore {
   addInferenceRule: (data: Omit<InferenceRule, 'id'>) => string
   updateInferenceRule: (id: string, data: Partial<Omit<InferenceRule, 'id'>>) => void
   deleteInferenceRule: (id: string) => void
+  addActionType: (data: Omit<ActionType, 'id' | 'createdAt' | 'updatedAt'>) => string
+  updateActionType: (id: string, data: Partial<Omit<ActionType, 'id' | 'createdAt' | 'updatedAt'>>) => void
+  deleteActionType: (id: string) => void
+  addInstance: (data: Omit<Instance, 'id' | 'createdAt' | 'updatedAt'>) => string
+  updateInstance: (id: string, data: Partial<Omit<Instance, 'id' | 'createdAt' | 'updatedAt'>>) => void
+  deleteInstance: (id: string) => void
   saveOntology: (ontologyId: string) => void
 }
 
@@ -115,6 +144,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   properties: [],
   instances: [],
   inferenceRules: [],
+  actionTypes: [],
 
   selectedClassId: null,
   selectedInstanceId: null,
@@ -123,6 +153,16 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   classSearchQuery: '',
   classListPanelVisible: false,
   focusMode: false,
+  instanceSearchQuery: '',
+  instanceCreateDialogOpen: false,
+  instanceViewMode: 'list' as 'list' | 'graph',
+  instanceClassFilter: 'all',
+  relationSearchQuery: '',
+  relationCreateDialogOpen: false,
+  propertySearchQuery: '',
+  propertyCreateDialogOpen: false,
+  actionTypeCreateDialogOpen: false,
+  inferenceRuleCreateDialogOpen: false,
   layoutSpacing: 50,
   instanceFilters: { ...defaultFilters },
   graphState: loadGraphState(),
@@ -155,8 +195,17 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
       classes: saved?.classes ? saved.classes : getMockClasses(id),
       relations: migratedRelations || getMockRelations(id),
       properties: migratedProperties || getMockProperties(id),
-      instances: getMockInstances(id),
-      inferenceRules: saved?.inferenceRules ? saved.inferenceRules : getMockInferenceRules(id),
+      instances: saved?.instances ? saved.instances : getMockInstances(id),
+      inferenceRules: saved?.inferenceRules
+        ? saved.inferenceRules.map((r: any) => ({
+            ...r,
+            variables: r.variables || (r.classId ? [{ id: 'v1', name: 'v1', classId: r.classId }] : []),
+            relationConditions: r.relationConditions || [],
+            conditions: (r.conditions || []).map((c: any) => ({ ...c, variableId: c.variableId || 'v1' })),
+            conclusions: (r.conclusions || []).map((c: any) => ({ ...c, variableId: c.variableId || 'v1' })),
+          }))
+        : getMockInferenceRules(id),
+      actionTypes: saved?.actionTypes ? saved.actionTypes : getMockActionTypes(id),
       selectedClassId: null,
       selectedInstanceId: null,
       instanceFilters: { ...defaultFilters },
@@ -172,6 +221,28 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   toggleClassListPanel: () => set((s) => ({ classListPanelVisible: !s.classListPanelVisible })),
 
   toggleFocusMode: () => set((s) => ({ focusMode: !s.focusMode })),
+
+  setInstanceSearchQuery: (query) => set({ instanceSearchQuery: query }),
+
+  setInstanceCreateDialogOpen: (open) => set({ instanceCreateDialogOpen: open }),
+
+  setInstanceViewMode: (mode) => set({ instanceViewMode: mode }),
+
+  setInstanceClassFilter: (classId) => set({ instanceClassFilter: classId }),
+
+
+
+  setRelationSearchQuery: (query) => set({ relationSearchQuery: query }),
+
+  setRelationCreateDialogOpen: (open) => set({ relationCreateDialogOpen: open }),
+
+  setPropertySearchQuery: (query) => set({ propertySearchQuery: query }),
+
+  setPropertyCreateDialogOpen: (open) => set({ propertyCreateDialogOpen: open }),
+
+  setActionTypeCreateDialogOpen: (open) => set({ actionTypeCreateDialogOpen: open }),
+
+  setInferenceRuleCreateDialogOpen: (open) => set({ inferenceRuleCreateDialogOpen: open }),
 
   setInstanceFilters: (filters) =>
     set((state) => ({
@@ -224,6 +295,48 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   deleteInferenceRule: (id) =>
     set((state) => ({
       inferenceRules: state.inferenceRules.filter((r) => r.id !== id),
+      isDirty: true,
+    })),
+
+  addActionType: (data) => {
+    const state = get()
+    const id = `${state.currentOntologyId}-at-${Date.now()}`
+    set({
+      actionTypes: [...state.actionTypes, { ...data, id, createdAt: new Date().toISOString().split('T')[0], updatedAt: new Date().toISOString().split('T')[0] }],
+      isDirty: true,
+    })
+    return id
+  },
+
+  updateActionType: (id, data) =>
+    set((state) => ({
+      actionTypes: state.actionTypes.map((a) => (a.id === id ? { ...a, ...data, updatedAt: new Date().toISOString().split('T')[0] } : a)),
+      isDirty: true,
+    })),
+
+  deleteActionType: (id) =>
+    set((state) => ({
+      actionTypes: state.actionTypes.filter((a) => a.id !== id),
+      isDirty: true,
+    })),
+
+  addInstance: (data) => {
+    const state = get()
+    const id = `${state.currentOntologyId}-inst-${Date.now()}`
+    const now = new Date().toISOString().split('T')[0]
+    set({ instances: [...state.instances, { ...data, id, createdAt: now, updatedAt: now }], isDirty: true })
+    return id
+  },
+
+  updateInstance: (id, data) =>
+    set((state) => ({
+      instances: state.instances.map((i) => (i.id === id ? { ...i, ...data, updatedAt: new Date().toISOString().split('T')[0] } : i)),
+      isDirty: true,
+    })),
+
+  deleteInstance: (id) =>
+    set((state) => ({
+      instances: state.instances.filter((i) => i.id !== id),
       isDirty: true,
     })),
 
@@ -303,6 +416,8 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
       relations: state.relations,
       properties: state.properties,
       inferenceRules: state.inferenceRules,
+      actionTypes: state.actionTypes,
+      instances: state.instances,
     })
     // 同时保存图状态
     const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {} }

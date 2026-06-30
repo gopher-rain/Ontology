@@ -156,7 +156,6 @@ export interface Instance {
   classId: string
   name: string
   description: string
-  status: 'active' | 'archived'
   properties: Record<string, unknown>
   relations: InstanceRelation[]
   createdAt: string
@@ -189,7 +188,6 @@ export interface ActionType {
   description: string
   status: 'active' | 'inactive'
   params: ActionParam[]
-  rules: ActionRule[]
   scriptBody?: string
   createdAt: string
   updatedAt: string
@@ -201,11 +199,6 @@ export interface ActionParam {
   required: boolean
   description?: string
   defaultValue?: unknown
-}
-
-export interface ActionRule {
-  type: string
-  config: Record<string, unknown>
 }
 
 export interface Topology {
@@ -247,19 +240,34 @@ export interface InstanceFilter {
 
 // === 推理规则（Inference Rules / SWRL） ===
 
+export interface RuleVariable {
+  id: string
+  name: string        // 变量名，如 "spec", "project"
+  classId: string     // 绑定的类
+}
+
 export interface InferenceCondition {
   id: string
+  variableId: string  // 引用哪个变量
   propertyId: string
   operator: RuleOperator
   value: string
-  value2?: string   // between 的第二个值
+  value2?: string
+}
+
+export interface RelationCondition {
+  id: string
+  sourceVariableId: string
+  targetVariableId: string
+  relationId: string
 }
 
 export interface InferenceConclusion {
   id: string
+  variableId: string  // 结论作用于哪个变量
   type: 'classify' | 'setProperty'
-  targetClassId?: string   // classify 的目标类
-  propertyId?: string      // setProperty 的目标属性
+  targetClassId?: string
+  propertyId?: string
   value: string
 }
 
@@ -268,8 +276,9 @@ export interface InferenceRule {
   ontologyId: string
   name: string
   description: string
-  priority: number
-  classId: string          // 规则适用的主体类
+  classId: string
+  variables: RuleVariable[]
   conditions: InferenceCondition[]
+  relationConditions: RelationCondition[]
   conclusions: InferenceConclusion[]
 }

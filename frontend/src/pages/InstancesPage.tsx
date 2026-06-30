@@ -25,6 +25,21 @@ export default function InstancesPage() {
   const selectedInstanceId = useOntologyStore((s) => s.selectedInstanceId)
   const selectInstance = useOntologyStore((s) => s.selectInstance)
   const instances = useOntologyStore((s) => s.instances)
+  const relations = useOntologyStore((s) => s.relations)
+
+  // 获取实例所属类的颜色
+  const getInstanceColor = useCallback((instanceId: string) => {
+    const inst = instances.find((i) => i.id === instanceId)
+    if (!inst) return '#3b82f6'
+    const cls = classes.find((c) => c.id === inst.classId)
+    return cls?.iconColor ?? '#3b82f6'
+  }, [instances, classes])
+
+  // 获取关系名称
+  const getRelationName = useCallback((relationId: string) => {
+    const rel = relations.find((r) => r.id === relationId)
+    return rel?.name ?? relationId
+  }, [relations])
 
   const filteredInstances = useMemo(() => {
     return instances.filter((inst) => {
@@ -49,6 +64,26 @@ export default function InstancesPage() {
       cyRef.current.destroy()
     }
 
+    // 构建 edges：从实例的 relations 数组生成
+    const edges: cytoscape.ElementDefinition[] = []
+    const instanceIdSet = new Set(filteredInstances.map((inst) => inst.id))
+    filteredInstances.forEach((inst) => {
+      inst.relations.forEach((rel) => {
+        // 只渲染目标和源都在当前过滤结果中的边
+        if (!instanceIdSet.has(rel.targetInstanceId)) return
+        const sourceColor = getInstanceColor(inst.id)
+        edges.push({
+          data: {
+            id: `${inst.id}->${rel.targetInstanceId}::${rel.relationId}`,
+            source: inst.id,
+            target: rel.targetInstanceId,
+            label: getRelationName(rel.relationId),
+            color: sourceColor,
+          },
+        })
+      })
+    })
+
     const cy = cytoscape({
       container: containerRef.current,
       style: [
@@ -61,14 +96,44 @@ export default function InstancesPage() {
             'opacity': 0.8,
           },
         },
-      ],
-      elements: filteredInstances.map((inst) => ({
-        data: {
-          id: inst.id,
-          label: inst.name,
-          size: Object.keys(inst.properties).length + 2,
+        {
+          selector: 'edge',
+          style: {
+            'width': 1.5,
+            'line-color': 'data(color)',
+            'target-arrow-color': 'data(color)',
+            'target-arrow-shape': 'triangle',
+            'curve-style': 'bezier',
+            'opacity': 0.6,
+            'label': 'data(label)',
+            'font-size': '9px',
+            'color': '#888',
+            'text-background-color': '#1a1a2e',
+            'text-background-opacity': 0.7,
+            'text-background-padding': '2px',
+          },
         },
-      })),
+        {
+          // 自环边使用特殊的弯曲样式
+          selector: 'edge[source = target]',
+          style: {
+            'curve-style': 'bezier',
+            'loop-direction': '-45deg',
+            'loop-sweep': '90deg',
+            'control-point-step-size': 40,
+          },
+        },
+      ],
+      elements: [
+        ...filteredInstances.map((inst) => ({
+          data: {
+            id: inst.id,
+            label: inst.name,
+            size: Object.keys(inst.properties).length + 2,
+          },
+        })),
+        ...edges,
+      ],
     })
 
     cy.on('tap', 'node', (evt) => {
@@ -90,7 +155,7 @@ export default function InstancesPage() {
       cy.destroy()
       cyRef.current = null
     }
-  }, [filteredInstances, filters.forceLinkDistance, filters.forceRepulsion])
+  }, [filteredInstances, filters.forceLinkDistance, filters.forceRepulsion, relations])
 
   const handleZoomIn = useCallback(() => {
     cyRef.current?.zoom(cyRef.current.zoom() * 1.2)
@@ -257,6 +322,26 @@ export default function InstancesPage() {
                   </div>
                 ) : (
                   <p className="text-xs text-text-muted">No properties</p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  Relations
+                </h4>
+                {selectedInstance?.relations && selectedInstance.relations.length > 0 ? (
+                  <div className="space-y-1.5">
+                    {selectedInstance.relations.map((rel) => {
+                      const targetInst = instances.find((i) => i.id === rel.targetInstanceId)
+                      return (
+                        <div key={rel.relationId + rel.targetInstanceId} className="flex justify-between rounded-md bg-bg-tertiary px-3 py-1.5 text-xs">
+                          <span className="text-text-secondary">{getRelationName(rel.relationId)}</span>
+                          <span className="text-text-primary">{targetInst?.name ?? rel.targetInstanceId}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-text-muted">No relations</p>
                 )}
               </div>
             </div>

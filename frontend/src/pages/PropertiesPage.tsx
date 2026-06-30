@@ -14,13 +14,13 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination'
-import { Plus, Search, Pencil, Trash2, SlidersHorizontal } from 'lucide-react'
+import { Plus, Search, Pencil, Trash2, SlidersHorizontal, ChevronRight, ChevronDown, Box } from 'lucide-react'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { getIconComponentByName } from '@/lib/icon-utils'
 
 const DATA_TYPES: DataType[] = ['text', 'integer', 'decimal', 'boolean', 'date', 'datetime']
 const dataTypeColors: Record<string, string> = { text: 'bg-accent-purple/15 text-accent-purple', integer: 'bg-accent-green/15 text-accent-green', decimal: 'bg-accent-cyan/15 text-accent-cyan', boolean: 'bg-accent-red/15 text-accent-red', date: 'bg-accent-yellow/15 text-accent-yellow', datetime: 'bg-accent-yellow/15 text-accent-yellow' }
 const dataTypeIcons: Record<string, string> = { text: 'T', integer: '#', decimal: '#', boolean: '◉', date: 'D', datetime: 'DT' }
-const ROWS_PER_PAGE = 10
 const DEFAULT_BINDING: PropertyClassBinding = { classId: '', required: false }
 const DEFAULT_FORM = { name: '', description: '', dataType: 'text' as DataType }
 
@@ -43,15 +43,20 @@ export default function PropertiesPage() {
   const selectOntology = useOntologyStore((s) => s.selectOntology)
   const properties = useOntologyStore((s) => s.properties)
   const classes = useOntologyStore((s) => s.classes)
+  const propertySearchQuery = useOntologyStore((s) => s.propertySearchQuery)
+  const setPropertySearchQuery = useOntologyStore((s) => s.setPropertySearchQuery)
+  const propertyCreateDialogOpen = useOntologyStore((s) => s.propertyCreateDialogOpen)
+  const setPropertyCreateDialogOpen = useOntologyStore((s) => s.setPropertyCreateDialogOpen)
   const addProperty = useOntologyStore((s) => s.addProperty)
   const updateProperty = useOntologyStore((s) => s.updateProperty)
   const deleteProperty = useOntologyStore((s) => s.deleteProperty)
 
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [classFilter, setClassFilter] = useState('all')
+  const [classSearch, setClassSearch] = useState('')
+  const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
   const [name, setName] = useState(DEFAULT_FORM.name)
   const [description, setDescription] = useState(DEFAULT_FORM.description)
   const [dataType, setDataType] = useState<DataType>(DEFAULT_FORM.dataType)
@@ -59,11 +64,56 @@ export default function PropertiesPage() {
   const [expandedBinding, setExpandedBinding] = useState<number | null>(null)
 
   useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
+  useEffect(() => { if (propertyCreateDialogOpen) { openCreate(); setPropertyCreateDialogOpen(false) } }, [propertyCreateDialogOpen])
   const isEdit = !!editingId
-  const filtered = properties.filter((p) => { if (!search) return true; const q = search.toLowerCase(); return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) })
-  const totalPages = Math.ceil(filtered.length / ROWS_PER_PAGE)
-  const paginated = filtered.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE)
+  const filtered = properties.filter((p) => { if (!propertySearchQuery) return true; const q = propertySearchQuery.toLowerCase(); return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) }).filter((p) => {
+    if (classFilter === 'all') return true
+    return p.bindings.some((b: any) => b.classId === classFilter)
+  })
   const getClassName = (clsId: string) => classes.find((c) => c.id === clsId)?.label || classes.find((c) => c.id === clsId)?.name || clsId
+
+  // 类树
+  const filteredClasses = classes.filter((c) => {
+    if (!classSearch.trim()) return true
+    const q = classSearch.toLowerCase()
+    return c.name.toLowerCase().includes(q) || (c.label && c.label.toLowerCase().includes(q))
+  })
+  const classTree = (() => {
+    const roots = filteredClasses.filter((c) => !c.parentClassId)
+    const children = filteredClasses.filter((c) => c.parentClassId)
+    const build = (parent: any): any => ({ ...parent, children: children.filter((c) => c.parentClassId === parent.id).map(build) })
+    return roots.map(build)
+  })()
+  const propCountByClass: Record<string, number> = {}
+  properties.forEach((p) => { p.bindings.forEach((b: any) => { propCountByClass[b.classId] = (propCountByClass[b.classId] || 0) + 1 }) })
+  const renderClassTree = (nodes: any[], depth: number = 0): React.ReactNode[] => {
+    return nodes.flatMap((cls) => {
+      const IconComp = getIconComponentByName(cls.icon) || Box
+      const count = propCountByClass[cls.id] || 0
+      const isSelected = classFilter === cls.id
+      const hasChildren = cls.children && cls.children.length > 0
+      const isCollapsed = collapsedClasses.has(cls.id)
+      const result = [
+        <button key={cls.id} onClick={() => setClassFilter(classFilter === cls.id ? 'all' : cls.id)}
+          className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${isSelected ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
+          style={{ paddingLeft: `${12 + depth * 16}px` }}
+        >
+          {hasChildren ? (
+            <button onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0">
+              {isCollapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            </button>
+          ) : <div className="w-4 shrink-0" />}
+          <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${isSelected ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}>
+            <IconComp className="h-3.5 w-3.5" style={{ color: cls.iconColor }} />
+          </div>
+          <span className="flex-1 text-left truncate">{cls.label || cls.name}</span>
+          <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{count}</Badge>
+        </button>,
+      ]
+      if (hasChildren && !isCollapsed) result.push(...renderClassTree(cls.children, depth + 1))
+      return result
+    })
+  }
 
   const resetForm = () => { setName(DEFAULT_FORM.name); setDescription(DEFAULT_FORM.description); setDataType(DEFAULT_FORM.dataType); setBindings([{ ...DEFAULT_BINDING }]); setExpandedBinding(null); setEditingId(null) }
   const openCreate = () => { resetForm(); setDialogOpen(true) }
@@ -93,20 +143,35 @@ export default function PropertiesPage() {
   )
 
   return (
-    <div className="flex h-full flex-col p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="relative w-60"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" /><Input placeholder="搜索属性..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} className="border-border bg-bg-tertiary pl-9 text-sm" /></div>
-          <span className="text-xs text-text-muted">{filtered.length} 个属性</span>
+    <div className="flex h-full flex-col">
+      <div className="flex flex-1 min-h-0">
+        {/* 左侧：类树 */}
+        <div className="w-56 shrink-0 border-r border-border bg-bg-secondary flex flex-col">
+          <div className="px-3 py-2">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
+              <Input placeholder="筛选类..." value={classSearch} onChange={(e) => setClassSearch(e.target.value)} className="h-7 border-border bg-bg-tertiary pl-7 text-xs" />
+            </div>
+          </div>
+          <ScrollArea className="flex-1">
+            <div className="p-2 space-y-0.5">
+              <button onClick={() => setClassFilter('all')} className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${classFilter === 'all' ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}>
+                <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${classFilter === 'all' ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}><Box className="h-3.5 w-3.5" /></div>
+                <span className="flex-1 text-left">全部</span>
+                <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{properties.length}</Badge>
+              </button>
+              {renderClassTree(classTree)}
+            </div>
+          </ScrollArea>
         </div>
-        <Button className="gap-1.5 bg-accent-purple hover:bg-accent-purple/90" onClick={openCreate}><Plus className="h-4 w-4" />新建属性</Button>
-      </div>
 
-      <div className="flex-1 overflow-auto rounded-lg border border-border bg-bg-secondary">
+        {/* 右侧：属性表格 */}
+        <div className="flex-1 min-w-0">
+          <div className="flex-1 overflow-auto rounded-r-lg border border-border bg-bg-secondary">
         <Table>
           <TableHeader><TableRow className="border-border hover:bg-transparent"><TableHead className="text-xs text-text-muted">属性</TableHead><TableHead className="text-xs text-text-muted">描述</TableHead><TableHead className="text-xs text-text-muted">类型</TableHead><TableHead className="text-xs text-text-muted">适用主体 / 约束</TableHead><TableHead className="text-right text-xs text-text-muted w-[80px]">操作</TableHead></TableRow></TableHeader>
           <TableBody>
-            {paginated.map((p) => (
+            {filtered.map((p) => (
               <TableRow key={p.id} className="border-border hover:bg-bg-hover">
                 <TableCell><div className="flex items-center gap-2.5"><div className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold ${dataTypeColors[p.dataType] ?? 'bg-gray-500/15 text-gray-400'}`}>{dataTypeIcons[p.dataType] ?? '?'}</div><span className="text-sm font-medium text-text-primary">{p.name}</span></div></TableCell>
                 <TableCell className="text-sm text-text-secondary max-w-[200px] truncate">{p.description || '—'}</TableCell>
@@ -115,16 +180,17 @@ export default function PropertiesPage() {
                 <TableCell className="text-right"><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-text-primary" onClick={() => openEdit(p)}><Pencil className="h-3.5 w-3.5" /></Button><Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-accent-red" onClick={() => setDeleteId(p.id)}><Trash2 className="h-3.5 w-3.5" /></Button></div></TableCell>
               </TableRow>
             ))}
-            {paginated.length === 0 && <TableRow><TableCell colSpan={5} className="py-20 text-center text-text-muted">{search ? '未找到匹配的属性' : '暂无属性定义'}</TableCell></TableRow>}
+            {filtered.length === 0 && <TableRow><TableCell colSpan={5} className="py-20 text-center text-text-muted">{propertySearchQuery || classFilter !== 'all' ? '未找到匹配的属性' : '暂无属性定义'}</TableCell></TableRow>}
           </TableBody>
         </Table>
-        {totalPages > 1 && (<div className="flex items-center justify-between border-t border-border px-5 py-3"><span className="text-xs text-text-muted">{(page - 1) * ROWS_PER_PAGE + 1}-{Math.min(page * ROWS_PER_PAGE, filtered.length)} / {filtered.length}</span><Pagination><PaginationContent><PaginationItem><PaginationPrevious onClick={() => setPage((p) => Math.max(1, p - 1))} className={page <= 1 ? 'pointer-events-none opacity-50' : ''} /></PaginationItem>{Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (<PaginationItem key={p}><PaginationLink onClick={() => setPage(p)} isActive={p === page}>{p}</PaginationLink></PaginationItem>))}<PaginationItem><PaginationNext onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className={page >= totalPages ? 'pointer-events-none opacity-50' : ''} /></PaginationItem></PaginationContent></Pagination></div>)}
+        </div>
+      </div>
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
         <DialogContent className="border-border bg-bg-secondary sm:max-w-[580px]" onInteractOutside={(e) => e.preventDefault()}>
           <DialogHeader><DialogTitle className="text-text-primary">{isEdit ? '编辑属性' : '新建属性'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-1 pl-1">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5"><Label className="text-text-secondary text-xs">名称 <span className="text-accent-red">*</span></Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：title" className="border-border bg-bg-tertiary text-text-primary text-sm" /></div>
               <div className="space-y-1.5"><Label className="text-text-secondary text-xs">数据类型</Label><Select value={dataType} onValueChange={(v) => setDataType(v as DataType)}><SelectTrigger className="border-border bg-bg-tertiary text-text-primary text-sm h-9 min-w-[180px]"><SelectValue /></SelectTrigger><SelectContent className="border-border bg-bg-tertiary">{DATA_TYPES.map((t) => (<SelectItem key={t} value={t}>{DATA_TYPE_LABELS[t]}</SelectItem>))}</SelectContent></Select></div>

@@ -23,12 +23,15 @@ function OntologyCard({ ontology, index }: { ontology: ReturnType<typeof useOnto
   return (
     <div
       onClick={() => navigate(`/ontologies/${ontology.id}/classes`)}
-      className="group cursor-pointer rounded-xl border border-[#1f1f24] bg-[#141418] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-white/10 hover:shadow-[0_12px_40px_rgba(0,0,0,0.3)]"
+      className="group cursor-pointer rounded-xl border border-[#1f1f24] bg-[#141418] p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_40px_rgba(0,0,0,0.3)]"
       style={{
         opacity: 0,
         animation: `fadeInUp 0.5s ease forwards`,
         animationDelay: `${0.15 + index * 0.05}s`,
+        borderColor: 'transparent',
       }}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = color }}
+      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'transparent' }}
     >
       <div className="mb-3 flex items-start justify-between">
         <div className="flex items-center gap-3">

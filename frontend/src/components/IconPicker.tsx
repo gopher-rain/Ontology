@@ -56,7 +56,7 @@ export function IconPicker({ value, color = '#a78bfa', onChange, onColorChange }
         <IconPreview name={value} color={color} size={22} />
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-border bg-bg-secondary sm:max-w-[420px]">
+        <DialogContent className="p-[5px] border-border bg-bg-secondary sm:max-w-[420px]">
           <DialogHeader>
             <DialogTitle className="text-text-primary text-sm">选择图标</DialogTitle>
           </DialogHeader>
