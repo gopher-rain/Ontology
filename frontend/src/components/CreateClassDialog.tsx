@@ -32,7 +32,7 @@ import { ColorPicker } from '@/components/ColorPicker'
 import { DATA_TYPE_LABELS } from '@/types'
 import type { DataType, PropertyConstraint, RestrictionType, ClassRestriction } from '@/types'
 import { RESTRICTION_TYPE_LABELS } from '@/types'
-import { Plus, Info, Settings, ListPlus, Trash2, SlidersHorizontal, ShieldCheck } from 'lucide-react'
+import { Plus, Info, Settings, ListPlus, Trash2, SlidersHorizontal, ShieldCheck, ArrowRightLeft } from 'lucide-react'
 
 interface Props {
   open: boolean
@@ -48,6 +48,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
   const updateClass = useOntologyStore((s) => s.updateClass)
   const addProperty = useOntologyStore((s) => s.addProperty)
   const updateProperty = useOntologyStore((s) => s.updateProperty)
+  const updateRelation = useOntologyStore((s) => s.updateRelation)
   const storeProperties = useOntologyStore((s) => s.properties)
 
   const isEditMode = !!classId
@@ -134,6 +135,32 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
     setTempRestrictions(tempRestrictions.filter((r) => r.key !== key))
   }
 
+  // 关系端点状态
+  interface TempEndpoint {
+    key: string
+    relationId: string
+    otherClassId: string
+    direction: 'source' | 'target'
+  }
+  const [tempEndpoints, setTempEndpoints] = useState<TempEndpoint[]>([])
+
+  const addTempEndpoint = () => {
+    setTempEndpoints([...tempEndpoints, {
+      key: `ep-${Date.now()}`,
+      relationId: '',
+      otherClassId: '',
+      direction: 'source',
+    }])
+  }
+
+  const updateTempEndpoint = (key: string, updates: Partial<TempEndpoint>) => {
+    setTempEndpoints(tempEndpoints.map((r) => (r.key === key ? { ...r, ...updates } : r)))
+  }
+
+  const removeTempEndpoint = (key: string) => {
+    setTempEndpoints(tempEndpoints.filter((r) => r.key !== key))
+  }
+
   useEffect(() => {
     if (editingClass) {
       setName(editingClass.name)
@@ -161,6 +188,18 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
           value: r.value || '',
         }))
       )
+      // 加载该类的已有关系端点
+      const eps: TempEndpoint[] = []
+      relations.forEach((rel) => {
+        rel.endpoints.forEach((ep, i) => {
+          if (ep.sourceClassId === editingClass.id) {
+            eps.push({ key: `ep-${rel.id}-${i}`, relationId: rel.id, otherClassId: ep.targetClassId, direction: 'source' })
+          } else if (ep.targetClassId === editingClass.id) {
+            eps.push({ key: `ep-${rel.id}-${i}`, relationId: rel.id, otherClassId: ep.sourceClassId, direction: 'target' })
+          }
+        })
+      })
+      setTempEndpoints(eps)
     }
   }, [editingClass])
 
@@ -219,6 +258,25 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
         hasKey,
         properties: [...existingPropIds, ...newPropIds],
         restrictions: newRestrictions,
+      })
+
+      // 保存关系端点变更
+      const affectedRelIds = new Set([
+        ...tempEndpoints.map((e) => e.relationId),
+        ...relations.filter((r) => r.endpoints.some((ep) => ep.sourceClassId === classId || ep.targetClassId === classId)).map((r) => r.id),
+      ])
+      affectedRelIds.forEach((relId) => {
+        if (!relId) return
+        const rel = relations.find((r) => r.id === relId)
+        if (!rel) return
+        // 保留不涉及当前类的端点，添加新的
+        const otherEndpoints = rel.endpoints.filter((ep) => ep.sourceClassId !== classId && ep.targetClassId !== classId)
+        const newEndpoints = tempEndpoints
+          .filter((e) => e.relationId === relId && e.otherClassId)
+          .map((e) => e.direction === 'source'
+            ? { sourceClassId: classId, targetClassId: e.otherClassId }
+            : { sourceClassId: e.otherClassId, targetClassId: classId })
+        updateRelation(relId, { endpoints: [...otherEndpoints, ...newEndpoints] })
       })
     } else {
       const classId2 = `${id}-class-${Date.now()}`
@@ -294,6 +352,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
     setTempProperties([])
     setExpandedConstraintKey(null)
     setTempRestrictions([])
+    setTempEndpoints([])
     setStateMachinePropId('')
     setTempStates([])
     setTempTransitions([])
@@ -323,10 +382,14 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
         </DialogHeader>
 
         <Tabs defaultValue="basic" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-bg-tertiary">
+          <TabsList className="grid w-full grid-cols-5 bg-bg-tertiary">
             <TabsTrigger value="basic" className="gap-1.5 text-xs">
               <Info className="h-3.5 w-3.5" />
               基本信息
+            </TabsTrigger>
+            <TabsTrigger value="relations" className="gap-1.5 text-xs">
+              <ArrowRightLeft className="h-3.5 w-3.5" />
+              关系
             </TabsTrigger>
             <TabsTrigger value="properties" className="gap-1.5 text-xs">
               属性信息
@@ -452,6 +515,96 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                   </div>
                 </div>
               </div>
+            </TabsContent>
+
+            <TabsContent value="relations" className="mt-4 space-y-3">
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border bg-bg-tertiary">
+                      <th className="px-3 py-2 text-left font-medium text-text-muted">关系</th>
+                      <th className="px-3 py-2 text-left font-medium text-text-muted">方向</th>
+                      <th className="px-3 py-2 text-left font-medium text-text-muted">关联类</th>
+                      <th className="px-3 py-2 text-center font-medium text-text-muted w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tempEndpoints.map((ep) => (
+                      <tr key={ep.key} className="border-b border-border last:border-0">
+                        <td className="px-3 py-1.5">
+                          <Select
+                            value={ep.relationId}
+                            onValueChange={(v) => updateTempEndpoint(ep.key, { relationId: v })}
+                          >
+                            <SelectTrigger className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 min-w-[120px] focus:ring-0">
+                              <SelectValue placeholder="选择关系" />
+                            </SelectTrigger>
+                            <SelectContent className="border-border bg-bg-tertiary">
+                              {relations.filter((rel) => rel.ontologyId === id).map((rel) => (
+                                <SelectItem key={rel.id} value={rel.id}>{rel.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </td>
+                        <td className="px-3 py-1.5">
+                          <Select
+                            value={ep.direction}
+                            onValueChange={(v) => updateTempEndpoint(ep.key, { direction: v as 'source' | 'target' })}
+                          >
+                            <SelectTrigger className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 min-w-[100px] focus:ring-0">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="border-border bg-bg-tertiary">
+                              <SelectItem value="source">{label || name} →</SelectItem>
+                              <SelectItem value="target">→ {label || name}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </td>
+                        <td className="px-3 py-1.5">
+                          <Select
+                            value={ep.otherClassId}
+                            onValueChange={(v) => updateTempEndpoint(ep.key, { otherClassId: v })}
+                          >
+                            <SelectTrigger className="h-7 border-0 bg-transparent text-text-primary text-xs px-0 min-w-[120px] focus:ring-0">
+                              <SelectValue placeholder="选择类" />
+                            </SelectTrigger>
+                            <SelectContent className="border-border bg-bg-tertiary">
+                              {classes.filter((c) => c.id !== (editingClass?.id || '') && c.name !== name.trim()).map((c) => (
+                                <SelectItem key={c.id} value={c.id}>{c.label || c.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </td>
+                        <td className="px-3 py-1.5 text-center">
+                          <button
+                            onClick={() => removeTempEndpoint(ep.key)}
+                            className="rounded p-0.5 text-text-muted hover:text-accent-red"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {tempEndpoints.length === 0 && (
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-8 text-center">
+                  <ArrowRightLeft className="mb-2 h-8 w-8 text-text-muted" />
+                  <p className="text-xs text-text-muted">暂无关系定义</p>
+                  <p className="mt-0.5 text-[10px] text-text-muted">添加此类的关联关系，连接到其他类</p>
+                </div>
+              )}
+
+              <Button
+                variant="outline"
+                className="w-full gap-1.5 border-dashed border-border bg-bg-tertiary text-xs text-text-muted hover:bg-bg-hover hover:text-text-secondary"
+                onClick={addTempEndpoint}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                添加关系
+              </Button>
             </TabsContent>
 
             <TabsContent value="properties" className="mt-4 space-y-3">

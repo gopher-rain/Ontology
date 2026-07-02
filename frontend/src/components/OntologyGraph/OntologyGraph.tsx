@@ -67,6 +67,7 @@ export interface OntologyGraphProps {
   showEdgeLabels: boolean
   showGrid: boolean
   showMiniMap: boolean
+  minimapNodeColor?: string | ((node: Node) => string)
   onDisplayOptionsChange?: (opts: Partial<DisplayOptions>) => void
 
   // 交互（可选）
@@ -100,6 +101,7 @@ const GraphCanvas = memo(function GraphCanvas({
   showEdgeLabels,
   showGrid,
   showMiniMap,
+  minimapNodeColor,
   interactions,
   positionPersistence,
   focusNodeId,
@@ -209,7 +211,7 @@ const GraphCanvas = memo(function GraphCanvas({
         {showGrid && <Background color="#27272a" gap={20} />}
         {showMiniMap && (
           <MiniMap
-            nodeColor={(n) => n.data?.color || '#a78bfa'}
+            nodeColor={typeof minimapNodeColor === 'function' ? minimapNodeColor : typeof minimapNodeColor === 'string' ? () => minimapNodeColor : (n) => n.data?.color || '#a78bfa'}
             style={{ backgroundColor: '#18181b', width: 200, height: 120 }}
             maskColor="rgba(0,0,0,0.7)"
             className="!border-zinc-700 !rounded-lg"
@@ -240,6 +242,7 @@ export function OntologyGraph({
   showEdgeLabels,
   showGrid,
   showMiniMap,
+  minimapNodeColor,
   onDisplayOptionsChange,
   interactions,
   positionPersistence,
@@ -248,6 +251,29 @@ export function OntologyGraph({
   onLayoutChange,
   onLayoutSpacingChange,
 }: OntologyGraphProps) {
+  const [panelOpen, setPanelOpen] = useState(false)
+
+  const closePanel = useCallback(() => setPanelOpen(false), [])
+
+  // 包裹交互回调：点击节点或空白处时关闭控制面板
+  const wrappedInteractions = useMemo(() => {
+    if (!interactions) return interactions
+    const w: InteractionCallbacks = { ...interactions }
+    if (interactions.onNodeClick) {
+      w.onNodeClick = (event, node) => {
+        closePanel()
+        interactions.onNodeClick!(event, node)
+      }
+    }
+    if (interactions.onPaneClick) {
+      w.onPaneClick = (event) => {
+        closePanel()
+        interactions.onPaneClick!(event)
+      }
+    }
+    return w
+  }, [interactions, closePanel])
+
   return (
     <>
       <GraphCanvas
@@ -262,11 +288,14 @@ export function OntologyGraph({
         showEdgeLabels={showEdgeLabels}
         showGrid={showGrid}
         showMiniMap={showMiniMap}
-        interactions={interactions}
+        minimapNodeColor={minimapNodeColor}
+        interactions={wrappedInteractions}
         positionPersistence={positionPersistence}
         focusNodeId={focusNodeId}
       />
       <OntologyGraphPanel
+        open={panelOpen}
+        onOpenChange={setPanelOpen}
         layout={layout}
         onLayoutChange={onLayoutChange ?? (() => {})}
         spacing={layoutSpacing}

@@ -13,6 +13,7 @@ import { getMockGraphState } from '@/lib/mock-data'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { useSidebar } from '@/components/ui/sidebar'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -22,7 +23,7 @@ import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Search, Plus, Pencil, Trash2, Box, ChevronRight, ChevronDown, Info } from 'lucide-react'
+import { Search, Plus, Pencil, Trash2, Box, ChevronRight, ChevronDown, Info, Share2 } from 'lucide-react'
 import { getIconComponentByName } from '@/lib/icon-utils'
 
 const DEFAULT_FORM = {
@@ -49,6 +50,7 @@ export default function InstancesPage() {
   // 视图状态
   const instanceSearchQuery = useOntologyStore((s) => s.instanceSearchQuery)
   const setInstanceSearchQuery = useOntologyStore((s) => s.setInstanceSearchQuery)
+  const setInstanceViewMode = useOntologyStore((s) => s.setInstanceViewMode)
   const instanceViewMode = useOntologyStore((s) => s.instanceViewMode)
   const instanceClassFilter = useOntologyStore((s) => s.instanceClassFilter)
   const setInstanceClassFilter = useOntologyStore((s) => s.setInstanceClassFilter)
@@ -79,7 +81,7 @@ export default function InstancesPage() {
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
 
   // 图视图选项
-  const [graphLayout, setGraphLayout] = useState<'force' | 'layered'>('force')
+  const [graphLayout, setGraphLayout] = useState<'force' | 'layered'>('layered')
   const [layoutSpacing, setLayoutSpacing] = useState(50)
   const [layoutTrigger, setLayoutTrigger] = useState(0)
   const [showEdgeLabels, setShowEdgeLabels] = useState(false)
@@ -156,6 +158,19 @@ export default function InstancesPage() {
     }))
   }, [graphFilteredClasses, properties])
 
+  // 关联实例映射：classId → { instanceId, instanceName }
+  const relatedInstanceMap = useMemo(() => {
+    if (!selectedInstance) return {}
+    const map: Record<string, { instanceId: string; instanceName: string }> = {}
+    selectedInstance.relations.forEach((rel) => {
+      const targetInst = instances.find((i) => i.id === rel.targetInstanceId)
+      if (targetInst) {
+        map[targetInst.classId] = { instanceId: targetInst.id, instanceName: targetInst.name }
+      }
+    })
+    return map
+  }, [selectedInstance, instances])
+
   const graphNodes = useMemo<Node[]>(() => {
     if (baseNodes.length === 0) return []
     // 构建关联实例的类→实例名映射
@@ -168,6 +183,7 @@ export default function InstancesPage() {
         }
       })
     }
+    const noInstance = !selectedInstance && !instanceSearchQuery.trim()
     return baseNodes.map((n) => {
       const isFocusClass = selectedInstance && n.id === selectedInstance.classId
       const isRelated = activeExploreNodes && activeExploreNodes.has(n.id) && n.id !== selectedInstance?.classId
@@ -185,9 +201,11 @@ export default function InstancesPage() {
           isInstanceOverlay: isFocusClass || !!(isRelated && relatedInstanceLabel[n.id]),
           instanceName: isFocusClass ? selectedInstance!.name : relatedInstanceLabel[n.id],
         },
-        style: activeExploreNodes && !activeExploreNodes.has(n.id)
+        style: noInstance
           ? { opacity: 0.15, filter: 'grayscale(1)' }
-          : undefined,
+          : activeExploreNodes && !activeExploreNodes.has(n.id)
+            ? { opacity: 0.15, filter: 'grayscale(1)' }
+            : undefined,
         selected: isFocusClass,
       }
     })
@@ -234,13 +252,16 @@ export default function InstancesPage() {
         reconnectable: false,
       }))
     return [...relationEdges, ...subClassOfEdges]
-  }, [relations, graphFilteredClasses, showEdgeLabels])
+  }, [relations, graphFilteredClasses, showEdgeLabels, activeExploreNodes])
 
   const graphEdges = useMemo<Edge[]>(() => {
     const saved = currentOntologyId ? graphState[currentOntologyId] : undefined
     return rfEdges.map((edge) => {
       const savedHandle = saved?.edgeHandles[edge.id]
-      const dimmed = activeExploreNodes && !(activeExploreNodes.has(edge.source) && activeExploreNodes.has(edge.target))
+      const noInstance = !selectedInstance && !instanceSearchQuery.trim()
+      const dimmed = noInstance
+        ? true
+        : activeExploreNodes && !(activeExploreNodes.has(edge.source) && activeExploreNodes.has(edge.target))
       const base = savedHandle
         ? { ...edge, sourceHandle: savedHandle.sourceHandle, targetHandle: savedHandle.targetHandle }
         : edge.source === edge.target
@@ -271,17 +292,40 @@ export default function InstancesPage() {
 
   const onNodeClick = useCallback(
     (_event: React.MouseEvent, node: Node) => {
-      selectClass(node.id === selectedClassId ? null : node.id)
+      if (!selectedInstance) {
+        // 未选中实例：点击节点 = 点击左侧类树
+        setInstanceClassFilter(node.id === instanceClassFilter ? 'all' : node.id)
+        return
+      }
+      // 选中实例时的探索模式
+      if (node.id === selectedInstance.classId) {
+        // 点击中心节点 → 取消选中
+        selectInstance(null)
+        setInstanceSearchQuery('')
+        setInstanceClassFilter('all')
+      } else {
+        // 点击关联节点 → 有实例则切换实例，否则仅切换类筛选
+        const linked = relatedInstanceMap[node.id]
+        if (linked) {
+          selectInstance(linked.instanceId)
+          setInstanceSearchQuery(linked.instanceName)
+        } else {
+          selectInstance(null)
+          setInstanceSearchQuery('')
+        }
+        setInstanceClassFilter(node.id)
+      }
     },
-    [selectedClassId, selectClass],
+    [selectedInstance, instanceClassFilter, relatedInstanceMap, selectInstance, setInstanceSearchQuery, setInstanceClassFilter],
   )
 
   const onPaneClick = useCallback(() => {
     if (!instanceSearchQuery.trim()) {
       selectInstance(null)
+      setInstanceClassFilter('all')
     }
     setContextMenu(null)
-  }, [selectInstance, instanceSearchQuery])
+  }, [selectInstance, instanceSearchQuery, setInstanceClassFilter])
 
   const onNodeContextMenu = useCallback(
     (event: React.MouseEvent, node: Node) => {
@@ -305,8 +349,18 @@ export default function InstancesPage() {
     saved: currentOntologyId ? graphState[currentOntologyId]?.[graphLayout] : undefined,
   }), [currentOntologyId, graphState, graphLayout])
 
+  const { setOpen: setSidebarOpen } = useSidebar()
+
   useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
   useEffect(() => { if (instanceCreateDialogOpen) { openCreate(); setInstanceCreateDialogOpen(false) } }, [instanceCreateDialogOpen])
+  useEffect(() => {
+    if (instanceViewMode === 'graph') {
+      const t = setTimeout(() => setSidebarOpen(false), 50)
+      return () => clearTimeout(t)
+    } else {
+      setSidebarOpen(true)
+    }
+  }, [instanceViewMode])
 
   const isEdit = !!editingId
 
@@ -647,6 +701,14 @@ export default function InstancesPage() {
                               variant="ghost"
                               size="icon"
                               className="h-7 w-7 text-text-muted hover:text-text-primary"
+                              onClick={(e) => { e.stopPropagation(); setInstanceSearchQuery(inst.name); selectInstance(inst.id); setInstanceClassFilter(inst.classId); setInstanceViewMode('graph') }}
+                            >
+                              <Share2 className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-text-muted hover:text-text-primary"
                               onClick={(e) => { e.stopPropagation(); openEdit(inst) }}
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -720,6 +782,7 @@ export default function InstancesPage() {
               showEdgeLabels={showEdgeLabels}
               showGrid={showGrid}
               showMiniMap={showMiniMap}
+              minimapNodeColor={selectedInstance ? undefined : '#3f3f46'}
               interactions={graphInteractions}
               focusNodeId={focusNodeId}
               positionPersistence={graphPositionPersistence}

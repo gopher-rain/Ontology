@@ -178,6 +178,8 @@ export interface GraphState {
   force: Record<string, { x: number; y: number }>
   /** 边 Handle，key 为 edgeId */
   edgeHandles: Record<string, { sourceHandle: string; targetHandle: string }>
+  /** 边 label 位置偏移，key 为 edgeId，值 0~1 */
+  labelOffsets: Record<string, number>
 }
 
 // === Phase 2 实体 ===

@@ -62,9 +62,11 @@ interface OntologyStore {
 
   // 视图态
   classGraphLayout: 'force' | 'layered'
+  classGraphExploreMode: boolean
+  setClassGraphExploreMode: (mode: boolean) => void
   classSearchQuery: string
-  classListPanelVisible: boolean
-  focusMode: boolean
+  classViewMode: 'list' | 'graph'
+  setClassViewMode: (mode: 'list' | 'graph') => void
   instanceSearchQuery: string
   instanceCreateDialogOpen: boolean
   instanceViewMode: 'list' | 'graph'
@@ -80,14 +82,15 @@ interface OntologyStore {
   graphState: Record<string, GraphState>
   pendingNodePositions: Record<string, { x: number; y: number }> | null
   pendingEdgeHandles: Record<string, { sourceHandle: string; targetHandle: string }> | null
+  pendingLabelOffsets: Record<string, number> | null
   isDirty: boolean
+  setDirty: (dirty: boolean) => void
 
   // Actions
   selectOntology: (id: string) => void
   setClassGraphLayout: (layout: 'force' | 'layered') => void
   setLayoutSpacing: (spacing: number) => void
   setClassSearchQuery: (query: string) => void
-  toggleClassListPanel: () => void
   toggleFocusMode: () => void
   setInstanceSearchQuery: (query: string) => void
   setInstanceCreateDialogOpen: (open: boolean) => void
@@ -111,6 +114,7 @@ interface OntologyStore {
   updateGraphState: (ontologyId: string, state: Partial<GraphState>) => void
   setPendingNodePositions: (positions: Record<string, { x: number; y: number }> | null) => void
   setPendingEdgeHandles: (handles: Record<string, { sourceHandle: string; targetHandle: string }> | null) => void
+  setPendingLabelOffsets: (offsets: Record<string, number> | null) => void
   saveGraphLayout: (ontologyId: string) => void
   addRelation: (data: Omit<Relation, 'id'>) => string
   updateRelation: (id: string, data: Partial<Omit<Relation, 'id'>>) => void
@@ -150,9 +154,10 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   selectedInstanceId: null,
 
   classGraphLayout: 'layered',
+  classGraphExploreMode: true,
   classSearchQuery: '',
-  classListPanelVisible: false,
-  focusMode: false,
+  classViewMode: 'graph',
+  setClassViewMode: (mode) => set({ classViewMode: mode }),
   instanceSearchQuery: '',
   instanceCreateDialogOpen: false,
   instanceViewMode: 'list' as 'list' | 'graph',
@@ -168,7 +173,9 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   graphState: loadGraphState(),
   pendingNodePositions: null,
     pendingEdgeHandles: null,
-    isDirty: false,
+  pendingLabelOffsets: null,
+  isDirty: false,
+  setDirty: (dirty) => set({ isDirty: dirty }),
 
   selectOntology: (id: string) => {
     const saved = loadUserData()[id]
@@ -214,13 +221,11 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
 
   setClassGraphLayout: (layout) => set({ classGraphLayout: layout }),
 
+  setClassGraphExploreMode: (mode) => set({ classGraphExploreMode: mode }),
+
   setLayoutSpacing: (spacing) => set({ layoutSpacing: spacing }),
 
   setClassSearchQuery: (query) => set({ classSearchQuery: query }),
-
-  toggleClassListPanel: () => set((s) => ({ classListPanelVisible: !s.classListPanelVisible })),
-
-  toggleFocusMode: () => set((s) => ({ focusMode: !s.focusMode })),
 
   setInstanceSearchQuery: (query) => set({ instanceSearchQuery: query }),
 
@@ -373,13 +378,14 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
 
   updateGraphState: (ontologyId: string, partial: Partial<GraphState>) =>
     set((state) => {
-      const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {} }
+      const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {}, labelOffsets: {} }
       const next = {
         ...state.graphState,
         [ontologyId]: {
           layered: { ...current.layered, ...partial.layered },
           force: { ...current.force, ...partial.force },
           edgeHandles: { ...current.edgeHandles, ...partial.edgeHandles },
+          labelOffsets: { ...current.labelOffsets, ...partial.labelOffsets },
         },
       }
       saveGraphState(next)
@@ -390,12 +396,15 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
 
   setPendingEdgeHandles: (handles) => set({ pendingEdgeHandles: handles }),
 
+  setPendingLabelOffsets: (offsets) => set({ pendingLabelOffsets: offsets }),
+
   saveGraphLayout: (ontologyId: string) => {
     const state = get()
     const pendingPos = state.pendingNodePositions
     const pendingHandles = state.pendingEdgeHandles
-    if (!pendingPos && !pendingHandles) return
-    const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {} }
+    const pendingLabels = state.pendingLabelOffsets
+    if (!pendingPos && !pendingHandles && !pendingLabels) return
+    const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {}, labelOffsets: {} }
     const updates: any = { ...current }
     if (pendingPos) {
       updates.layered = { ...current.layered, ...pendingPos }
@@ -404,9 +413,12 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
     if (pendingHandles) {
       updates.edgeHandles = { ...current.edgeHandles, ...pendingHandles }
     }
+    if (pendingLabels) {
+      updates.labelOffsets = { ...(current.labelOffsets || {}), ...pendingLabels }
+    }
     const next = { ...state.graphState, [ontologyId]: updates }
     saveGraphState(next)
-    set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null, isDirty: false })
+    set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null, pendingLabelOffsets: null, isDirty: false })
   },
 
   saveOntology: (ontologyId: string) => {
@@ -420,19 +432,21 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
       instances: state.instances,
     })
     // 同时保存图状态
-    const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {} }
+    const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {}, labelOffsets: {} }
     const pendingPos = state.pendingNodePositions
     const pendingHandles = state.pendingEdgeHandles
+    const pendingLabels = state.pendingLabelOffsets
     const next = {
       ...state.graphState,
       [ontologyId]: {
         layered: pendingPos ? { ...current.layered, ...pendingPos } : current.layered,
         force: pendingPos ? { ...current.force, ...pendingPos } : current.force,
         edgeHandles: pendingHandles ? { ...current.edgeHandles, ...pendingHandles } : current.edgeHandles,
+        labelOffsets: pendingLabels ? { ...(current.labelOffsets || {}), ...pendingLabels } : current.labelOffsets,
       },
     }
     saveGraphState(next)
-    set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null })
+    set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null, pendingLabelOffsets: null })
   },
 }))
 

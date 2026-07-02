@@ -3,9 +3,10 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Checkbox } from '@/components/ui/checkbox'
 import { GitGraph, Grid3X3, Settings } from 'lucide-react'
-import { useState } from 'react'
 
 export interface OntologyGraphPanelProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   layout: 'force' | 'layered'
   onLayoutChange: (layout: 'force' | 'layered') => void
   spacing: number
@@ -20,6 +21,8 @@ export interface OntologyGraphPanelProps {
 }
 
 export function OntologyGraphPanel({
+  open,
+  onOpenChange,
   layout,
   onLayoutChange,
   spacing,
@@ -32,8 +35,6 @@ export function OntologyGraphPanel({
   onShowMiniMapChange,
   extraControls,
 }: OntologyGraphPanelProps) {
-  const [open, setOpen] = useState(false)
-
   if (!open) {
     return (
       <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10">
@@ -41,7 +42,7 @@ export function OntologyGraphPanel({
           variant="outline"
           size="icon"
           className="border-zinc-700 bg-zinc-900/95 text-zinc-300 hover:bg-zinc-800"
-          onClick={() => setOpen(true)}
+          onClick={() => onOpenChange(true)}
         >
           <Settings className="h-4 w-4" />
         </Button>
@@ -99,10 +100,6 @@ export function OntologyGraphPanel({
               <label htmlFor="panel-show-grid" className="flex cursor-pointer items-center gap-2">
                 <Checkbox id="panel-show-grid" checked={showGrid} onCheckedChange={(c) => onShowGridChange(c as boolean)} />
                 <span className="text-sm text-zinc-200">网格</span>
-              </label>
-              <label htmlFor="panel-show-minimap" className="flex cursor-pointer items-center gap-2">
-                <Checkbox id="panel-show-minimap" checked={showMiniMap} onCheckedChange={(c) => onShowMiniMapChange(c as boolean)} />
-                <span className="text-sm text-zinc-200">小地图</span>
               </label>
               {extraControls}
             </div>

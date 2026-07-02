@@ -16,7 +16,6 @@ import { useOntologyStore } from '@/store/ontologyStore'
 import { OntologyGraph } from '@/components/OntologyGraph'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
   AlertDialog,
@@ -30,7 +29,9 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { Grid3X3, GitGraph, Plus, X, Calendar, Info, Pencil, Trash2 } from 'lucide-react'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Grid3X3, GitGraph, Plus, X, Calendar, Info, Pencil, Trash2, ChevronRight, ChevronDown } from 'lucide-react'
 import { CreateClassDialog } from '@/components/CreateClassDialog'
 import ClassNode from '@/components/ClassNode'
 import DraggableLabelEdge from '@/components/DraggableLabelEdge'
@@ -61,27 +62,28 @@ function toTargetHandle(h: string): string {
 const nodeTypes = { classNode: ClassNode }
 const edgeTypes = { draggableLabel: DraggableLabelEdge, smoothstep: SmoothStepEdge, selfLoop: SelfLoopEdge }
 
-function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, autoFocus, setAutoFocus, exploreMode, setExploreMode, onPaneClick: onPaneClickProp }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; autoFocus: boolean; setAutoFocus: (v: boolean) => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void }) {
+function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, exploreMode, setExploreMode, onPaneClick: onPaneClickProp }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const { screenToFlowPosition } = useReactFlow()
   const [tooltip, setTooltip] = useState<{ nodeId?: string; edgeId?: string; x: number; y: number } | null>(null)
   const hoveredNodeRef = useRef<string | null>(null)
   const [pendingConnection, setPendingConnection] = useState<{ source: string; target: string; sourceHandle?: string; targetHandle?: string } | null>(null)
+  const [pendingRelId, setPendingRelId] = useState('')
   const [editingEdge, setEditingEdge] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null) // 正在编辑的边 ID
   const [editRelationForm, setEditRelationForm] = useState({ name: '', description: '' as const, inverseRelationId: '' })
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; type: 'node' | 'edge' | 'pane'; id?: string } | null>(null)
-  const [relationForm, setRelationForm] = useState({ name: '', description: '' as const, inverseRelationId: '' })
 
   const deleteRelation = useOntologyStore((s) => s.deleteRelation)
   const deleteClass = useOntologyStore((s) => s.deleteClass)
-  const addRelation = useOntologyStore((s) => s.addRelation)
   const updateRelation = useOntologyStore((s) => s.updateRelation)
   const updateGraphState = useOntologyStore((s) => s.updateGraphState)
   const setPendingNodePositions = useOntologyStore((s) => s.setPendingNodePositions)
   const setPendingEdgeHandles = useOntologyStore((s) => s.setPendingEdgeHandles)
+  const setPendingLabelOffsets = useOntologyStore((s) => s.setPendingLabelOffsets)
   const pendingNodePositions = useOntologyStore((s) => s.pendingNodePositions)
   const pendingEdgeHandles = useOntologyStore((s) => s.pendingEdgeHandles)
+  const pendingLabelOffsets = useOntologyStore((s) => s.pendingLabelOffsets)
   const graphState = useOntologyStore((s) => s.graphState)
   const currentOntologyId = useOntologyStore((s) => s.currentOntologyId)
 
@@ -91,6 +93,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
   const layout = useOntologyStore((s) => s.classGraphLayout)
   const setLayout = useOntologyStore((s) => s.setClassGraphLayout)
   const searchQuery = useOntologyStore((s) => s.classSearchQuery)
+  const setSearchQuery = useOntologyStore((s) => s.setClassSearchQuery)
   const selectedClassId = useOntologyStore((s) => s.selectedClassId)
   const selectClass = useOntologyStore((s) => s.selectClass)
 
@@ -104,6 +107,11 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         (c.label && c.label.toLowerCase().includes(q)),
     )
   }, [classes, searchQuery])
+
+  // 探索模式下展示全部类（不受搜索过滤影响），否则用搜索过滤结果
+  const graphClasses = useMemo(() => {
+    return exploreMode ? classes : filteredClasses
+  }, [exploreMode, classes, filteredClasses])
 
   // 探索模式：计算与选中节点直接关联的节点
   const exploreNodes = useMemo(() => {
@@ -124,11 +132,11 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       r.endpoints
         .filter(
           (ep) =>
-            filteredClasses.some((c) => c.id === ep.sourceClassId) &&
-            filteredClasses.some((c) => c.id === ep.targetClassId),
+            graphClasses.some((c) => c.id === ep.sourceClassId) &&
+            graphClasses.some((c) => c.id === ep.targetClassId),
         )
         .map((ep) => {
-          const sourceClass = filteredClasses.find((c) => c.id === ep.sourceClassId)
+          const sourceClass = graphClasses.find((c) => c.id === ep.sourceClassId)
           const color = sourceClass?.iconColor || '#a78bfa'
           const edgeId = r.endpoints.length > 1 ? `${r.id}-${ep.sourceClassId}-${ep.targetClassId}` : r.id
           return {
@@ -148,8 +156,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         }),
     )
 
-    const subClassOfEdges = filteredClasses
-      .filter((c) => c.parentClassId && filteredClasses.some((fc) => fc.id === c.parentClassId))
+    const subClassOfEdges = graphClasses
+      .filter((c) => c.parentClassId && graphClasses.some((fc) => fc.id === c.parentClassId))
       .map((c) => ({
         id: `subclass-${c.id}`,
         source: c.id,
@@ -162,10 +170,10 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       }))
 
     return [...relationEdges, ...subClassOfEdges]
-  }, [relations, filteredClasses, showEdgeLabels, exploreNodes])
+  }, [relations, graphClasses, showEdgeLabels, exploreNodes])
 
   const baseNodes = useMemo<Node[]>(() => {
-    return filteredClasses.map((c) => ({
+    return graphClasses.map((c) => ({
       id: c.id,
       type: 'classNode',
       data: {
@@ -180,7 +188,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       },
       position: { x: 0, y: 0 },
     }))
-  }, [filteredClasses, properties])
+  }, [graphClasses, properties])
 
   const layoutedNodes = useMemo<Node[]>(() => {
     if (baseNodes.length === 0) return []
@@ -225,9 +233,17 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
 
   const onNodeClick = useCallback(
     (_event: React.MouseEvent, node: Node) => {
-      selectClass(node.id === selectedClassId ? null : node.id)
+      const isSelect = node.id !== selectedClassId
+      selectClass(isSelect ? node.id : null)
+      setExploreMode(isSelect)
+      if (isSelect) {
+        const cls = classes.find((c) => c.id === node.id)
+        setSearchQuery(cls?.label || cls?.name || '')
+      } else {
+        setSearchQuery('')
+      }
     },
-    [selectedClassId, selectClass],
+    [selectedClassId, selectClass, setExploreMode, classes, setSearchQuery],
   )
 
   const onEdgeClick = useCallback((_event: React.MouseEvent, edge: Edge) => {
@@ -255,9 +271,11 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
 
   const onPaneClick = useCallback(() => {
     selectClass(null)
+    setExploreMode(false)
+    setSearchQuery('')
     setContextMenu(null)
     onPaneClickProp?.()
-  }, [selectClass, onPaneClickProp])
+  }, [selectClass, setExploreMode, setSearchQuery, onPaneClickProp])
 
   const onNodeContextMenu = useCallback(
     (event: React.MouseEvent, node: Node) => {
@@ -363,7 +381,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         sourceHandle: connection.sourceHandle || 'bottom-50',
         targetHandle: connection.targetHandle || 'top-50',
       })
-      setRelationForm({ name: '', description: '', inverseRelationId: '' })
+      setPendingRelId('')
     }
   }, [])
 
@@ -407,24 +425,17 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
 
   const handleConfirmRelation = () => {
     const pc = pendingConnection
-    const rf = relationForm
-    if (!pc || !rf.name.trim()) return
-    const oid = useOntologyStore.getState().currentOntologyId
-    if (!oid) return
-    const id = addRelation({
-      ontologyId: oid,
-      name: rf.name.trim(),
-      description: rf.description.trim(),
-      endpoints: [{ sourceClassId: pc.source, targetClassId: pc.target }],
-      cardinality: rf.cardinality,
-      properties: [],
-      inverseRelationId: rf.inverseRelationId || undefined,
-      domainClassIds: [],
-      rangeClassIds: [],
-    })
+    if (!pc || !pendingRelId) return
+    const state = useOntologyStore.getState()
+    const rel = state.relations.find((r) => r.id === pendingRelId)
+    if (!rel) return
+    const newEndpoints = [...rel.endpoints, { sourceClassId: pc.source, targetClassId: pc.target }]
+    updateRelation(pendingRelId, { endpoints: newEndpoints })
+    const edgeId = `${pendingRelId}-${pc.source}-${pc.target}`
     const prev = useOntologyStore.getState().pendingEdgeHandles || {}
-    setPendingEdgeHandles({ ...prev, [id]: { sourceHandle: pc.sourceHandle || 'bottom-50', targetHandle: pc.targetHandle || 'top-50' } })
+    setPendingEdgeHandles({ ...prev, [edgeId]: { sourceHandle: pc.sourceHandle || 'bottom-50', targetHandle: pc.targetHandle || 'top-50' } })
     setPendingConnection(null)
+    setPendingRelId('')
   }
 
   const tooltipData = useMemo(() => {
@@ -506,19 +517,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         showMiniMap={showMiniMap}
         interactions={interactions}
         positionPersistence={positionPersistence}
-        focusNodeId={autoFocus ? selectedClassId : null}
-        extraPanelControls={
-          <>
-            <label htmlFor="auto-focus" className="flex cursor-pointer items-center gap-2">
-              <Checkbox id="auto-focus" checked={autoFocus} onCheckedChange={(checked) => setAutoFocus(checked as boolean)} />
-              <span className="text-sm text-zinc-200">聚焦</span>
-            </label>
-            <label htmlFor="explore-mode" className="flex cursor-pointer items-center gap-2">
-              <Checkbox id="explore-mode" checked={exploreMode} onCheckedChange={(checked) => setExploreMode(checked as boolean)} />
-              <span className="text-sm text-zinc-200">探索</span>
-            </label>
-          </>
-        }
+        focusNodeId={selectedClassId}
         onLayoutChange={(l) => { setLayout(l); setLayoutTrigger((v) => v + 1) }}
         onLayoutSpacingChange={setLayoutSpacing}
         onDisplayOptionsChange={(opts) => {
@@ -556,55 +555,25 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       {pendingConnection && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => setPendingConnection(null)}>
           <div className="w-80 rounded-xl border border-zinc-600 bg-zinc-900 p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-sm font-semibold text-zinc-100 mb-4">新建关系</h3>
+            <h3 className="text-sm font-semibold text-zinc-100 mb-4">添加关系端点</h3>
             <div className="space-y-3">
               <div>
-                <label className="text-xs text-zinc-400 mb-1 block">关系名称</label>
-                <input
+                <label className="text-xs text-zinc-400 mb-1 block">选择关系</label>
+                <select
                   autoFocus
                   className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
-                  value={relationForm.name}
-                  onChange={(e) => setRelationForm((f) => ({ ...f, name: e.target.value }))}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleConfirmRelation() }}
-                  placeholder="例如：hasTask"
-                />
-              </div>
-              <div>
-                <label className="text-xs text-zinc-400 mb-1 block">描述</label>
-                <input
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
-                  value={relationForm.description}
-                  onChange={(e) => setRelationForm((f) => ({ ...f, description: e.target.value }))}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleConfirmRelation() }}
-                  placeholder="例如：Plan 包含任务"
-                />
-              </div>
-              <div>
-                <label className="text-xs text-zinc-400 mb-1 block">基数</label>
-                <select
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
-                  value={relationForm.cardinality}
-                  onChange={(e) => setRelationForm((f) => ({ ...f, cardinality: e.target.value as any }))}
+                  value={pendingRelId}
+                  onChange={(e) => setPendingRelId(e.target.value)}
                 >
-                  <option value="1:1">1:1</option>
-                  <option value="1:N">1:N</option>
-                  <option value="N:1">N:1</option>
-                  <option value="N:N">N:N</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs text-zinc-400 mb-1 block">反向关系 (Inverse Of)</label>
-                <select
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
-                  value={relationForm.inverseRelationId}
-                  onChange={(e) => setRelationForm((f) => ({ ...f, inverseRelationId: e.target.value }))}
-                >
-                  <option value="">无</option>
+                  <option value="">-- 请选择 --</option>
                   {relations.map((r) => (
                     <option key={r.id} value={r.id}>{r.name}</option>
                   ))}
                 </select>
               </div>
+              <p className="text-[10px] text-text-muted">
+                将 {classes.find((c) => c.id === pendingConnection.source)?.label || pendingConnection.source} → {classes.find((c) => c.id === pendingConnection.target)?.label || pendingConnection.target} 添加为端点
+              </p>
             </div>
             <div className="flex justify-end gap-2 mt-4">
               <button
@@ -615,7 +584,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
               </button>
               <button
                 className="rounded-lg bg-accent-purple px-3 py-1.5 text-xs text-white hover:bg-accent-purple/90 disabled:opacity-50"
-                disabled={!relationForm.name.trim()}
+                disabled={!pendingRelId}
                 onClick={handleConfirmRelation}
               >
                 确认
@@ -804,6 +773,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
   )
 }
 
+import { useSidebar } from '@/components/ui/sidebar'
+
 // ---- 主页面组件 ----
 export default function ClassesPage() {
   const { id } = useParams<{ id: string }>()
@@ -822,6 +793,7 @@ export default function ClassesPage() {
   const setSearchQuery = useOntologyStore((s) => s.setClassSearchQuery)
   const selectedClassId = useOntologyStore((s) => s.selectedClassId)
   const selectClass = useOntologyStore((s) => s.selectClass)
+  const { setOpen: setSidebarOpen } = useSidebar()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [newClassPosition, setNewClassPosition] = useState<{ x: number; y: number } | null>(null)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
@@ -830,10 +802,12 @@ export default function ClassesPage() {
   const [showEdgeLabels, setShowEdgeLabels] = useState(false)
   const [showGrid, setShowGrid] = useState(true)
   const [showMiniMap, setShowMiniMap] = useState(true)
-  const [autoFocus, setAutoFocus] = useState(true)
-  const [exploreMode, setExploreMode] = useState(false)
   const [detailClassId, setDetailClassId] = useState<string | null>(null)
+  const classViewMode = useOntologyStore((s) => s.classViewMode)
+  const exploreMode = useOntologyStore((s) => s.classGraphExploreMode)
+  const setExploreMode = useOntologyStore((s) => s.setClassGraphExploreMode)
   const [layoutTrigger, setLayoutTrigger] = useState(0)
+  const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
 
   const filteredClasses = useMemo(() => {
     if (!searchQuery.trim()) return classes
@@ -888,7 +862,7 @@ export default function ClassesPage() {
   }
 
   return (
-    <div className="relative flex h-full flex-col">
+    <div className="relative flex h-full">
       {/* 搜索结果计数 */}
       {searchQuery && (
         <div className="absolute left-4 top-4 z-10">
@@ -898,10 +872,91 @@ export default function ClassesPage() {
         </div>
       )}
 
-      {/* 图区域 */}
-      <ReactFlowProvider>
-        <GraphView showEdgeLabels={showEdgeLabels} setShowEdgeLabels={setShowEdgeLabels} showGrid={showGrid} setShowGrid={setShowGrid} showMiniMap={showMiniMap} setShowMiniMap={setShowMiniMap} onNodeDoubleClick={(nodeId) => { setEditingClassId(nodeId); setEditDialogOpen(true) }} onCreateClass={(x, y) => { setNewClassPosition({ x, y }); setCreateDialogOpen(true) }} layoutTrigger={layoutTrigger} setLayoutTrigger={setLayoutTrigger} layoutSpacing={layoutSpacing} setLayoutSpacing={setLayoutSpacing} onViewDetail={(nodeId) => { selectClass(nodeId); setDetailClassId(nodeId) }} onCloseDetail={() => setDetailClassId(null)} autoFocus={autoFocus} setAutoFocus={setAutoFocus} exploreMode={exploreMode} setExploreMode={setExploreMode} />
-      </ReactFlowProvider>
+      {classViewMode === 'list' ? (
+        <div className="flex-1 overflow-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="text-xs text-text-muted">名称</TableHead>
+                <TableHead className="text-xs text-text-muted">描述</TableHead>
+                <TableHead className="text-xs text-text-muted w-24">属性</TableHead>
+                <TableHead className="text-right text-xs text-text-muted w-[80px]">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(function buildTreeRows() {
+                const roots = filteredClasses.filter((c) => !c.parentClassId)
+                const children = filteredClasses.filter((c) => c.parentClassId)
+                const getChildren = (parentId: string) => children.filter((c) => c.parentClassId === parentId)
+                const rows: { cls: typeof filteredClasses[0]; depth: number }[] = []
+                const walk = (items: typeof filteredClasses, depth: number) => {
+                  items.forEach((cls) => {
+                    rows.push({ cls, depth })
+                    const hasChildren = getChildren(cls.id).length > 0
+                    if (hasChildren && !collapsedClasses.has(cls.id)) {
+                      walk(getChildren(cls.id), depth + 1)
+                    }
+                  })
+                }
+                walk(roots, 0)
+                return rows.map(({ cls, depth }) => {
+                  const IconComp = getIconComponentByName(cls.icon || 'Box')
+                  const propCount = properties.filter((p) => p.bindings.some((b: any) => b.classId === cls.id)).length
+                  const hasChildren = getChildren(cls.id).length > 0
+                  return (
+                    <TableRow key={cls.id} className="border-border hover:bg-bg-hover cursor-pointer" onClick={() => { selectClass(cls.id); setExploreMode(true); setDetailClassId(cls.id) }}>
+                      <TableCell>
+                        <div className="flex items-center gap-1.5" style={{ paddingLeft: `${depth * 20}px` }}>
+                          {hasChildren ? (
+                            <span
+                              onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }}
+                              className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0 cursor-pointer"
+                            >
+                              {collapsedClasses.has(cls.id) ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                            </span>
+                          ) : <div className="w-4 shrink-0" />}
+                          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-purple/15 text-xs text-accent-purple shrink-0">
+                            {IconComp ? <IconComp className="h-3.5 w-3.5" /> : null}
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-sm font-medium text-text-primary">{cls.label || cls.name}</span>
+                            {cls.label && cls.name && <span className="text-xs text-text-muted ml-2 font-mono">{cls.name}</span>}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm text-text-secondary max-w-[260px] truncate">{cls.description || '—'}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{propCount}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-text-primary" onClick={(e) => { e.stopPropagation(); setEditingClassId(cls.id); setEditDialogOpen(true) }}>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-accent-red" onClick={(e) => { e.stopPropagation(); selectClass(cls.id); setDeleteDialogOpen(true) }}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })
+              })()}
+              {filteredClasses.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-20 text-center text-text-muted">
+                    {searchQuery ? '未找到匹配的类' : '暂无类'}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <ReactFlowProvider>
+          <GraphView showEdgeLabels={showEdgeLabels} setShowEdgeLabels={setShowEdgeLabels} showGrid={showGrid} setShowGrid={setShowGrid} showMiniMap={showMiniMap} setShowMiniMap={setShowMiniMap} onNodeDoubleClick={(nodeId) => { setEditingClassId(nodeId); setEditDialogOpen(true) }} onCreateClass={(x, y) => { setNewClassPosition({ x, y }); setCreateDialogOpen(true) }} layoutTrigger={layoutTrigger} setLayoutTrigger={setLayoutTrigger} layoutSpacing={layoutSpacing} setLayoutSpacing={setLayoutSpacing} onViewDetail={(nodeId) => { selectClass(nodeId); setDetailClassId(nodeId) }} onCloseDetail={() => setDetailClassId(null)} exploreMode={exploreMode} setExploreMode={setExploreMode} />
+        </ReactFlowProvider>
+      )}
 
       {/* 详情侧边栏 */}
       <Sheet open={!!detailClassId} onOpenChange={() => setDetailClassId(null)}>

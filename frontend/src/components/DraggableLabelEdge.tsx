@@ -6,6 +6,7 @@ import {
   useReactFlow,
   type EdgeProps,
 } from 'reactflow'
+import { useOntologyStore } from '@/store/ontologyStore'
 
 export default function DraggableLabelEdge({
   id,
@@ -24,10 +25,29 @@ export default function DraggableLabelEdge({
   labelBgBorderRadius,
   selected,
 }: EdgeProps) {
-  const [labelOffset, setLabelOffset] = useState(0.5)
+  const pendingLabelOffsets = useOntologyStore((s) => s.pendingLabelOffsets)
+  const graphState = useOntologyStore((s) => s.graphState)
+  const currentOntologyId = useOntologyStore((s) => s.currentOntologyId)
+  const savedState = currentOntologyId ? graphState[currentOntologyId] : undefined
+  const savedOffset = savedState?.labelOffsets?.[id] ?? 0.5
+
+  // 当前展示的 offset，来自 store（pending > saved > 0.5）
+  const storeOffset = pendingLabelOffsets?.[id] ?? savedOffset
+
+  // 用 ref 跟踪最新的 offset，避免闭包过时
+  const offsetRef = useRef(storeOffset)
+  const [displayOffset, setDisplayOffset] = useState(storeOffset)
   const [isDragging, setIsDragging] = useState(false)
   const pathRef = useRef<SVGPathElement>(null)
   const { screenToFlowPosition } = useReactFlow()
+
+  // storeOffset 变化时同步（非拖拽中）
+  useEffect(() => {
+    if (!isDragging) {
+      offsetRef.current = storeOffset
+      setDisplayOffset(storeOffset)
+    }
+  }, [storeOffset, isDragging])
 
   const [edgePath] = getBezierPath({
     sourceX,
@@ -45,18 +65,17 @@ export default function DraggableLabelEdge({
     return { x: point.x, y: point.y }
   }
 
+  // 拖拽事件：稳定的 effect，无外部依赖
   useEffect(() => {
     if (!isDragging) return
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!pathRef.current) return
-
       const flowPos = screenToFlowPosition({ x: e.clientX, y: e.clientY })
       const length = pathRef.current.getTotalLength()
 
-      let bestT = labelOffset
+      let bestT = offsetRef.current
       let bestDist = Infinity
-
       for (let i = 0; i <= 100; i++) {
         const t = i / 100
         const point = pathRef.current.getPointAtLength(t * length)
@@ -69,59 +88,42 @@ export default function DraggableLabelEdge({
         }
       }
 
-      setLabelOffset(Math.max(0.1, Math.min(0.9, bestT)))
+      offsetRef.current = Math.max(0.05, Math.min(0.95, bestT))
+      setDisplayOffset(offsetRef.current)
     }
 
     const handleMouseUp = () => {
       setIsDragging(false)
+      const finalOffset = offsetRef.current
+      setDisplayOffset(finalOffset)
+      const prev = useOntologyStore.getState().pendingLabelOffsets || {}
+      useOntologyStore.getState().setPendingLabelOffsets({ ...prev, [id]: finalOffset })
+      useOntologyStore.getState().setDirty(true)
     }
 
     window.addEventListener('mousemove', handleMouseMove)
     window.addEventListener('mouseup', handleMouseUp)
-
     return () => {
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseup', handleMouseUp)
     }
-  }, [isDragging, labelOffset, screenToFlowPosition])
+  }, [isDragging, id, screenToFlowPosition])
 
-  const labelPos = getPointAtOffset(labelOffset)
+  const labelPos = getPointAtOffset(displayOffset)
 
   if (!label) {
     return (
       <>
-        <BaseEdge
-          id={id}
-          path={edgePath}
-          markerEnd={markerEnd}
-          style={style}
-        />
-        <path
-          ref={pathRef}
-          d={edgePath}
-          fill="none"
-          stroke="none"
-          strokeWidth={0}
-        />
+        <BaseEdge id={id} path={edgePath} markerEnd={markerEnd} style={style} />
+        <path ref={pathRef} d={edgePath} fill="none" stroke="none" strokeWidth={0} />
       </>
     )
   }
 
   return (
     <>
-      <BaseEdge
-        id={id}
-        path={edgePath}
-        markerEnd={markerEnd}
-        style={style}
-      />
-      <path
-        ref={pathRef}
-        d={edgePath}
-        fill="none"
-        stroke="none"
-        strokeWidth={0}
-      />
+      <BaseEdge id={id} path={edgePath} markerEnd={markerEnd} style={style} />
+      <path ref={pathRef} d={edgePath} fill="none" stroke="none" strokeWidth={0} />
       <EdgeLabelRenderer>
         <div
           style={{
@@ -134,6 +136,7 @@ export default function DraggableLabelEdge({
           onMouseDown={(e) => {
             e.stopPropagation()
             e.preventDefault()
+            offsetRef.current = pendingLabelOffsets?.[id] ?? savedOffset
             setIsDragging(true)
           }}
           className="nodrag nopan"

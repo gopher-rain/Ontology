@@ -35,10 +35,8 @@ export function TopBar() {
   )
   const classSearchQuery = useOntologyStore((s) => s.classSearchQuery)
   const setClassSearchQuery = useOntologyStore((s) => s.setClassSearchQuery)
-  const classListPanelVisible = useOntologyStore((s) => s.classListPanelVisible)
-  const toggleClassListPanel = useOntologyStore((s) => s.toggleClassListPanel)
-  const focusMode = useOntologyStore((s) => s.focusMode)
-  const toggleFocusMode = useOntologyStore((s) => s.toggleFocusMode)
+  const classViewMode = useOntologyStore((s) => s.classViewMode)
+  const setClassViewMode = useOntologyStore((s) => s.setClassViewMode)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const saveOntology = useOntologyStore((s) => s.saveOntology)
   const pendingNodePositions = useOntologyStore((s) => s.pendingNodePositions)
@@ -60,6 +58,18 @@ export function TopBar() {
   const instanceSearchQuery = useOntologyStore((s) => s.instanceSearchQuery)
   const setInstanceSearchQuery = useOntologyStore((s) => s.setInstanceSearchQuery)
   const selectInstance = useOntologyStore((s) => s.selectInstance)
+  const selectClass = useOntologyStore((s) => s.selectClass)
+  const setClassGraphExploreMode = useOntologyStore((s) => s.setClassGraphExploreMode)
+  const [classSearchOpen, setClassSearchOpen] = useState(false)
+  const classSearchResults = (() => {
+    if (!classSearchQuery) return classes.slice(0, 8)
+    const q = classSearchQuery.toLowerCase()
+    return classes.filter(
+      (c) => c.name.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        (c.label && c.label.toLowerCase().includes(q)),
+    ).slice(0, 8)
+  })()
   const [instanceSearchOpen, setInstanceSearchOpen] = useState(false)
   const instanceSearchResults = (() => {
     const filtered = instanceClassFilter === 'all'
@@ -130,45 +140,57 @@ export function TopBar() {
             <div className="relative w-56">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
               <Input
-                placeholder="Search classes..."
+                placeholder="搜索类..."
                 value={classSearchQuery}
                 onChange={(e) => setClassSearchQuery(e.target.value)}
+                onFocus={() => setClassSearchOpen(true)}
+                onBlur={() => setTimeout(() => setClassSearchOpen(false), 200)}
                 className="h-8 border-border bg-bg-tertiary pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted"
               />
               {classSearchQuery && (
                 <button
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-muted hover:text-text-secondary"
-                  onClick={() => setClassSearchQuery('')}
+                  onClick={() => { setClassSearchQuery(''); setClassGraphExploreMode(false); selectClass(null) }}
                 >
                   <X className="h-3 w-3" />
                 </button>
               )}
+              {classSearchOpen && (
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-md border border-border bg-bg-secondary shadow-lg z-50 max-h-60 overflow-y-auto">
+                  {classSearchResults.length > 0 ? (
+                    classSearchResults.map((cls) => (
+                      <button
+                        key={cls.id}
+                        className="w-full text-left px-3 py-1.5 text-xs text-text-primary hover:bg-bg-hover"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => { setClassSearchQuery(cls.label || cls.name); selectClass(cls.id); setClassGraphExploreMode(true); setClassSearchOpen(false) }}
+                      >
+                        {cls.label && cls.label !== cls.name ? `${cls.label} (${cls.name})` : cls.name}
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3 py-3 text-xs text-text-muted text-center">未找到匹配的类</div>
+                  )}
+                </div>
+              )}
             </div>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={!hasPending}
-              className={`h-8 gap-1.5 text-xs ${saved ? 'text-green-500' : 'text-text-secondary hover:text-text-primary'} disabled:opacity-30`}
-              onClick={handleSavePosition}
-            >
-              <Save className="h-3.5 w-3.5" />
-              {saved ? 'Saved' : 'Save'}
-            </Button>
-            <ToggleGroup type="multiple" className="border border-border rounded-md">
-              <ToggleGroupItem
-                value="list"
-                aria-label="Toggle class list"
-                className={`h-8 w-8 px-2 ${classListPanelVisible ? 'bg-bg-tertiary text-text-primary' : ''}`}
-                onClick={toggleClassListPanel}
+            {classViewMode === 'graph' && (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={!hasPending}
+                className={`h-8 gap-1.5 text-xs ${saved ? 'text-green-500' : 'text-text-secondary hover:text-text-primary'} disabled:opacity-30`}
+                onClick={handleSavePosition}
               >
+                <Save className="h-3.5 w-3.5" />
+                {saved ? 'Saved' : 'Save'}
+              </Button>
+            )}
+            <ToggleGroup type="single" className="border border-border rounded-md" value={classViewMode} onValueChange={(v) => v && setClassViewMode(v as 'list' | 'graph')}>
+              <ToggleGroupItem value="list" aria-label="列表视图" className="h-8 w-8 px-2">
                 <List className="h-3.5 w-3.5" />
               </ToggleGroupItem>
-              <ToggleGroupItem
-                value="focus"
-                aria-label="Toggle focus mode"
-                className={`h-8 w-8 px-2 ${focusMode ? 'bg-bg-tertiary text-text-primary' : ''}`}
-                onClick={toggleFocusMode}
-              >
+              <ToggleGroupItem value="graph" aria-label="图视图" className="h-8 w-8 px-2">
                 <Share2 className="h-3.5 w-3.5" />
               </ToggleGroupItem>
             </ToggleGroup>
