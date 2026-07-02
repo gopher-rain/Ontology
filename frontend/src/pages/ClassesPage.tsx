@@ -36,10 +36,31 @@ import { CreateClassDialog } from '@/components/CreateClassDialog'
 import ClassNode from '@/components/ClassNode'
 import DraggableLabelEdge from '@/components/DraggableLabelEdge'
 import SelfLoopEdge from '@/components/SelfLoopEdge'
+import SubclassEdge from '@/components/SubclassEdge'
 import { getMockGraphState } from '@/lib/mock-data'
 import { getIconComponentByName } from '@/lib/icon-utils'
 import { DATA_TYPE_LABELS, RESTRICTION_TYPE_LABELS } from '@/types'
 import type { RestrictionType } from '@/types'
+
+const nodeTypes = { classNode: ClassNode }
+const edgeTypes = { draggableLabel: DraggableLabelEdge, smoothstep: SmoothStepEdge, selfLoop: SelfLoopEdge, subclass: SubclassEdge }
+
+/** 从 edge ID 解析出 relationId 和 endpoint 索引
+ *  单端点: edgeId === relId, idx=0
+ *  多端点: edgeId === relId-0, relId-1, ...
+ */
+function parseEdgeId(edgeId: string, relations: Relation[]): { rel: Relation; epIdx: number } | null {
+  const rel = relations.find((r) => {
+    if (r.id === edgeId) return true
+    // relId-N 格式：前缀匹配 + 数字后缀
+    if (edgeId.startsWith(r.id + '-') && /^\d+$/.test(edgeId.slice(r.id.length + 1))) return true
+    return false
+  })
+  if (!rel) return null
+  if (rel.id === edgeId) return { rel, epIdx: 0 }
+  const idx = parseInt(edgeId.slice(rel.id.length + 1), 10)
+  return { rel, epIdx: idx }
+}
 
 // Handle 类型转换：target → source
 function toSourceHandle(h: string): string {
@@ -52,15 +73,12 @@ function toSourceHandle(h: string): string {
 
 // Handle 类型转换：source → target
 function toTargetHandle(h: string): string {
-  if (h.startsWith('bottom-') && !h.includes('-tgt')) return h.replace('bottom-', 'bottom-tgt-')
+  if (h.includes('bottom-') && !h.includes('-tgt')) return h.replace('bottom-', 'bottom-tgt-')
   if (h.includes('top-src-')) return h.replace('top-src-', 'top-')
   if (h.includes('right-src-')) return h.replace('right-src-', 'right-tgt-')
   if (h.includes('left-src-')) return h.replace('left-src-', 'left-tgt-')
   return h
 }
-
-const nodeTypes = { classNode: ClassNode }
-const edgeTypes = { draggableLabel: DraggableLabelEdge, smoothstep: SmoothStepEdge, selfLoop: SelfLoopEdge }
 
 function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, exploreMode, setExploreMode, onPaneClick: onPaneClickProp }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -71,7 +89,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
   const [pendingRelId, setPendingRelId] = useState('')
   const [editingEdge, setEditingEdge] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null) // 正在编辑的边 ID
-  const [editRelationForm, setEditRelationForm] = useState({ name: '', description: '' as const, inverseRelationId: '' })
+  const [editRelationForm, setEditRelationForm] = useState({ sourceClassId: '', targetClassId: '' })
+  const [editingEndpointIdx, setEditingEndpointIdx] = useState<number>(0) // 正在编辑的端点索引
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; type: 'node' | 'edge' | 'pane'; id?: string } | null>(null)
 
   const deleteRelation = useOntologyStore((s) => s.deleteRelation)
@@ -92,6 +111,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
   const properties = useOntologyStore((s) => s.properties)
   const layout = useOntologyStore((s) => s.classGraphLayout)
   const setLayout = useOntologyStore((s) => s.setClassGraphLayout)
+  const edgeShape = useOntologyStore((s) => s.classEdgeShape)
+  const setEdgeShape = useOntologyStore((s) => s.setClassEdgeShape)
   const searchQuery = useOntologyStore((s) => s.classSearchQuery)
   const setSearchQuery = useOntologyStore((s) => s.setClassSearchQuery)
   const selectedClassId = useOntologyStore((s) => s.selectedClassId)
@@ -135,10 +156,10 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
             graphClasses.some((c) => c.id === ep.sourceClassId) &&
             graphClasses.some((c) => c.id === ep.targetClassId),
         )
-        .map((ep) => {
+        .map((ep, idx) => {
           const sourceClass = graphClasses.find((c) => c.id === ep.sourceClassId)
           const color = sourceClass?.iconColor || '#a78bfa'
-          const edgeId = r.endpoints.length > 1 ? `${r.id}-${ep.sourceClassId}-${ep.targetClassId}` : r.id
+          const edgeId = r.endpoints.length > 1 ? `${r.id}-${idx}` : r.id
           return {
             id: edgeId,
             source: ep.sourceClassId,
@@ -152,6 +173,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
             labelBgStyle: { fill: '#1a1a24', fillOpacity: 0.95 },
             labelBgPadding: [8, 4] as [number, number],
             labelBgBorderRadius: 6,
+            data: { edgeShape },
           }
         }),
     )
@@ -162,15 +184,17 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         id: `subclass-${c.id}`,
         source: c.id,
         target: c.parentClassId!,
-        type: 'default',
+        type: 'subclass',
+        data: { edgeShape },
         style: { stroke: '#52525b', strokeWidth: 1.5, strokeDasharray: '6,4' },
         markerEnd: { type: MarkerType.Arrow, color: '#52525b', width: 20, height: 20 },
         selectable: false,
         reconnectable: false,
       }))
 
-    return [...relationEdges, ...subClassOfEdges]
-  }, [relations, graphClasses, showEdgeLabels, exploreNodes])
+    const all = [...relationEdges, ...subClassOfEdges]
+    return all
+  }, [relations, graphClasses, showEdgeLabels, exploreNodes, edgeShape])
 
   const baseNodes = useMemo<Node[]>(() => {
     return graphClasses.map((c) => ({
@@ -206,10 +230,11 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       const savedHandle = saved?.edgeHandles[edge.id]
       const handle = pendingHandle || savedHandle
       const dimmed = exploreNodes && !(exploreNodes.has(edge.source) && exploreNodes.has(edge.target))
-      const base = handle
-        ? { ...edge, sourceHandle: handle.sourceHandle, targetHandle: handle.targetHandle }
-        : edge.source === edge.target
-          ? { ...edge, type: 'selfLoop', zIndex: 1000, sourceHandle: 'right-src-80', targetHandle: 'top-90' }
+      const isSelfLoop = edge.source === edge.target
+      const base = isSelfLoop
+        ? { ...edge, type: 'selfLoop', zIndex: 1000, sourceHandle: handle?.sourceHandle || 'right-src-80', targetHandle: handle?.targetHandle || 'top-90' }
+        : handle
+          ? { ...edge, sourceHandle: handle.sourceHandle, targetHandle: handle.targetHandle }
           : { ...edge, sourceHandle: 'bottom-50', targetHandle: 'top-50' }
       if (dimmed) {
         return { ...base, style: { ...base.style, opacity: 0.08 }, animated: false }
@@ -236,14 +261,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       const isSelect = node.id !== selectedClassId
       selectClass(isSelect ? node.id : null)
       setExploreMode(isSelect)
-      if (isSelect) {
-        const cls = classes.find((c) => c.id === node.id)
-        setSearchQuery(cls?.label || cls?.name || '')
-      } else {
-        setSearchQuery('')
-      }
     },
-    [selectedClassId, selectClass, setExploreMode, classes, setSearchQuery],
+    [selectedClassId, selectClass, setExploreMode],
   )
 
   const onEdgeClick = useCallback((_event: React.MouseEvent, edge: Edge) => {
@@ -252,18 +271,10 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
 
   const selectedEdge = useMemo(() => {
     if (!selectedEdgeId) return null
-    const rel = relations.find((r) => {
-      if (r.id === selectedEdgeId) return true
-      // 复合 ID：rel-id-sourceClassId-targetClassId
-      if (selectedEdgeId.startsWith(r.id + '-')) return true
-      return false
-    })
-    if (!rel) return null
-    // 根据 edgeId 找到对应的 endpoint
-    const ep = rel.endpoints.find((e) => {
-      const edgeId = rel.endpoints.length > 1 ? `${rel.id}-${e.sourceClassId}-${e.targetClassId}` : rel.id
-      return edgeId === selectedEdgeId
-    }) || rel.endpoints[0]
+    const parsed = parseEdgeId(selectedEdgeId, relations)
+    if (!parsed) return null
+    const { rel, epIdx } = parsed
+    const ep = rel.endpoints[epIdx] || rel.endpoints[0]
     const sourceCls = classes.find((c) => c.id === ep.sourceClassId)
     const targetCls = classes.find((c) => c.id === ep.targetClassId)
     return { ...rel, sourceName: sourceCls?.label || sourceCls?.name || ep.sourceClassId, targetName: targetCls?.label || targetCls?.name || ep.targetClassId }
@@ -323,26 +334,28 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         onCloseDetail()
       }
     } else {
-      // 从复合 edge ID 中提取关系 ID
-      const rel = relations.find((r) => {
-        if (r.id === contextMenu.id) return true
-        if (contextMenu.id!.startsWith(r.id + '-')) return true
-        return false
-      })
-      const relationId = rel?.id || contextMenu.id!
+      const parsed = parseEdgeId(contextMenu.id!, relations)
+      if (!parsed) { setContextMenu(null); return }
+      const { rel, epIdx } = parsed
       if (action === 'view') {
         setSelectedEdgeId(contextMenu.id!)
       } else if (action === 'edit') {
-        if (rel) {
-          setEditingEdge(relationId)
-          setEditRelationForm({ name: rel.name, description: rel.description, cardinality: rel.cardinality, inverseRelationId: rel.inverseRelationId || '' })
-        }
+        const ep = rel.endpoints[epIdx] || rel.endpoints[0]
+        setEditingEdge(rel.id)
+        setEditingEndpointIdx(epIdx)
+        setEditRelationForm({ sourceClassId: ep.sourceClassId, targetClassId: ep.targetClassId })
       } else {
-        deleteRelation(relationId)
+        // 仅删除该端点（边），不删除整个关系
+        const newEndpoints = rel.endpoints.filter((_, i) => i !== epIdx)
+        if (newEndpoints.length === 0) {
+          deleteRelation(rel.id)
+        } else {
+          updateRelation(rel.id, { endpoints: newEndpoints })
+        }
       }
     }
     setContextMenu(null)
-  }, [contextMenu, deleteClass, deleteRelation, selectClass, onNodeDoubleClick, relations])
+  }, [contextMenu, deleteClass, deleteRelation, updateRelation, selectClass, onNodeDoubleClick, relations])
 
   const onEdgeMouseLeave = useCallback(() => {
     setTooltip(null)
@@ -386,41 +399,69 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
   }, [])
 
   const handleUpdateRelation = useCallback(() => {
-    if (!editingEdge || !editRelationForm.name.trim()) return
-    updateRelation(editingEdge, {
-      name: editRelationForm.name.trim(),
-      description: editRelationForm.description.trim(),
-      cardinality: editRelationForm.cardinality,
-      inverseRelationId: editRelationForm.inverseRelationId || undefined,
-    })
+    if (!editingEdge || !editRelationForm.sourceClassId || !editRelationForm.targetClassId) return
+    const state = useOntologyStore.getState()
+    const rel = state.relations.find((r) => r.id === editingEdge)
+    if (!rel) return
+    const ep = rel.endpoints[editingEndpointIdx]
+    if (!ep || (ep.sourceClassId === editRelationForm.sourceClassId && ep.targetClassId === editRelationForm.targetClassId)) {
+      setEditingEdge(null)
+      return
+    }
+    const newEndpoints = [...rel.endpoints]
+    newEndpoints[editingEndpointIdx] = { sourceClassId: editRelationForm.sourceClassId, targetClassId: editRelationForm.targetClassId }
+    updateRelation(editingEdge, { endpoints: newEndpoints })
     setEditingEdge(null)
-  }, [editingEdge, editRelationForm, updateRelation])
+  }, [editingEdge, editRelationForm, updateRelation, editingEndpointIdx])
 
   const onReconnect = useCallback(
     (oldEdge: Edge, newConnection: Connection) => {
       if (!newConnection.source || !newConnection.target) return
-      let sh = newConnection.sourceHandle || oldEdge.sourceHandle || 'bottom-50'
-      let th = newConnection.targetHandle || oldEdge.targetHandle || 'top-50'
-      sh = toSourceHandle(sh)
-      th = toTargetHandle(th)
-      const prev = useOntologyStore.getState().pendingEdgeHandles || {}
-      setPendingEdgeHandles({ ...prev, [oldEdge.id]: { sourceHandle: sh, targetHandle: th } })
-      if (newConnection.source !== oldEdge.source || newConnection.target !== oldEdge.target) {
-        const rel = useOntologyStore.getState().relations.find((r) => r.id === oldEdge.id)
-        if (rel) {
-          const newEndpoints = rel.endpoints.map((ep, i) => {
-            // 判断是哪个 endpoint 被重连了：edge id 匹配或只有单个 endpoint
-            const edgeId = rel.endpoints.length > 1 ? `${rel.id}-${ep.sourceClassId}-${ep.targetClassId}` : rel.id
-            if (edgeId === oldEdge.id) {
-              return { sourceClassId: newConnection.source, targetClassId: newConnection.target }
-            }
-            return ep
-          })
-          updateRelation(oldEdge.id, { endpoints: newEndpoints })
+
+      const sourceChanged = newConnection.source !== oldEdge.source
+      const targetChanged = newConnection.target !== oldEdge.target
+      const handleChanged =
+        newConnection.sourceHandle !== oldEdge.sourceHandle ||
+        newConnection.targetHandle !== oldEdge.targetHandle
+
+      if (!sourceChanged && !targetChanged && !handleChanged) return
+
+      const state = useOntologyStore.getState()
+      const isSelfLoop = newConnection.source === newConnection.target
+      const newSourceHandle = toSourceHandle(newConnection.sourceHandle || oldEdge.sourceHandle || 'bottom-50')
+      const newTargetHandle = toTargetHandle(newConnection.targetHandle || oldEdge.targetHandle || 'top-50')
+      // 注意：自循环的 type 由 rfEdgesWithHandles 根据 source===target 统一处理，这里不硬编码 handle
+
+      if (sourceChanged || targetChanged) {
+        const parsed = parseEdgeId(oldEdge.id, state.relations)
+        if (parsed) {
+          const { rel, epIdx } = parsed
+          const newEndpoints = [...rel.endpoints]
+          newEndpoints[epIdx] = { sourceClassId: newConnection.source, targetClassId: newConnection.target }
+          updateRelation(rel.id, { endpoints: newEndpoints })
         }
       }
+
+      // 更新 pending handle
+      const prev = state.pendingEdgeHandles || {}
+      if (isSelfLoop && !sourceChanged && !targetChanged) {
+        // 自循环边两端在同一节点上，只更新实际被拖动的那个 handle 端点
+        const existing = prev[oldEdge.id] || { sourceHandle: oldEdge.sourceHandle || 'bottom-50', targetHandle: oldEdge.targetHandle || 'top-50' }
+        const srcChanged = newConnection.sourceHandle !== oldEdge.sourceHandle
+        const tgtChanged = newConnection.targetHandle !== oldEdge.targetHandle
+        setPendingEdgeHandles({
+          ...prev,
+          [oldEdge.id]: {
+            sourceHandle: srcChanged ? newSourceHandle : existing.sourceHandle,
+            targetHandle: tgtChanged ? newTargetHandle : existing.targetHandle,
+          },
+        })
+      } else {
+        setPendingEdgeHandles({ ...prev, [oldEdge.id]: { sourceHandle: newSourceHandle, targetHandle: newTargetHandle } })
+      }
+      state.setDirty(true)
     },
-    [setPendingEdgeHandles, updateRelation],
+    [updateRelation],
   )
 
   const handleConfirmRelation = () => {
@@ -429,9 +470,10 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
     const state = useOntologyStore.getState()
     const rel = state.relations.find((r) => r.id === pendingRelId)
     if (!rel) return
+    const newIdx = rel.endpoints.length
     const newEndpoints = [...rel.endpoints, { sourceClassId: pc.source, targetClassId: pc.target }]
     updateRelation(pendingRelId, { endpoints: newEndpoints })
-    const edgeId = `${pendingRelId}-${pc.source}-${pc.target}`
+    const edgeId = newEndpoints.length > 1 ? `${pendingRelId}-${newIdx}` : pendingRelId
     const prev = useOntologyStore.getState().pendingEdgeHandles || {}
     setPendingEdgeHandles({ ...prev, [edgeId]: { sourceHandle: pc.sourceHandle || 'bottom-50', targetHandle: pc.targetHandle || 'top-50' } })
     setPendingConnection(null)
@@ -452,23 +494,16 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       }
     }
     if (tooltip.edgeId) {
-      const rel = relations.find((r) => {
-        if (r.id === tooltip.edgeId) return true
-        if (tooltip.edgeId!.startsWith(r.id + '-')) return true
-        return false
-      })
-      if (!rel) return null
-      const ep = rel.endpoints.find((e) => {
-        const edgeId = rel.endpoints.length > 1 ? `${rel.id}-${e.sourceClassId}-${e.targetClassId}` : rel.id
-        return edgeId === tooltip.edgeId
-      }) || rel.endpoints[0]
+      const parsed = parseEdgeId(tooltip.edgeId, relations)
+      if (!parsed) return null
+      const { rel, epIdx } = parsed
+      const ep = rel.endpoints[epIdx] || rel.endpoints[0]
       const sourceCls = classes.find((c) => c.id === ep.sourceClassId)
       const targetCls = classes.find((c) => c.id === ep.targetClassId)
       return {
         type: 'edge' as const,
         name: rel.name,
         description: rel.description,
-        cardinality: rel.cardinality,
         source: sourceCls?.label || sourceCls?.name || ep.sourceClassId,
         target: targetCls?.label || targetCls?.name || ep.targetClassId,
       }
@@ -520,6 +555,9 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         focusNodeId={selectedClassId}
         onLayoutChange={(l) => { setLayout(l); setLayoutTrigger((v) => v + 1) }}
         onLayoutSpacingChange={setLayoutSpacing}
+        onLayoutSpacingCommit={() => setLayoutTrigger((v) => v + 1)}
+        edgeShape={edgeShape}
+        onEdgeShapeChange={setEdgeShape}
         onDisplayOptionsChange={(opts) => {
           if (opts.showEdgeLabels !== undefined) setShowEdgeLabels(opts.showEdgeLabels)
           if (opts.showGrid !== undefined) setShowGrid(opts.showGrid)
@@ -540,7 +578,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
             </span>
             {tooltipData.type === 'edge' && (
               <span className="text-[10px] text-zinc-500">
-                {tooltipData.source} → {tooltipData.target} ({tooltipData.cardinality})
+                {tooltipData.source} → {tooltipData.target}
               </span>
             )}
             {tooltipData.description && (
@@ -594,12 +632,14 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         </div>
       )}
 
-      {/* 编辑关系弹窗 */}
-      {editingEdge && (
+      {/* 编辑关系端点弹窗 */}
+      {editingEdge && (() => {
+        const rel = relations.find((r) => r.id === editingEdge || editingEdge.startsWith(r.id + '-'))
+        return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => setEditingEdge(null)}>
           <div className="w-80 rounded-xl border border-zinc-600 bg-zinc-900 p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-sm font-semibold text-zinc-100 mb-4 flex items-center justify-between">
-              编辑关系
+              <span>编辑端点 <span className="text-accent-purple">{rel?.name || ''}</span></span>
               <Button
                 variant="ghost"
                 size="icon"
@@ -609,51 +649,32 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
                 <X className="h-4 w-4" />
               </Button>
             </h3>
+            {rel?.description && <p className="text-[10px] text-zinc-500 mb-3">{rel.description}</p>}
             <div className="space-y-3">
               <div>
-                <label className="text-xs text-zinc-400 mb-1 block">关系名称</label>
-                <input
+                <label className="text-xs text-zinc-400 mb-1 block">源节点</label>
+                <select
                   autoFocus
                   className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
-                  value={editRelationForm.name}
-                  onChange={(e) => setEditRelationForm((f) => ({ ...f, name: e.target.value }))}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleUpdateRelation() }}
-                  placeholder="例如：hasTask"
-                />
-              </div>
-              <div>
-                <label className="text-xs text-zinc-400 mb-1 block">描述</label>
-                <input
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
-                  value={editRelationForm.description}
-                  onChange={(e) => setEditRelationForm((f) => ({ ...f, description: e.target.value }))}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleUpdateRelation() }}
-                  placeholder="例如：Plan 包含任务"
-                />
-              </div>
-              <div>
-                <label className="text-xs text-zinc-400 mb-1 block">基数</label>
-                <select
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
-                  value={editRelationForm.cardinality}
-                  onChange={(e) => setEditRelationForm((f) => ({ ...f, cardinality: e.target.value as any }))}
+                  value={editRelationForm.sourceClassId}
+                  onChange={(e) => setEditRelationForm((f) => ({ ...f, sourceClassId: e.target.value }))}
                 >
-                  <option value="1:1">1:1</option>
-                  <option value="1:N">1:N</option>
-                  <option value="N:1">N:1</option>
-                  <option value="N:N">N:N</option>
+                  <option value="">-- 选择源类 --</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>{c.label || c.name}</option>
+                  ))}
                 </select>
               </div>
               <div>
-                <label className="text-xs text-zinc-400 mb-1 block">反向关系 (Inverse Of)</label>
+                <label className="text-xs text-zinc-400 mb-1 block">目标节点</label>
                 <select
                   className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
-                  value={editRelationForm.inverseRelationId}
-                  onChange={(e) => setEditRelationForm((f) => ({ ...f, inverseRelationId: e.target.value }))}
+                  value={editRelationForm.targetClassId}
+                  onChange={(e) => setEditRelationForm((f) => ({ ...f, targetClassId: e.target.value }))}
                 >
-                  <option value="">无</option>
-                  {relations.map((r) => (
-                    <option key={r.id} value={r.id}>{r.name}</option>
+                  <option value="">-- 选择目标类 --</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>{c.label || c.name}</option>
                   ))}
                 </select>
               </div>
@@ -667,7 +688,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
               </button>
               <button
                 className="rounded-lg bg-accent-purple px-3 py-1.5 text-xs text-white hover:bg-accent-purple/90 disabled:opacity-50"
-                disabled={!editRelationForm.name.trim()}
+                disabled={!editRelationForm.sourceClassId || !editRelationForm.targetClassId}
                 onClick={handleUpdateRelation}
               >
                 确定
@@ -675,7 +696,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
             </div>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* 右键菜单 */}
       {contextMenu && (
@@ -751,12 +773,6 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
               <span className="text-xs text-zinc-500">方向</span>
               <p className="text-sm text-zinc-300">{selectedEdge.sourceName} → {selectedEdge.targetName}</p>
             </div>
-            <div>
-              <span className="text-xs text-zinc-500">基数</span>
-              <div className="mt-1">
-                <Badge variant="outline" className="border-zinc-700 bg-zinc-800 text-xs text-zinc-300">{selectedEdge.cardinality}</Badge>
-              </div>
-            </div>
             {selectedEdge.inverseRelationId && (
               <div>
                 <span className="text-xs text-zinc-500">反向关系 (Inverse Of)</span>
@@ -799,9 +815,12 @@ export default function ClassesPage() {
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [editingClassId, setEditingClassId] = useState<string | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [showEdgeLabels, setShowEdgeLabels] = useState(false)
-  const [showGrid, setShowGrid] = useState(true)
-  const [showMiniMap, setShowMiniMap] = useState(true)
+  const showEdgeLabels = useOntologyStore((s) => s.classShowEdgeLabels)
+  const setShowEdgeLabels = useOntologyStore((s) => s.setClassShowEdgeLabels)
+  const showGrid = useOntologyStore((s) => s.classShowGrid)
+  const setShowGrid = useOntologyStore((s) => s.setClassShowGrid)
+  const showMiniMap = useOntologyStore((s) => s.classShowMiniMap)
+  const setShowMiniMap = useOntologyStore((s) => s.setClassShowMiniMap)
   const [detailClassId, setDetailClassId] = useState<string | null>(null)
   const classViewMode = useOntologyStore((s) => s.classViewMode)
   const exploreMode = useOntologyStore((s) => s.classGraphExploreMode)
@@ -1109,14 +1128,14 @@ export default function ClassesPage() {
                 .flatMap((r) =>
                   r.endpoints
                     .filter((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id)
-                    .map((ep) => {
+                    .map((ep, idx) => {
                       const sourceClass = classes.find((c) => c.id === ep.sourceClassId)
                       const targetClass = classes.find((c) => c.id === ep.targetClassId)
                       return (
-                        <div key={r.endpoints.length > 1 ? `${r.id}-${ep.sourceClassId}-${ep.targetClassId}` : r.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5 text-xs">
+                        <div key={r.endpoints.length > 1 ? `${r.id}-${idx}` : r.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5 text-xs">
                           <div className="font-medium text-text-primary">{r.name}</div>
                           <div className="mt-1 text-text-muted">
-                            {sourceClass?.name} → {targetClass?.name} ({r.cardinality})
+                            {sourceClass?.name} → {targetClass?.name}
                           </div>
                         </div>
                       )
@@ -1129,31 +1148,38 @@ export default function ClassesPage() {
 
             <Separator className="bg-border" />
 
-            {/* 类级约束 */}
+            {/* 类级约束（从关系端点推导） */}
+            {(() => {
+              const sourceRestrictions = relations.flatMap((rel) =>
+                rel.endpoints
+                  .filter((ep) => ep.sourceClassId === selectedClass?.id && ep.restrictions && ep.restrictions.length > 0)
+                  .map((ep) => ({ rel, ep }))
+              )
+              return (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">类级约束</h4>
                 <span className="text-[10px] text-text-muted">
-                  {selectedClass?.restrictions?.length || 0} 条
+                  {sourceRestrictions.reduce((sum, { ep }) => sum + (ep.restrictions?.length || 0), 0)} 条
                 </span>
               </div>
 
-              {selectedClass?.restrictions && selectedClass.restrictions.length > 0 ? (
+              {sourceRestrictions.length > 0 ? (
                 <div className="space-y-1.5">
-                  {selectedClass.restrictions.map((r) => {
-                    const rel = relations.find((rel) => rel.id === r.relationId)
-                    const targetCls = r.targetClassId ? classes.find((c) => c.id === r.targetClassId) : null
-                    return (
+                  {sourceRestrictions.map(({ rel, ep }) =>
+                    (ep.restrictions || []).map((r) => {
+                      const targetCls = classes.find((c) => c.id === ep.targetClassId)
+                      return (
                       <div key={r.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5">
                         <div className="flex items-center gap-1.5">
                           <Badge variant="outline" className="border-accent-purple/30 bg-accent-purple/10 text-[10px] text-accent-purple">
                             {RESTRICTION_TYPE_LABELS[r.type]}
                           </Badge>
-                          <span className="text-xs text-text-primary">{rel?.name || r.relationId}</span>
+                          <span className="text-xs text-text-primary">{rel.name}</span>
                         </div>
                         <div className="mt-1 text-[10px] text-text-muted">
-                          {(r.type === 'someValuesFrom' || r.type === 'allValuesFrom') && r.targetClassId && (
-                            <span>→ {targetCls?.label || targetCls?.name || r.targetClassId}</span>
+                          {(r.type === 'someValuesFrom' || r.type === 'allValuesFrom') && (
+                            <span>→ {targetCls?.label || targetCls?.name || ep.targetClassId}</span>
                           )}
                           {(r.type === 'minCardinality' || r.type === 'maxCardinality' || r.type === 'exactCardinality') && r.cardinality != null && (
                             <span>基数: {r.cardinality}</span>
@@ -1163,13 +1189,16 @@ export default function ClassesPage() {
                           )}
                         </div>
                       </div>
-                    )
-                  })}
+                      )
+                    })
+                  )}
                 </div>
               ) : (
                 <p className="text-xs text-text-muted">暂无约束定义</p>
               )}
             </div>
+              )
+            })()}
 
             <Separator className="bg-border" />
 

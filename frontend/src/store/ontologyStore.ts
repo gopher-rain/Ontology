@@ -67,13 +67,23 @@ interface OntologyStore {
   classSearchQuery: string
   classViewMode: 'list' | 'graph'
   setClassViewMode: (mode: 'list' | 'graph') => void
+  classShowEdgeLabels: boolean
+  setClassShowEdgeLabels: (v: boolean) => void
+  classShowGrid: boolean
+  setClassShowGrid: (v: boolean) => void
+  classShowMiniMap: boolean
+  setClassShowMiniMap: (v: boolean) => void
+  classEdgeShape: 'bezier' | 'smoothstep' | 'straight'
+  setClassEdgeShape: (v: 'bezier' | 'smoothstep' | 'straight') => void
   instanceSearchQuery: string
   instanceCreateDialogOpen: boolean
   instanceViewMode: 'list' | 'graph'
   instanceClassFilter: string
   relationSearchQuery: string
+  relationClassFilter: string
   relationCreateDialogOpen: boolean
   propertySearchQuery: string
+  propertyClassFilter: string
   propertyCreateDialogOpen: boolean
   actionTypeCreateDialogOpen: boolean
   inferenceRuleCreateDialogOpen: boolean
@@ -158,13 +168,23 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   classSearchQuery: '',
   classViewMode: 'graph',
   setClassViewMode: (mode) => set({ classViewMode: mode }),
+  classShowEdgeLabels: false,
+  setClassShowEdgeLabels: (v) => set({ classShowEdgeLabels: v, isDirty: true }),
+  classShowGrid: true,
+  setClassShowGrid: (v) => set({ classShowGrid: v, isDirty: true }),
+  classShowMiniMap: true,
+  setClassShowMiniMap: (v) => set({ classShowMiniMap: v, isDirty: true }),
+  classEdgeShape: 'bezier',
+  setClassEdgeShape: (v) => set({ classEdgeShape: v, isDirty: true }),
   instanceSearchQuery: '',
   instanceCreateDialogOpen: false,
   instanceViewMode: 'list' as 'list' | 'graph',
   instanceClassFilter: 'all',
   relationSearchQuery: '',
+  relationClassFilter: 'all',
   relationCreateDialogOpen: false,
   propertySearchQuery: '',
+  propertyClassFilter: 'all',
   propertyCreateDialogOpen: false,
   actionTypeCreateDialogOpen: false,
   inferenceRuleCreateDialogOpen: false,
@@ -217,13 +237,27 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
       selectedInstanceId: null,
       instanceFilters: { ...defaultFilters },
     })
+
+    // 恢复视图控制面板设置
+    const gs = loadGraphState()[id]
+    if (gs?.viewSettings) {
+      const vs = gs.viewSettings
+      set({
+        classGraphLayout: vs.layout ?? 'layered',
+        layoutSpacing: vs.layoutSpacing ?? 50,
+        classShowEdgeLabels: vs.showEdgeLabels ?? false,
+        classShowGrid: vs.showGrid ?? true,
+        classShowMiniMap: vs.showMiniMap ?? true,
+        classEdgeShape: vs.edgeShape ?? 'bezier',
+      })
+    }
   },
 
-  setClassGraphLayout: (layout) => set({ classGraphLayout: layout }),
+  setClassGraphLayout: (layout) => set({ classGraphLayout: layout, isDirty: true }),
 
   setClassGraphExploreMode: (mode) => set({ classGraphExploreMode: mode }),
 
-  setLayoutSpacing: (spacing) => set({ layoutSpacing: spacing }),
+  setLayoutSpacing: (spacing) => set({ layoutSpacing: spacing, isDirty: true }),
 
   setClassSearchQuery: (query) => set({ classSearchQuery: query }),
 
@@ -238,10 +272,12 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
 
 
   setRelationSearchQuery: (query) => set({ relationSearchQuery: query }),
+  setRelationClassFilter: (classId) => set({ relationClassFilter: classId }),
 
   setRelationCreateDialogOpen: (open) => set({ relationCreateDialogOpen: open }),
 
   setPropertySearchQuery: (query) => set({ propertySearchQuery: query }),
+  setPropertyClassFilter: (classId) => set({ propertyClassFilter: classId }),
 
   setPropertyCreateDialogOpen: (open) => set({ propertyCreateDialogOpen: open }),
 
@@ -403,9 +439,26 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
     const pendingPos = state.pendingNodePositions
     const pendingHandles = state.pendingEdgeHandles
     const pendingLabels = state.pendingLabelOffsets
-    if (!pendingPos && !pendingHandles && !pendingLabels) return
     const current = state.graphState[ontologyId] || { layered: {}, force: {}, edgeHandles: {}, labelOffsets: {} }
     const updates: any = { ...current }
+
+    // 视图设置
+    updates.viewSettings = {
+      layout: state.classGraphLayout,
+      layoutSpacing: state.layoutSpacing,
+      showEdgeLabels: state.classShowEdgeLabels,
+      showGrid: state.classShowGrid,
+      showMiniMap: state.classShowMiniMap,
+      edgeShape: state.classEdgeShape,
+    }
+
+    if (!pendingPos && !pendingHandles && !pendingLabels) {
+      // 仅保存视图设置（无布局变更）
+      const next = { ...state.graphState, [ontologyId]: updates }
+      saveGraphState(next)
+      set({ graphState: next, isDirty: false })
+      return
+    }
     if (pendingPos) {
       updates.layered = { ...current.layered, ...pendingPos }
       updates.force = { ...current.force, ...pendingPos }
@@ -436,6 +489,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
     const pendingPos = state.pendingNodePositions
     const pendingHandles = state.pendingEdgeHandles
     const pendingLabels = state.pendingLabelOffsets
+
     const next = {
       ...state.graphState,
       [ontologyId]: {
@@ -443,10 +497,18 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
         force: pendingPos ? { ...current.force, ...pendingPos } : current.force,
         edgeHandles: pendingHandles ? { ...current.edgeHandles, ...pendingHandles } : current.edgeHandles,
         labelOffsets: pendingLabels ? { ...(current.labelOffsets || {}), ...pendingLabels } : current.labelOffsets,
+        viewSettings: {
+          layout: state.classGraphLayout,
+          layoutSpacing: state.layoutSpacing,
+          showEdgeLabels: state.classShowEdgeLabels,
+          showGrid: state.classShowGrid,
+          showMiniMap: state.classShowMiniMap,
+          edgeShape: state.classEdgeShape,
+        },
       },
     }
     saveGraphState(next)
-    set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null, pendingLabelOffsets: null })
+    set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null, pendingLabelOffsets: null, isDirty: false })
   },
 }))
 

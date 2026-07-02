@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, Fragment } from 'react'
 import { useParams } from 'react-router-dom'
 import { useOntologyStore } from '@/store/ontologyStore'
-import type { Relation, RelationProperty, RelationEndpoint } from '@/types'
+import type { Relation, RelationProperty, RelationEndpoint, RestrictionType, EndpointRestriction } from '@/types'
+import { RESTRICTION_TYPE_LABELS } from '@/types'
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog'
@@ -46,6 +47,8 @@ export default function RelationsPage() {
   const classes = useOntologyStore((s) => s.classes)
   const relationSearchQuery = useOntologyStore((s) => s.relationSearchQuery)
   const setRelationSearchQuery = useOntologyStore((s) => s.setRelationSearchQuery)
+  const relationClassFilter = useOntologyStore((s) => s.relationClassFilter)
+  const setRelationClassFilter = useOntologyStore((s) => s.setRelationClassFilter)
   const relationCreateDialogOpen = useOntologyStore((s) => s.relationCreateDialogOpen)
   const setRelationCreateDialogOpen = useOntologyStore((s) => s.setRelationCreateDialogOpen)
   const addRelation = useOntologyStore((s) => s.addRelation)
@@ -56,7 +59,6 @@ export default function RelationsPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
-  const [classFilter, setClassFilter] = useState('all')
   const [classSearch, setClassSearch] = useState('')
   const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
 
@@ -65,6 +67,35 @@ export default function RelationsPage() {
   const [endpoints, setEndpoints] = useState<RelationEndpoint[]>([{ sourceClassId: '', targetClassId: '' }])
   const [properties, setProperties] = useState<RelationProperty[]>(DEFAULT_FORM.properties)
   const [inverseRelationId, setInverseRelationId] = useState(DEFAULT_FORM.inverseRelationId)
+
+  // 端点约束
+  interface TempRestriction {
+    key: string
+    type: RestrictionType
+    cardinality: string
+    value: string
+  }
+  const [epRestrictions, setEpRestrictions] = useState<Record<number, TempRestriction[]>>({})
+  const [expandedEpIdx, setExpandedEpIdx] = useState<number | null>(null)
+
+  const addEpRestriction = (epIdx: number) => {
+    setEpRestrictions((prev) => ({
+      ...prev,
+      [epIdx]: [...(prev[epIdx] || []), { key: `r-${Date.now()}`, type: 'someValuesFrom' as RestrictionType, cardinality: '', value: '' }],
+    }))
+  }
+  const updateEpRestriction = (epIdx: number, key: string, updates: Partial<TempRestriction>) => {
+    setEpRestrictions((prev) => ({
+      ...prev,
+      [epIdx]: (prev[epIdx] || []).map((r) => (r.key === key ? { ...r, ...updates } : r)),
+    }))
+  }
+  const removeEpRestriction = (epIdx: number, key: string) => {
+    setEpRestrictions((prev) => ({
+      ...prev,
+      [epIdx]: (prev[epIdx] || []).filter((r) => r.key !== key),
+    }))
+  }
 
   useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
   useEffect(() => { if (relationCreateDialogOpen) { openCreate(); setRelationCreateDialogOpen(false) } }, [relationCreateDialogOpen])
@@ -75,8 +106,8 @@ export default function RelationsPage() {
     const q = relationSearchQuery.toLowerCase()
     return r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q)
   }).filter((r) => {
-    if (classFilter === 'all') return true
-    return r.endpoints.some((ep) => ep.sourceClassId === classFilter || ep.targetClassId === classFilter)
+    if (relationClassFilter === 'all') return true
+    return r.endpoints.some((ep) => ep.sourceClassId === relationClassFilter || ep.targetClassId === relationClassFilter)
   })
   const getClassName = (clsId: string) => classes.find((c) => c.id === clsId)?.label || classes.find((c) => c.id === clsId)?.name || clsId
 
@@ -98,11 +129,11 @@ export default function RelationsPage() {
     return nodes.flatMap((cls) => {
       const IconComp = getIconComponentByName(cls.icon) || Box
       const count = relationCountByClass[cls.id] || 0
-      const isSelected = classFilter === cls.id
+      const isSelected = relationClassFilter === cls.id
       const hasChildren = cls.children && cls.children.length > 0
       const isCollapsed = collapsedClasses.has(cls.id)
       const result = [
-        <button key={cls.id} onClick={() => setClassFilter(classFilter === cls.id ? 'all' : cls.id)}
+        <button key={cls.id} onClick={() => setRelationClassFilter(relationClassFilter === cls.id ? 'all' : cls.id)}
           className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${isSelected ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
           style={{ paddingLeft: `${12 + depth * 16}px` }}
         >
@@ -131,6 +162,7 @@ export default function RelationsPage() {
     setName(DEFAULT_FORM.name); setDescription(DEFAULT_FORM.description)
     setEndpoints([{ sourceClassId: '', targetClassId: '' }])
     setProperties(DEFAULT_FORM.properties); setInverseRelationId(DEFAULT_FORM.inverseRelationId)
+    setEpRestrictions({}); setExpandedEpIdx(null)
     setEditingId(null)
   }
   const openCreate = () => { resetForm(); setDialogOpen(true) }
@@ -138,12 +170,34 @@ export default function RelationsPage() {
     setEditingId(rel.id); setName(rel.name); setDescription(rel.description)
     setEndpoints(rel.endpoints.length > 0 ? rel.endpoints.map((ep) => ({ ...ep })) : [{ sourceClassId: '', targetClassId: '' }])
     setProperties(rel.properties); setInverseRelationId(rel.inverseRelationId || '')
+    // 加载端点约束
+    const rMap: Record<number, TempRestriction[]> = {}
+    rel.endpoints.forEach((ep, i) => {
+      if (ep.restrictions && ep.restrictions.length > 0) {
+        rMap[i] = ep.restrictions.map((r) => ({ key: r.id, type: r.type, cardinality: r.cardinality?.toString() || '', value: r.value || '' }))
+      }
+    })
+    setEpRestrictions(rMap)
     setDialogOpen(true)
   }
 
   const handleSubmit = () => {
     if (!name.trim() || !id) return
-    const validEndpoints = endpoints.filter((ep) => ep.sourceClassId && ep.targetClassId)
+    const validEndpoints = endpoints
+      .filter((ep) => ep.sourceClassId && ep.targetClassId)
+      .map((ep, i) => {
+        const origIdx = endpoints.findIndex((e) => e === ep)
+        const tempRestrs = epRestrictions[origIdx] || []
+        return {
+          ...ep,
+          restrictions: tempRestrs.filter((r) => r.type).map((r) => ({
+            id: r.key,
+            type: r.type,
+            cardinality: r.cardinality ? Number(r.cardinality) : undefined,
+            value: r.value || undefined,
+          })) as EndpointRestriction[],
+        }
+      })
     const data = {
       ontologyId: id, name: name.trim(), description: description.trim(),
       endpoints: validEndpoints, properties,
@@ -171,10 +225,10 @@ export default function RelationsPage() {
           </div>
           <ScrollArea className="flex-1">
             <div className="p-2 space-y-0.5">
-              <button onClick={() => setClassFilter('all')}
-                className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${classFilter === 'all' ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
+              <button onClick={() => setRelationClassFilter('all')}
+                className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${relationClassFilter === 'all' ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
               >
-                <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${classFilter === 'all' ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}><Box className="h-3.5 w-3.5" /></div>
+                <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${relationClassFilter === 'all' ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}><Box className="h-3.5 w-3.5" /></div>
                 <span className="flex-1 text-left">全部</span>
                 <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{relations.length}</Badge>
               </button>
@@ -232,7 +286,7 @@ export default function RelationsPage() {
                 </TableCell>
               </TableRow>
             ))}
-            {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="py-20 text-center text-text-muted">{relationSearchQuery || classFilter !== 'all' ? '未找到匹配的关系' : '暂无关系定义'}</TableCell></TableRow>}
+            {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="py-20 text-center text-text-muted">{relationSearchQuery || relationClassFilter !== 'all' ? '未找到匹配的关系' : '暂无关系定义'}</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>
@@ -276,12 +330,17 @@ export default function RelationsPage() {
                         <th className="px-3 py-2 text-left font-medium text-text-muted">主体</th>
                         <th className="px-3 py-2 text-center font-medium text-text-muted w-8"></th>
                         <th className="px-3 py-2 text-left font-medium text-text-muted">客体</th>
+                        <th className="px-3 py-2 text-center font-medium text-text-muted w-10">约束</th>
                         <th className="px-3 py-2 text-center font-medium text-text-muted w-10"></th>
                       </tr>
                     </thead>
                     <tbody>
-                      {endpoints.map((ep, index) => (
-                        <tr key={index} className="border-b border-border last:border-0">
+                      {endpoints.map((ep, index) => {
+                        const restrs = epRestrictions[index] || []
+                        const isExpanded = expandedEpIdx === index
+                        return (
+                        <Fragment key={index}>
+                        <tr className="border-b border-border last:border-0">
                           <td className="px-3 py-1.5">
                             <Select value={ep.sourceClassId} onValueChange={(v) => updateEndpoint(index, { sourceClassId: v })}>
                               <SelectTrigger className="border-0 bg-transparent text-text-primary text-xs h-6 px-0 min-w-[120px] focus:ring-0"><SelectValue placeholder="主体" /></SelectTrigger>
@@ -296,10 +355,62 @@ export default function RelationsPage() {
                             </Select>
                           </td>
                           <td className="px-3 py-1.5 text-center">
+                            <button
+                              onClick={() => setExpandedEpIdx(isExpanded ? null : index)}
+                              className={`rounded px-1.5 py-0.5 text-[10px] ${restrs.length > 0 ? 'text-accent-purple bg-accent-purple/10' : 'text-text-muted hover:text-text-secondary'}`}
+                            >
+                              {restrs.length > 0 ? `+${restrs.length}` : '+'}
+                            </button>
+                          </td>
+                          <td className="px-3 py-1.5 text-center">
                             <button onClick={() => removeEndpoint(index)} disabled={endpoints.length <= 1} className="rounded p-0.5 text-text-muted hover:text-accent-red disabled:opacity-30"><Trash2 className="h-3 w-3" /></button>
                           </td>
                         </tr>
-                      ))}
+                        {isExpanded && (
+                          <tr key={`r-${index}`} className="border-b border-border bg-accent-purple/5">
+                            <td colSpan={5} className="px-4 py-2">
+                              <div className="space-y-1.5">
+                                <p className="text-[10px] text-text-muted">对此端点的 OWL 约束（作用于主体类）</p>
+                                {restrs.map((r) => {
+                                  const needsCardinality = r.type === 'minCardinality' || r.type === 'maxCardinality' || r.type === 'exactCardinality'
+                                  const needsValue = r.type === 'hasValue'
+                                  return (
+                                    <div key={r.key} className="flex items-center gap-2">
+                                      <Select value={r.type} onValueChange={(v) => updateEpRestriction(index, r.key, { type: v as RestrictionType })}>
+                                        <SelectTrigger className="h-7 border-border bg-bg-tertiary text-xs min-w-[140px]">
+                                          <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent className="border-border bg-bg-tertiary">
+                                          {(Object.keys(RESTRICTION_TYPE_LABELS) as RestrictionType[]).map((t) => (
+                                            <SelectItem key={t} value={t}>{RESTRICTION_TYPE_LABELS[t]}</SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                      {needsCardinality && (
+                                        <Input type="number" min="0" value={r.cardinality} onChange={(e) => updateEpRestriction(index, r.key, { cardinality: e.target.value })}
+                                          className="h-7 w-20 border-border bg-bg-tertiary text-xs" placeholder="数量" />
+                                      )}
+                                      {needsValue && (
+                                        <Input value={r.value} onChange={(e) => updateEpRestriction(index, r.key, { value: e.target.value })}
+                                          className="h-7 w-32 border-border bg-bg-tertiary text-xs" placeholder="固定值" />
+                                      )}
+                                      <button onClick={() => removeEpRestriction(index, r.key)} className="rounded p-0.5 text-text-muted hover:text-accent-red shrink-0">
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    </div>
+                                  )
+                                })}
+                                <Button type="button" variant="ghost" size="sm" className="h-6 gap-1 text-[10px] text-text-muted hover:text-accent-purple"
+                                  onClick={() => addEpRestriction(index)}>
+                                  <Plus className="h-3 w-3" />添加约束
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
+                        )
+                      })}
                     </tbody>
                   </table>
                 </div>

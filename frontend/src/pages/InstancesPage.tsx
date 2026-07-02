@@ -9,6 +9,7 @@ import { OntologyGraph } from '@/components/OntologyGraph'
 import ClassNode from '@/components/ClassNode'
 import DraggableLabelEdge from '@/components/DraggableLabelEdge'
 import SelfLoopEdge from '@/components/SelfLoopEdge'
+import SubclassEdge from '@/components/SubclassEdge'
 import { getMockGraphState } from '@/lib/mock-data'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
@@ -33,7 +34,7 @@ const DEFAULT_FORM = {
 }
 
 const nodeTypes = { classNode: ClassNode }
-const edgeTypes = { draggableLabel: DraggableLabelEdge, smoothstep: SmoothStepEdge, selfLoop: SelfLoopEdge }
+const edgeTypes = { draggableLabel: DraggableLabelEdge, smoothstep: SmoothStepEdge, selfLoop: SelfLoopEdge, subclass: SubclassEdge }
 
 // ==================== 主页面组件 ====================
 
@@ -87,6 +88,7 @@ export default function InstancesPage() {
   const [showEdgeLabels, setShowEdgeLabels] = useState(false)
   const [showGrid, setShowGrid] = useState(true)
   const [showMiniMap, setShowMiniMap] = useState(true)
+  const [edgeShape, setEdgeShape] = useState<'bezier' | 'smoothstep' | 'straight'>('bezier')
 
   // 实例选中状态
   const selectedInstanceId = useOntologyStore((s) => s.selectedInstanceId)
@@ -236,6 +238,7 @@ export default function InstancesPage() {
             labelBgStyle: { fill: '#1a1a24', fillOpacity: 0.95 },
             labelBgPadding: [8, 4] as [number, number],
             labelBgBorderRadius: 6,
+            data: { edgeShape },
           }
         }),
     )
@@ -245,14 +248,15 @@ export default function InstancesPage() {
         id: `subclass-${c.id}`,
         source: c.id,
         target: c.parentClassId!,
-        type: 'default',
+        type: 'subclass',
+        data: { edgeShape },
         style: { stroke: '#52525b', strokeWidth: 1.5, strokeDasharray: '6,4' },
         markerEnd: { type: MarkerType.Arrow, color: '#52525b', width: 20, height: 20 },
         selectable: false,
         reconnectable: false,
       }))
     return [...relationEdges, ...subClassOfEdges]
-  }, [relations, graphFilteredClasses, showEdgeLabels, activeExploreNodes])
+  }, [relations, graphFilteredClasses, showEdgeLabels, activeExploreNodes, edgeShape])
 
   const graphEdges = useMemo<Edge[]>(() => {
     const saved = currentOntologyId ? graphState[currentOntologyId] : undefined
@@ -793,6 +797,9 @@ export default function InstancesPage() {
               }}
               onLayoutChange={(l) => { setGraphLayout(l); setLayoutTrigger((prev) => prev + 1) }}
               onLayoutSpacingChange={setLayoutSpacing}
+              onLayoutSpacingCommit={() => setLayoutTrigger((prev) => prev + 1)}
+              edgeShape={edgeShape}
+              onEdgeShapeChange={setEdgeShape}
             />
             </ReactFlowProvider>
             {/* 右键菜单 */}

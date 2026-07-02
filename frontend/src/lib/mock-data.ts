@@ -1,6 +1,16 @@
 import type { Ontology, OntologyClass, Relation, Property, Instance, CategoryDef, GraphState, InferenceRule, ActionType } from '@/types'
 import dagre from 'dagre'
 import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide } from 'd3-force'
+import {
+  naturalGasOntology,
+  getNaturalGasClasses,
+  getNaturalGasRelations,
+  getNaturalGasProperties,
+  getNaturalGasInstances,
+  getNaturalGasActionTypes,
+  getNaturalGasInferenceRules,
+  getNaturalGasGraphState,
+} from './natural-gas-ontology'
 
 // === 本体数据 ===
 
@@ -134,6 +144,7 @@ export const mockOntologies: Ontology[] = [
     createdAt: '2025-09-15',
     updatedAt: '2026-05-20',
   },
+  naturalGasOntology,
 ]
 
 // === AI Coding 本体的 Class 数据 ===
@@ -573,6 +584,7 @@ export function getMockClasses(ontologyId: string): OntologyClass[] {
   const map: Record<string, OntologyClass[]> = {
     'ai-coding': aiCodingClasses.map(enrichClass),
     'food-factory': foodFactoryClasses.map(enrichClass),
+    'natural-gas': getNaturalGasClasses(),
   }
   return map[ontologyId] ?? []
 }
@@ -581,6 +593,7 @@ export function getMockRelations(ontologyId: string): Relation[] {
   const map: Record<string, Relation[]> = {
     'ai-coding': aiCodingRelations,
     'food-factory': foodFactoryRelations,
+    'natural-gas': getNaturalGasRelations(),
   }
   return (map[ontologyId] ?? []).map((r) => ({
     inverseRelationId: undefined,
@@ -595,6 +608,7 @@ export function getMockProperties(ontologyId: string): Property[] {
   const map: Record<string, Property[]> = {
     'ai-coding': aiCodingProperties,
     'food-factory': foodFactoryProperties,
+    'natural-gas': getNaturalGasProperties(),
   }
   return (map[ontologyId] ?? []).map((p: any) => ({
     ...p,
@@ -606,6 +620,7 @@ export function getMockInstances(ontologyId: string): Instance[] {
   const map: Record<string, Instance[]> = {
     'ai-coding': aiCodingInstances,
     'food-factory': foodFactoryInstances,
+    'natural-gas': getNaturalGasInstances(),
   }
   return map[ontologyId] ?? []
 }
@@ -613,6 +628,7 @@ export function getMockInstances(ontologyId: string): Instance[] {
 export function getMockInferenceRules(ontologyId: string): InferenceRule[] {
   const map: Record<string, InferenceRule[]> = {
     'ai-coding': aiCodingInferenceRules,
+    'natural-gas': getNaturalGasInferenceRules(),
   }
   return map[ontologyId] ?? []
 }
@@ -620,6 +636,7 @@ export function getMockInferenceRules(ontologyId: string): InferenceRule[] {
 export function getMockActionTypes(ontologyId: string): ActionType[] {
   const map: Record<string, ActionType[]> = {
     'ai-coding': aiCodingActionTypes,
+    'natural-gas': getNaturalGasActionTypes(),
   }
   return map[ontologyId] ?? []
 }
@@ -673,7 +690,10 @@ function computeGraphState(classes: OntologyClass[], relations: Relation[]): Gra
 
   const edgeHandles: Record<string, { sourceHandle: string; targetHandle: string }> = {}
   relations.forEach((r) => {
-    edgeHandles[r.id] = { sourceHandle: 'bottom-50', targetHandle: 'top-50' }
+    r.endpoints.forEach((_, idx) => {
+      const edgeId = r.endpoints.length > 1 ? `${r.id}-${idx}` : r.id
+      edgeHandles[edgeId] = { sourceHandle: 'bottom-50', targetHandle: 'top-50' }
+    })
   })
   // 子类边
   classes
@@ -682,7 +702,7 @@ function computeGraphState(classes: OntologyClass[], relations: Relation[]): Gra
       edgeHandles[`subclass-${c.id}`] = { sourceHandle: 'bottom-50', targetHandle: 'top-50' }
     })
 
-  return { layered, force, edgeHandles }
+  return { layered, force, edgeHandles, labelOffsets: {} }
 }
 
 const graphStateCache: Record<string, GraphState> = {}

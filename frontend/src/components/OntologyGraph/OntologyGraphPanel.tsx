@@ -4,6 +4,22 @@ import { Slider } from '@/components/ui/slider'
 import { Checkbox } from '@/components/ui/checkbox'
 import { GitGraph, Grid3X3, Settings } from 'lucide-react'
 
+function EdgeShapePreview({ shape, active }: { shape: string; active: boolean }) {
+  const color = active ? '#a78bfa' : '#71717a'
+  const d =
+    shape === 'bezier'
+      ? 'M4,22 C4,6 28,6 28,22'
+      : shape === 'smoothstep'
+        ? 'M4,22 L12,22 L12,6 L20,6 L20,22 L28,22'
+        : 'M4,22 L28,6'
+  return (
+    <svg width="32" height="28" viewBox="0 0 32 28">
+      <path d={d} fill="none" stroke={color} strokeWidth="1.5" />
+      <polygon points="26,20 28,22 26,24" fill={color} />
+    </svg>
+  )
+}
+
 export interface OntologyGraphPanelProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -11,12 +27,15 @@ export interface OntologyGraphPanelProps {
   onLayoutChange: (layout: 'force' | 'layered') => void
   spacing: number
   onSpacingChange: (spacing: number) => void
+  onSpacingCommit?: (spacing: number) => void
   showEdgeLabels: boolean
   onShowEdgeLabelsChange: (show: boolean) => void
   showGrid: boolean
   onShowGridChange: (show: boolean) => void
   showMiniMap: boolean
   onShowMiniMapChange: (show: boolean) => void
+  edgeShape?: 'bezier' | 'smoothstep' | 'straight'
+  onEdgeShapeChange?: (shape: 'bezier' | 'smoothstep' | 'straight') => void
   extraControls?: React.ReactNode
 }
 
@@ -27,12 +46,15 @@ export function OntologyGraphPanel({
   onLayoutChange,
   spacing,
   onSpacingChange,
+  onSpacingCommit,
   showEdgeLabels,
   onShowEdgeLabelsChange,
   showGrid,
   onShowGridChange,
   showMiniMap,
   onShowMiniMapChange,
+  edgeShape,
+  onEdgeShapeChange,
   extraControls,
 }: OntologyGraphPanelProps) {
   if (!open) {
@@ -61,14 +83,14 @@ export function OntologyGraphPanel({
             <ToggleGroup
               type="single"
               value={layout}
-              onValueChange={(v) => { if (v) onLayoutChange(v as 'force' | 'layered') }}
+              onValueChange={(v) => { if (v && v !== layout) onLayoutChange(v as 'force' | 'layered') }}
               className="w-full justify-start"
             >
-              <ToggleGroupItem value="force" aria-label="Force layout" className="flex-1 gap-1.5 text-xs data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+              <ToggleGroupItem value="force" aria-label="Force layout" className="flex-1 gap-1.5 text-xs cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
                 <GitGraph className="h-3.5 w-3.5" />
                 Force
               </ToggleGroupItem>
-              <ToggleGroupItem value="layered" aria-label="Layered layout" className="flex-1 gap-1.5 text-xs data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+              <ToggleGroupItem value="layered" aria-label="Layered layout" className="flex-1 gap-1.5 text-xs cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
                 <Grid3X3 className="h-3.5 w-3.5" />
                 Layer
               </ToggleGroupItem>
@@ -81,6 +103,7 @@ export function OntologyGraphPanel({
               <Slider
                 value={[spacing]}
                 onValueChange={([v]) => onSpacingChange(v)}
+                onValueCommit={([v]) => onSpacingCommit?.(v)}
                 min={20}
                 max={150}
                 step={5}
@@ -104,6 +127,31 @@ export function OntologyGraphPanel({
               {extraControls}
             </div>
           </div>
+
+          {edgeShape && onEdgeShapeChange && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-zinc-400">边形状</p>
+              <ToggleGroup
+                type="single"
+                value={edgeShape}
+                onValueChange={(v) => { if (v) onEdgeShapeChange(v as 'bezier' | 'smoothstep' | 'straight') }}
+                className="w-full justify-start"
+              >
+                <ToggleGroupItem value="bezier" aria-label="贝塞尔曲线" className="flex-1 flex-col gap-1 py-1.5 text-[10px] cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+                  <EdgeShapePreview shape="bezier" active={edgeShape === 'bezier'} />
+                  曲线
+                </ToggleGroupItem>
+                <ToggleGroupItem value="smoothstep" aria-label="平滑折线" className="flex-1 flex-col gap-1 py-1.5 text-[10px] cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+                  <EdgeShapePreview shape="smoothstep" active={edgeShape === 'smoothstep'} />
+                  折线
+                </ToggleGroupItem>
+                <ToggleGroupItem value="straight" aria-label="直线" className="flex-1 flex-col gap-1 py-1.5 text-[10px] cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+                  <EdgeShapePreview shape="straight" active={edgeShape === 'straight'} />
+                  直线
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          )}
         </div>
       </div>
     </div>

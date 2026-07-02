@@ -34,7 +34,6 @@ export interface OntologyClass {
   borderStyle?: 'solid' | 'dashed'
   versionInfo?: string
   seeAlso?: string
-  restrictions: ClassRestriction[]
   disjointClassIds: string[]
   equivalentClassIds: string[]
   disjointUnionOf: string[]
@@ -43,9 +42,17 @@ export interface OntologyClass {
   updatedAt: string
 }
 
+export interface EndpointRestriction {
+  id: string
+  type: RestrictionType
+  cardinality?: number       // 基数（minCardinality / maxCardinality / exactCardinality）
+  value?: string             // 固定值（hasValue）
+}
+
 export interface RelationEndpoint {
   sourceClassId: string
   targetClassId: string
+  restrictions?: EndpointRestriction[]
 }
 
 export interface Relation {
@@ -53,6 +60,7 @@ export interface Relation {
   ontologyId: string
   name: string
   description: string
+  cardinality?: string
   endpoints: RelationEndpoint[]
   properties: RelationProperty[]
   inverseRelationId?: string
@@ -81,14 +89,6 @@ export const RESTRICTION_TYPE_LABELS: Record<RestrictionType, string> = {
   hasValue: '固定值 (has)',
 }
 
-export interface ClassRestriction {
-  id: string
-  type: RestrictionType
-  relationId: string         // 关系 ID
-  targetClassId?: string     // 目标类 ID（someValuesFrom / allValuesFrom）
-  cardinality?: number       // 基数（minCardinality / maxCardinality / exactCardinality）
-  value?: string             // 固定值（hasValue）
-}
 
 // === 决策规则（Decision Rules） ===
 
@@ -180,6 +180,15 @@ export interface GraphState {
   edgeHandles: Record<string, { sourceHandle: string; targetHandle: string }>
   /** 边 label 位置偏移，key 为 edgeId，值 0~1 */
   labelOffsets: Record<string, number>
+  /** 视图控制面板设置 */
+  viewSettings?: {
+    layout?: 'force' | 'layered'
+    layoutSpacing?: number
+    showEdgeLabels?: boolean
+    showGrid?: boolean
+    showMiniMap?: boolean
+    edgeShape?: 'bezier' | 'smoothstep' | 'straight'
+  }
 }
 
 // === Phase 2 实体 ===

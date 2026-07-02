@@ -1,12 +1,26 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import {
   BaseEdge,
   getBezierPath,
+  getSmoothStepPath,
+  getStraightPath,
   EdgeLabelRenderer,
   useReactFlow,
   type EdgeProps,
 } from 'reactflow'
 import { useOntologyStore } from '@/store/ontologyStore'
+
+type PathFn = typeof getBezierPath
+
+const pathFns: Record<string, PathFn> = {
+  bezier: getBezierPath,
+  smoothstep: getSmoothStepPath,
+  straight: getStraightPath,
+}
+
+function getPathFn(shape?: string): PathFn {
+  return pathFns[shape || 'bezier'] || getBezierPath
+}
 
 export default function DraggableLabelEdge({
   id,
@@ -24,7 +38,10 @@ export default function DraggableLabelEdge({
   labelBgPadding,
   labelBgBorderRadius,
   selected,
+  data,
 }: EdgeProps) {
+  const edgeShape = (data as any)?.edgeShape || 'bezier'
+  const pathFn = getPathFn(edgeShape)
   const pendingLabelOffsets = useOntologyStore((s) => s.pendingLabelOffsets)
   const graphState = useOntologyStore((s) => s.graphState)
   const currentOntologyId = useOntologyStore((s) => s.currentOntologyId)
@@ -41,6 +58,17 @@ export default function DraggableLabelEdge({
   const pathRef = useRef<SVGPathElement>(null)
   const { screenToFlowPosition } = useReactFlow()
 
+  // 当 SVG 路径元素挂载后，强制重新渲染以确保 label 使用正确的路径计算位置
+  // 问题：首次渲染时 pathRef.current 可能为 null，导致 getPointAtOffset 返回默认中点位置
+  // 解决：useLayoutEffect 在 ref 挂载后同步执行（浏览器绘制前），检测路径就绪后触发重渲染
+  const [pathReady, setPathReady] = useState(false)
+  useLayoutEffect(() => {
+    if (pathRef.current && !pathReady) {
+      setPathReady(true)
+    }
+    // 仅在边路径坐标变化时重置 pathReady 状态
+  }, [sourceX, sourceY, targetX, targetY])
+
   // storeOffset 变化时同步（非拖拽中）
   useEffect(() => {
     if (!isDragging) {
@@ -49,7 +77,7 @@ export default function DraggableLabelEdge({
     }
   }, [storeOffset, isDragging])
 
-  const [edgePath] = getBezierPath({
+  const [edgePath] = pathFn({
     sourceX,
     sourceY,
     sourcePosition,

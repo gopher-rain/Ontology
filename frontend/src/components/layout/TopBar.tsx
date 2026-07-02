@@ -42,9 +42,11 @@ export function TopBar() {
   const pendingNodePositions = useOntologyStore((s) => s.pendingNodePositions)
   const pendingEdgeHandles = useOntologyStore((s) => s.pendingEdgeHandles)
   const isDirty = useOntologyStore((s) => s.isDirty)
+  const pendingLabelOffsets = useOntologyStore((s) => s.pendingLabelOffsets)
   const hasPending = isDirty
     || (pendingNodePositions !== null && Object.keys(pendingNodePositions).length > 0)
     || (pendingEdgeHandles !== null && Object.keys(pendingEdgeHandles).length > 0)
+    || (pendingLabelOffsets !== null && Object.keys(pendingLabelOffsets).length > 0)
   const [saved, setSaved] = useState(false)
 
   const segments = location.pathname.split('/').filter(Boolean).filter(s => s !== 'ontologies' && s !== 'list')
@@ -88,9 +90,41 @@ export function TopBar() {
   const relationSearchQuery = useOntologyStore((s) => s.relationSearchQuery)
   const setRelationSearchQuery = useOntologyStore((s) => s.setRelationSearchQuery)
   const setRelationCreateDialogOpen = useOntologyStore((s) => s.setRelationCreateDialogOpen)
+  const relations = useOntologyStore((s) => s.relations)
+  const relationClassFilter = useOntologyStore((s) => s.relationClassFilter)
+  const [relationSearchOpen, setRelationSearchOpen] = useState(false)
+  const relationSearchResults = (() => {
+    const base = relationClassFilter !== 'all'
+      ? relations.filter((r) =>
+          r.endpoints.some((ep) => ep.sourceClassId === relationClassFilter || ep.targetClassId === relationClassFilter)
+        )
+      : relations
+    if (!relationSearchQuery) return base.slice(0, 8)
+    const q = relationSearchQuery.toLowerCase()
+    return base.filter((r) =>
+      r.name.toLowerCase().includes(q) ||
+      r.description.toLowerCase().includes(q)
+    ).slice(0, 8)
+  })()
   const propertySearchQuery = useOntologyStore((s) => s.propertySearchQuery)
   const setPropertySearchQuery = useOntologyStore((s) => s.setPropertySearchQuery)
   const setPropertyCreateDialogOpen = useOntologyStore((s) => s.setPropertyCreateDialogOpen)
+  const properties = useOntologyStore((s) => s.properties)
+  const propertyClassFilter = useOntologyStore((s) => s.propertyClassFilter)
+  const [propertySearchOpen, setPropertySearchOpen] = useState(false)
+  const propertySearchResults = (() => {
+    const base = propertyClassFilter !== 'all'
+      ? properties.filter((p) =>
+          p.bindings.some((b: any) => b.classId === propertyClassFilter)
+        )
+      : properties
+    if (!propertySearchQuery) return base.slice(0, 8)
+    const q = propertySearchQuery.toLowerCase()
+    return base.filter((p) =>
+      p.name.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q)
+    ).slice(0, 8)
+  })()
   const setActionTypeCreateDialogOpen = useOntologyStore((s) => s.setActionTypeCreateDialogOpen)
   const setInferenceRuleCreateDialogOpen = useOntologyStore((s) => s.setInferenceRuleCreateDialogOpen)
 
@@ -253,7 +287,40 @@ export function TopBar() {
           <>
             <div className="relative w-52">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
-              <Input placeholder="搜索关系..." value={relationSearchQuery} onChange={(e) => setRelationSearchQuery(e.target.value)} className="h-8 border-border bg-bg-tertiary pl-8 pr-3 text-xs text-text-primary placeholder:text-text-muted" />
+              <Input
+                placeholder="搜索关系..."
+                value={relationSearchQuery}
+                onChange={(e) => setRelationSearchQuery(e.target.value)}
+                onFocus={() => setRelationSearchOpen(true)}
+                onBlur={() => setTimeout(() => setRelationSearchOpen(false), 200)}
+                className="h-8 border-border bg-bg-tertiary pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted"
+              />
+              {relationSearchQuery && (
+                <button
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-muted hover:text-text-secondary"
+                  onClick={() => setRelationSearchQuery('')}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {relationSearchOpen && (
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-md border border-border bg-bg-secondary shadow-lg z-50 max-h-60 overflow-y-auto">
+                  {relationSearchResults.length > 0 ? (
+                    relationSearchResults.map((rel) => (
+                      <button
+                        key={rel.id}
+                        className="w-full text-left px-3 py-1.5 text-xs text-text-primary hover:bg-bg-hover"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => { setRelationSearchQuery(rel.name); setRelationSearchOpen(false) }}
+                      >
+                        {rel.name}
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3 py-3 text-xs text-text-muted text-center">未找到匹配的关系</div>
+                  )}
+                </div>
+              )}
             </div>
             <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setRelationCreateDialogOpen(true)}>
               <Plus className="h-3.5 w-3.5" />新建关系
@@ -264,7 +331,40 @@ export function TopBar() {
           <>
             <div className="relative w-52">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
-              <Input placeholder="搜索属性..." value={propertySearchQuery} onChange={(e) => setPropertySearchQuery(e.target.value)} className="h-8 border-border bg-bg-tertiary pl-8 pr-3 text-xs text-text-primary placeholder:text-text-muted" />
+              <Input
+                placeholder="搜索属性..."
+                value={propertySearchQuery}
+                onChange={(e) => setPropertySearchQuery(e.target.value)}
+                onFocus={() => setPropertySearchOpen(true)}
+                onBlur={() => setTimeout(() => setPropertySearchOpen(false), 200)}
+                className="h-8 border-border bg-bg-tertiary pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted"
+              />
+              {propertySearchQuery && (
+                <button
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-muted hover:text-text-secondary"
+                  onClick={() => setPropertySearchQuery('')}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {propertySearchOpen && (
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-md border border-border bg-bg-secondary shadow-lg z-50 max-h-60 overflow-y-auto">
+                  {propertySearchResults.length > 0 ? (
+                    propertySearchResults.map((prop) => (
+                      <button
+                        key={prop.id}
+                        className="w-full text-left px-3 py-1.5 text-xs text-text-primary hover:bg-bg-hover"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => { setPropertySearchQuery(prop.name); setPropertySearchOpen(false) }}
+                      >
+                        {prop.name}
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3 py-3 text-xs text-text-muted text-center">未找到匹配的属性</div>
+                  )}
+                </div>
+              )}
             </div>
             <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setPropertyCreateDialogOpen(true)}>
               <Plus className="h-3.5 w-3.5" />新建属性

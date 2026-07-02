@@ -8,6 +8,12 @@ export default function SelfLoopEdge({
   id,
   sourceX,
   sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  sourceHandleId,
+  targetHandleId,
   style = {},
   markerEnd,
   label,
@@ -31,7 +37,20 @@ export default function SelfLoopEdge({
 
   return (
     <>
-      <BaseEdge id={id} path="" style={{ opacity: 0 }} />
+      <BaseEdge
+        id={id}
+        path={loopPath}
+        sourceX={sourceX}
+        sourceY={sourceY}
+        targetX={targetX}
+        targetY={targetY}
+        sourcePosition={sourcePosition}
+        targetPosition={targetPosition}
+        sourceHandleId={sourceHandleId}
+        targetHandleId={targetHandleId}
+        style={{ ...style, opacity: 0 }}
+        markerEnd={markerEnd}
+      />
       <EdgeLabelRenderer>
         <svg
           style={{

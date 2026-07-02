@@ -47,6 +47,8 @@ export default function PropertiesPage() {
   const setPropertySearchQuery = useOntologyStore((s) => s.setPropertySearchQuery)
   const propertyCreateDialogOpen = useOntologyStore((s) => s.propertyCreateDialogOpen)
   const setPropertyCreateDialogOpen = useOntologyStore((s) => s.setPropertyCreateDialogOpen)
+  const propertyClassFilter = useOntologyStore((s) => s.propertyClassFilter)
+  const setPropertyClassFilter = useOntologyStore((s) => s.setPropertyClassFilter)
   const addProperty = useOntologyStore((s) => s.addProperty)
   const updateProperty = useOntologyStore((s) => s.updateProperty)
   const deleteProperty = useOntologyStore((s) => s.deleteProperty)
@@ -54,7 +56,6 @@ export default function PropertiesPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
-  const [classFilter, setClassFilter] = useState('all')
   const [classSearch, setClassSearch] = useState('')
   const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
   const [name, setName] = useState(DEFAULT_FORM.name)
@@ -67,8 +68,8 @@ export default function PropertiesPage() {
   useEffect(() => { if (propertyCreateDialogOpen) { openCreate(); setPropertyCreateDialogOpen(false) } }, [propertyCreateDialogOpen])
   const isEdit = !!editingId
   const filtered = properties.filter((p) => { if (!propertySearchQuery) return true; const q = propertySearchQuery.toLowerCase(); return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) }).filter((p) => {
-    if (classFilter === 'all') return true
-    return p.bindings.some((b: any) => b.classId === classFilter)
+    if (propertyClassFilter === 'all') return true
+    return p.bindings.some((b: any) => b.classId === propertyClassFilter)
   })
   const getClassName = (clsId: string) => classes.find((c) => c.id === clsId)?.label || classes.find((c) => c.id === clsId)?.name || clsId
 
@@ -90,11 +91,11 @@ export default function PropertiesPage() {
     return nodes.flatMap((cls) => {
       const IconComp = getIconComponentByName(cls.icon) || Box
       const count = propCountByClass[cls.id] || 0
-      const isSelected = classFilter === cls.id
+      const isSelected = propertyClassFilter === cls.id
       const hasChildren = cls.children && cls.children.length > 0
       const isCollapsed = collapsedClasses.has(cls.id)
       const result = [
-        <button key={cls.id} onClick={() => setClassFilter(classFilter === cls.id ? 'all' : cls.id)}
+        <button key={cls.id} onClick={() => setPropertyClassFilter(propertyClassFilter === cls.id ? 'all' : cls.id)}
           className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${isSelected ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
           style={{ paddingLeft: `${12 + depth * 16}px` }}
         >
@@ -155,8 +156,8 @@ export default function PropertiesPage() {
           </div>
           <ScrollArea className="flex-1">
             <div className="p-2 space-y-0.5">
-              <button onClick={() => setClassFilter('all')} className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${classFilter === 'all' ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}>
-                <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${classFilter === 'all' ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}><Box className="h-3.5 w-3.5" /></div>
+              <button onClick={() => setPropertyClassFilter('all')} className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${propertyClassFilter === 'all' ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}>
+                <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${propertyClassFilter === 'all' ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}><Box className="h-3.5 w-3.5" /></div>
                 <span className="flex-1 text-left">全部</span>
                 <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{properties.length}</Badge>
               </button>
@@ -180,7 +181,7 @@ export default function PropertiesPage() {
                 <TableCell className="text-right"><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-text-primary" onClick={() => openEdit(p)}><Pencil className="h-3.5 w-3.5" /></Button><Button variant="ghost" size="icon" className="h-7 w-7 text-text-muted hover:text-accent-red" onClick={() => setDeleteId(p.id)}><Trash2 className="h-3.5 w-3.5" /></Button></div></TableCell>
               </TableRow>
             ))}
-            {filtered.length === 0 && <TableRow><TableCell colSpan={5} className="py-20 text-center text-text-muted">{propertySearchQuery || classFilter !== 'all' ? '未找到匹配的属性' : '暂无属性定义'}</TableCell></TableRow>}
+            {filtered.length === 0 && <TableRow><TableCell colSpan={5} className="py-20 text-center text-text-muted">{propertySearchQuery || propertyClassFilter !== 'all' ? '未找到匹配的属性' : '暂无属性定义'}</TableCell></TableRow>}
           </TableBody>
         </Table>
         </div>

@@ -82,9 +82,14 @@ export interface OntologyGraphProps {
   // 额外控制面板项
   extraPanelControls?: React.ReactNode
 
+  // 边形状
+  edgeShape?: 'bezier' | 'smoothstep' | 'straight'
+  onEdgeShapeChange?: (shape: 'bezier' | 'smoothstep' | 'straight') => void
+
   // 布局回调
   onLayoutChange?: (layout: 'force' | 'layered') => void
   onLayoutSpacingChange?: (spacing: number) => void
+  onLayoutSpacingCommit?: (spacing: number) => void
 }
 
 // ==================== 内部图组件 ====================
@@ -108,6 +113,7 @@ const GraphCanvas = memo(function GraphCanvas({
 }: Omit<OntologyGraphProps, 'onDisplayOptionsChange' | 'onLayoutChange' | 'onLayoutSpacingChange' | 'extraPanelControls'>) {
   const { fitView } = useReactFlow()
   const [draggedPositions, setDraggedPositions] = useState<Map<string, { x: number; y: number }>>(new Map())
+  const didInitialLayout = useRef(false)
 
   // 合并位置：dragged > pending > saved > base
   const layoutedNodes = useMemo<Node[]>(() => {
@@ -125,6 +131,14 @@ const GraphCanvas = memo(function GraphCanvas({
   useEffect(() => {
     if (nodes.length === 0) return
 
+    // 首次挂载时如果所有节点都有已保存的位置，跳过重新布局以保留用户调整
+    const hasAllSavedPositions = positionPersistence?.saved && nodes.every((n) => positionPersistence.saved?.[n.id])
+    if (!didInitialLayout.current && hasAllSavedPositions) {
+      didInitialLayout.current = true
+      return
+    }
+    didInitialLayout.current = true
+
     const options: LayoutEngineOptions = {
       nodeWidth: nodeDimensions.width,
       nodeHeight: nodeDimensions.height,
@@ -141,7 +155,9 @@ const GraphCanvas = memo(function GraphCanvas({
       positionPersistence.onPersist(pos)
     }
     setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50)
-  }, [layout, layoutTrigger, layoutSpacing, nodes.length, edges.length])
+    // layoutSpacing 故意不在依赖数组中：拖拽滑块时仅更新显示值，重排由 onLayoutSpacingCommit 触发
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout, layoutTrigger, nodes.length, edges.length])
 
   // 聚焦节点
   useEffect(() => {
@@ -250,6 +266,9 @@ export function OntologyGraph({
   extraPanelControls,
   onLayoutChange,
   onLayoutSpacingChange,
+  onLayoutSpacingCommit,
+  edgeShape,
+  onEdgeShapeChange,
 }: OntologyGraphProps) {
   const [panelOpen, setPanelOpen] = useState(false)
 
@@ -300,6 +319,7 @@ export function OntologyGraph({
         onLayoutChange={onLayoutChange ?? (() => {})}
         spacing={layoutSpacing}
         onSpacingChange={onLayoutSpacingChange ?? (() => {})}
+        onSpacingCommit={onLayoutSpacingCommit}
         showEdgeLabels={showEdgeLabels}
         onShowEdgeLabelsChange={(v) => onDisplayOptionsChange?.({ showEdgeLabels: v })}
         showGrid={showGrid}
@@ -307,6 +327,8 @@ export function OntologyGraph({
         showMiniMap={showMiniMap}
         onShowMiniMapChange={(v) => onDisplayOptionsChange?.({ showMiniMap: v })}
         extraControls={extraPanelControls}
+        edgeShape={edgeShape}
+        onEdgeShapeChange={onEdgeShapeChange}
       />
     </>
   )
