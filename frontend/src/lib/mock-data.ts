@@ -232,6 +232,39 @@ const aiCodingProperties: Property[] = [
 // === AI Coding 本体的 Instance 数据 ===
 
 const aiCodingInstances: Instance[] = [
+  // === 跨类实例（带关系） ===
+  { id: 'inst-proj-1', ontologyId: 'ai-coding', classId: 'ac-project', name: 'Ontology Platform', description: '本体编辑器平台项目', properties: { name: 'Ontology Platform', description: '本体编辑器平台项目' }, relations: [
+    { relationId: 'rel-1', targetInstanceId: 'inst-idea-1' },
+    { relationId: 'rel-2', targetInstanceId: 'inst-feat-1' },
+    { relationId: 'rel-3', targetInstanceId: 'inst-jenkins-1' },
+  ], createdAt: '2025-06-01', updatedAt: '2026-04-01' },
+  { id: 'inst-idea-1', ontologyId: 'ai-coding', classId: 'ac-idea', name: '图可视化实例探索', description: '在图视图中选中实例后高亮关联节点', properties: {}, relations: [
+    { relationId: 'rel-4', targetInstanceId: 'inst-spec-1' },
+  ], createdAt: '2025-06-15', updatedAt: '2026-04-01' },
+  { id: 'inst-feat-1', ontologyId: 'ai-coding', classId: 'ac-feature', name: '实例感知拓扑图', description: '实例列表页支持拓扑图视图，可按实例筛选', properties: {}, relations: [
+    { relationId: 'rel-5', targetInstanceId: 'inst-spec-2' },
+  ], createdAt: '2025-07-01', updatedAt: '2026-04-01' },
+  { id: 'inst-spec-1', ontologyId: 'ai-coding', classId: 'ac-spec', name: 'InstancesPage Graph Refactor', description: '重构实例页图视图，复用 Class 图并叠加实例聚焦', properties: { title: 'InstancesPage Graph Refactor', status: 'in-progress' }, relations: [
+    { relationId: 'rel-8', targetInstanceId: 'inst-plan-1' },
+  ], createdAt: '2025-08-01', updatedAt: '2026-04-01' },
+  { id: 'inst-spec-2', ontologyId: 'ai-coding', classId: 'ac-spec', name: 'Instance-aware Graph View', description: '拓扑图支持实例维度的筛选与高亮', properties: { title: 'Instance-aware Graph View', status: 'draft' }, relations: [], createdAt: '2025-09-01', updatedAt: '2026-04-01' },
+  { id: 'inst-plan-1', ontologyId: 'ai-coding', classId: 'ac-plan', name: 'Q3 执行计划', description: '第三季度迭代计划', properties: {}, relations: [
+    { relationId: 'rel-9', targetInstanceId: 'inst-task-1' },
+    { relationId: 'rel-9', targetInstanceId: 'inst-task-2' },
+    { relationId: 'rel-9', targetInstanceId: 'inst-task-3' },
+    { relationId: 'rel-10', targetInstanceId: 'inst-contract-1' },
+    { relationId: 'rel-11', targetInstanceId: 'inst-datamodel-1' },
+  ], createdAt: '2025-10-01', updatedAt: '2026-04-01' },
+  { id: 'inst-task-1', ontologyId: 'ai-coding', classId: 'ac-task', name: '添加跨类实例数据', description: '在 mock-data 中补充 ai-coding 的跨类实例', properties: { title: '添加跨类实例数据', priority: 'high', deadline: '2026-07-15' }, relations: [], createdAt: '2025-10-15', updatedAt: '2026-04-01' },
+  { id: 'inst-task-2', ontologyId: 'ai-coding', classId: 'ac-task', name: '实现实例选中逻辑', description: 'TopBar 搜索选中实例时联动图视图', properties: { title: '实现实例选中逻辑', priority: 'high', deadline: '2026-07-20' }, relations: [], createdAt: '2025-11-01', updatedAt: '2026-04-01' },
+  { id: 'inst-task-3', ontologyId: 'ai-coding', classId: 'ac-task', name: '实现高亮/变暗效果', description: '选中实例后高亮关联节点，变暗无关节点', properties: { title: '实现高亮/变暗效果', priority: 'medium', deadline: '2026-07-25' }, relations: [], createdAt: '2025-11-15', updatedAt: '2026-04-01' },
+  { id: 'inst-contract-1', ontologyId: 'ai-coding', classId: 'ac-contract', name: 'GET /api/instances/:id/graph', description: '获取实例关联图数据接口', properties: { endpoint: '/api/instances/:id/graph', method: 'GET' }, relations: [], createdAt: '2025-12-01', updatedAt: '2026-04-01' },
+  { id: 'inst-datamodel-1', ontologyId: 'ai-coding', classId: 'ac-datamodel', name: 'InstanceGraphCache', description: '实例图缓存数据模型', properties: { schema: 'InstanceGraphCache { id, focusInstanceId, relatedNodes[] }' }, relations: [], createdAt: '2025-12-15', updatedAt: '2026-04-01' },
+  { id: 'inst-jenkins-1', ontologyId: 'ai-coding', classId: 'ac-jenkinsjob', name: 'ontology-platform-ci', description: 'CI 构建任务', properties: {}, relations: [
+    { relationId: 'rel-25', targetInstanceId: 'inst-build-1' },
+  ], createdAt: '2026-01-01', updatedAt: '2026-04-01' },
+  { id: 'inst-build-1', ontologyId: 'ai-coding', classId: 'ac-jenkinsbuild', name: 'Build #142', description: '最新一次成功构建', properties: {}, relations: [], createdAt: '2026-01-15', updatedAt: '2026-04-01' },
+  // === 原 Command 实例（保留） ===
   { id: 'inst-1', ontologyId: 'ai-coding', classId: 'ac-command', name: 'tasks', description: '任务分解命令',  properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-04-01' },
   { id: 'inst-2', ontologyId: 'ai-coding', classId: 'ac-command', name: 'implement', description: '实现命令',  properties: {}, relations: [], createdAt: '2025-06-01', updatedAt: '2026-04-01' },
   { id: 'inst-3', ontologyId: 'ai-coding', classId: 'ac-command', name: 'deploy', description: '部署命令：触发 Jenkins 构建并部署指定服务到目标环境',  properties: {}, relations: [], createdAt: '2025-07-01', updatedAt: '2026-04-15' },
@@ -254,15 +287,15 @@ const aiCodingInstances: Instance[] = [
 
 const foodFactoryClasses: OntologyClass[] = [
   { id: 'ff-factory', ontologyId: 'food-factory', name: 'Factory', label: '厂房', description: '生产厂房实体，是食品生产的物理场所，包含多条生产线与仓储设施，需满足食品安全卫生标准与消防规范', icon: 'Factory', iconColor: '#3b82f6', properties: [], parentClassId: undefined },
-  { id: 'ff-equipment', ontologyId: 'food-factory', name: 'Equipment', label: '设备', description: '工厂设备的抽象基类，定义所有设备共有的属性与行为，如资产编号、购入日期、维护周期等', icon: 'Wrench', iconColor: '#3b82f6', properties: [], parentClassId: undefined, isAbstract: true },
+  { id: 'ff-equipment', ontologyId: 'food-factory', name: 'Equipment', label: '设备', description: '工厂设备的抽象基类，定义所有设备共有的属性与行为，如资产编号、购入日期、维护周期等', icon: 'Wrench', iconColor: '#3b82f6', properties: [], parentClassId: undefined },
   { id: 'ff-warehouse', ontologyId: 'food-factory', name: 'Warehouse', label: '仓库', description: '原料与成品仓库，按温湿度分区管理，支持先进先出批次追踪，实时监控库存水位与保质期预警', icon: 'Package', iconColor: '#3b82f6', properties: [], parentClassId: 'ff-equipment' },
   { id: 'ff-prodline', ontologyId: 'food-factory', name: 'ProductionLine', label: '生产流水线', description: '生产流水线设备组，包含预处理、成型、烘烤、包装等工段，可配置运行参数并记录故障与维护日志', icon: 'Settings', iconColor: '#3b82f6', properties: [], parentClassId: 'ff-equipment' },
-  { id: 'ff-person', ontologyId: 'food-factory', name: 'Person', label: '人员', description: '工厂人员的抽象基类，定义所有人员共有的属性，如姓名、工号、联系方式、入职日期等', icon: 'UserRound', iconColor: '#f97316', properties: [], parentClassId: undefined, isAbstract: true },
+  { id: 'ff-person', ontologyId: 'food-factory', name: 'Person', label: '人员', description: '工厂人员的抽象基类，定义所有人员共有的属性，如姓名、工号、联系方式、入职日期等', icon: 'UserRound', iconColor: '#f97316', properties: [], parentClassId: undefined },
   { id: 'ff-worker', ontologyId: 'food-factory', name: 'Worker', label: '工人', description: '一线生产工人，拥有岗位技能认证与健康证信息，按班组分配，操作特定工段设备并参与质量抽检', icon: 'User', iconColor: '#f97316', properties: [], parentClassId: 'ff-person' },
   { id: 'ff-workteam', ontologyId: 'food-factory', name: 'WorkTeam', label: '班组', description: '生产班组，由多名工人组成，按排班计划轮换，负责特定流水线在班次内的产量、质量与安全目标', icon: 'Users', iconColor: '#f97316', properties: [], parentClassId: undefined },
   { id: 'ff-shiftschedule', ontologyId: 'food-factory', name: 'ShiftSchedule', label: '排班计划', description: '排班计划，定义各班组在时间轴上的轮换安排，包括白班、夜班与节假日值班，支持临时调班与加班审批', icon: 'CalendarDays', iconColor: '#f97316', properties: [], parentClassId: 'ff-document' },
   { id: 'ff-foodproduct', ontologyId: 'food-factory', name: 'FoodProduct', label: '食品产品', description: '食品产品，定义了最终成品的名称、规格、保质期与存储条件，关联配方与生产工单，是供应链追溯的核心节点', icon: 'Utensils', iconColor: '#22c55e', properties: [], parentClassId: undefined },
-  { id: 'ff-document', ontologyId: 'food-factory', name: 'Document', label: '单据', description: '工厂单据的抽象基类，定义所有单据共有的属性，如编号、创建时间、审批状态、归档标记等', icon: 'FileText', iconColor: '#eab308', properties: [], parentClassId: undefined, isAbstract: true },
+  { id: 'ff-document', ontologyId: 'food-factory', name: 'Document', label: '单据', description: '工厂单据的抽象基类，定义所有单据共有的属性，如编号、创建时间、审批状态、归档标记等', icon: 'FileText', iconColor: '#eab308', properties: [], parentClassId: undefined },
   { id: 'ff-recipe', ontologyId: 'food-factory', name: 'Recipe', label: '配方', description: '产品配方，定义了食品的原料配比、工艺参数与工序流程，是生产执行与质量控制的基准文件', icon: 'ClipboardList', iconColor: '#22c55e', properties: [], parentClassId: 'ff-document' },
   { id: 'ff-recipeitem', ontologyId: 'food-factory', name: 'RecipeItem', label: '配方明细', description: '配方明细条目，记录每种原料的名称、用量、品牌规格与供应商来源，支持批次追溯与成本核算', icon: 'FileText', iconColor: '#22c55e', properties: [], parentClassId: undefined },
   { id: 'ff-prodorder', ontologyId: 'food-factory', name: 'ProductionOrder', label: '生产工单', description: '生产工单，下达给流水线的生产指令，包含产品、数量、批次号与交付截止日期，是生产执行与质检的关联纽带', icon: 'FileText', iconColor: '#eab308', properties: [], parentClassId: 'ff-document' },
@@ -523,11 +556,13 @@ const aiCodingActionTypes: ActionType[] = [
 
 // === 导出：按本体 ID 获取数据 ===
 
-function enrichClass(c: Omit<OntologyClass, 'isAbstract' | 'isDeprecated' | 'disjointClassIds' | 'createdAt' | 'updatedAt'> & Partial<OntologyClass>): OntologyClass {
+function enrichClass(c: Omit<OntologyClass, 'isDeprecated' | 'disjointClassIds' | 'equivalentClassIds' | 'disjointUnionOf' | 'hasKey' | 'createdAt' | 'updatedAt'> & Partial<OntologyClass>): OntologyClass {
   return {
-    isAbstract: false,
     isDeprecated: false,
     disjointClassIds: [],
+    equivalentClassIds: [],
+    disjointUnionOf: [],
+    hasKey: [],
     createdAt: '2025-01-15',
     updatedAt: '2026-04-20',
     ...c,

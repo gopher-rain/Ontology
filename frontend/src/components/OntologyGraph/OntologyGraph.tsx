@@ -1,0 +1,284 @@
+import { useEffect, useRef, useState, useCallback, useMemo, memo } from 'react'
+import ReactFlow, {
+  type Node,
+  type Edge,
+  type NodeChange,
+  type NodeTypes,
+  type EdgeTypes,
+  type OnConnect,
+  type OnReconnect,
+  Controls,
+  Background,
+  MiniMap,
+  useReactFlow,
+  ConnectionMode,
+} from 'reactflow'
+import 'reactflow/dist/style.css'
+import { OntologyGraphPanel } from './OntologyGraphPanel'
+import { computeLayeredLayout, computeForceLayout, type LayoutEngineOptions } from './layout-engine'
+
+// ==================== 类型定义 ====================
+
+export interface DisplayOptions {
+  showEdgeLabels: boolean
+  showGrid: boolean
+  showMiniMap: boolean
+}
+
+export interface InteractionCallbacks {
+  onNodeClick?: (event: React.MouseEvent, node: Node) => void
+  onNodeDoubleClick?: (event: React.MouseEvent, node: Node) => void
+  onNodeContextMenu?: (event: React.MouseEvent, node: Node) => void
+  onNodeMouseEnter?: (event: React.MouseEvent, node: Node) => void
+  onNodeMouseLeave?: (event: React.MouseEvent, node: Node) => void
+  onEdgeClick?: (event: React.MouseEvent, edge: Edge) => void
+  onEdgeContextMenu?: (event: React.MouseEvent, edge: Edge) => void
+  onEdgeMouseEnter?: (event: React.MouseEvent, edge: Edge) => void
+  onEdgeMouseLeave?: (event: React.MouseEvent, edge: Edge) => void
+  onPaneClick?: (event: React.MouseEvent) => void
+  onPaneContextMenu?: (event: React.MouseEvent) => void
+  onPaneMouseMove?: (event: React.MouseEvent) => void
+  onConnect?: OnConnect
+  onReconnect?: OnReconnect
+  nodesConnectable?: boolean
+  connectionMode?: ConnectionMode
+  connectionRadius?: number
+}
+
+export interface PositionPersistence {
+  saved?: Record<string, { x: number; y: number }>
+  pending?: Record<string, { x: number; y: number }> | null
+  onPersist?: (positions: Record<string, { x: number; y: number }>) => void
+}
+
+export interface OntologyGraphProps {
+  nodes: Node[]
+  edges: Edge[]
+  nodeTypes: NodeTypes
+  edgeTypes?: EdgeTypes
+
+  // 布局
+  layout: 'force' | 'layered'
+  layoutSpacing: number
+  layoutTrigger: number
+  nodeDimensions: { width: number; height: number }
+
+  // 显示
+  showEdgeLabels: boolean
+  showGrid: boolean
+  showMiniMap: boolean
+  onDisplayOptionsChange?: (opts: Partial<DisplayOptions>) => void
+
+  // 交互（可选）
+  interactions?: InteractionCallbacks
+
+  // 位置持久化（可选）
+  positionPersistence?: PositionPersistence
+
+  // 聚焦节点 ID
+  focusNodeId?: string | null
+
+  // 额外控制面板项
+  extraPanelControls?: React.ReactNode
+
+  // 布局回调
+  onLayoutChange?: (layout: 'force' | 'layered') => void
+  onLayoutSpacingChange?: (spacing: number) => void
+}
+
+// ==================== 内部图组件 ====================
+
+const GraphCanvas = memo(function GraphCanvas({
+  nodes,
+  edges,
+  nodeTypes,
+  edgeTypes,
+  layout,
+  layoutSpacing,
+  layoutTrigger,
+  nodeDimensions,
+  showEdgeLabels,
+  showGrid,
+  showMiniMap,
+  interactions,
+  positionPersistence,
+  focusNodeId,
+}: Omit<OntologyGraphProps, 'onDisplayOptionsChange' | 'onLayoutChange' | 'onLayoutSpacingChange' | 'extraPanelControls'>) {
+  const { fitView } = useReactFlow()
+  const [draggedPositions, setDraggedPositions] = useState<Map<string, { x: number; y: number }>>(new Map())
+
+  // 合并位置：dragged > pending > saved > base
+  const layoutedNodes = useMemo<Node[]>(() => {
+    if (nodes.length === 0) return []
+    return nodes.map((n) => {
+      const dragged = draggedPositions.get(n.id)
+      const pending = positionPersistence?.pending?.[n.id]
+      const saved = positionPersistence?.saved?.[n.id]
+      const best = dragged || pending || saved || n.position
+      return { ...n, position: best }
+    })
+  }, [nodes, draggedPositions, positionPersistence])
+
+  // 布局计算
+  useEffect(() => {
+    if (nodes.length === 0) return
+
+    const options: LayoutEngineOptions = {
+      nodeWidth: nodeDimensions.width,
+      nodeHeight: nodeDimensions.height,
+      spacing: layoutSpacing,
+    }
+
+    const pos =
+      layout === 'layered'
+        ? computeLayeredLayout(nodes, edges, options)
+        : computeForceLayout(nodes, edges, options)
+
+    setDraggedPositions(new Map(Object.entries(pos)))
+    if (positionPersistence?.onPersist) {
+      positionPersistence.onPersist(pos)
+    }
+    setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50)
+  }, [layout, layoutTrigger, layoutSpacing, nodes.length, edges.length])
+
+  // 聚焦节点
+  useEffect(() => {
+    if (!focusNodeId) return
+    const node = layoutedNodes.find((n) => n.id === focusNodeId)
+    if (node) {
+      setTimeout(() => fitView({ nodes: [node], padding: 0.5, duration: 300, maxZoom: 1.5 }), 100)
+    }
+  }, [focusNodeId])
+
+  // 拖拽处理
+  const onNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      const nodePositions: Record<string, { x: number; y: number }> = {}
+      changes.forEach((change) => {
+        if (change.type === 'position' && change.position) {
+          setDraggedPositions((prev) => {
+            const next = new Map(prev)
+            next.set(change.id, change.position)
+            return next
+          })
+          nodePositions[change.id] = change.position
+        }
+      })
+      if (Object.keys(nodePositions).length > 0 && positionPersistence?.onPersist) {
+        positionPersistence.onPersist(nodePositions)
+      }
+    },
+    [positionPersistence],
+  )
+
+  const i = interactions
+
+  return (
+    <div className="h-full w-full bg-zinc-950 relative">
+      <ReactFlow
+        nodes={layoutedNodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        onNodesChange={onNodesChange}
+        onNodeClick={i?.onNodeClick}
+        onNodeDoubleClick={i?.onNodeDoubleClick}
+        onNodeContextMenu={i?.onNodeContextMenu}
+        onNodeMouseEnter={i?.onNodeMouseEnter}
+        onNodeMouseLeave={i?.onNodeMouseLeave}
+        onEdgeClick={i?.onEdgeClick}
+        onEdgeContextMenu={i?.onEdgeContextMenu}
+        onEdgeMouseEnter={i?.onEdgeMouseEnter}
+        onEdgeMouseLeave={i?.onEdgeMouseLeave}
+        onPaneClick={i?.onPaneClick}
+        onPaneContextMenu={i?.onPaneContextMenu}
+        onPaneMouseMove={i?.onPaneMouseMove}
+        onConnect={i?.onConnect}
+        onReconnect={i?.onReconnect}
+        nodesDraggable={true}
+        nodesConnectable={i?.nodesConnectable ?? false}
+        connectionMode={i?.connectionMode ?? ConnectionMode.Strict}
+        connectionRadius={i?.connectionRadius ?? 20}
+        elementsSelectable={true}
+        fitView
+        fitViewOptions={{ padding: 0.15 }}
+        proOptions={{ hideAttribution: true }}
+        minZoom={0.1}
+        maxZoom={2}
+      >
+        {showGrid && <Background color="#27272a" gap={20} />}
+        {showMiniMap && (
+          <MiniMap
+            nodeColor={(n) => n.data?.color || '#a78bfa'}
+            style={{ backgroundColor: '#18181b', width: 200, height: 120 }}
+            maskColor="rgba(0,0,0,0.7)"
+            className="!border-zinc-700 !rounded-lg"
+            pannable
+            zoomable
+          />
+        )}
+        <Controls
+          className="[&>button]:!bg-zinc-800 [&>button]:!border-zinc-700 [&>button]:!text-zinc-400 [&>button:hover]:!bg-zinc-700"
+          showInteractive={false}
+        />
+      </ReactFlow>
+    </div>
+  )
+})
+
+// ==================== 导出组件 ====================
+
+export function OntologyGraph({
+  nodes,
+  edges,
+  nodeTypes,
+  edgeTypes,
+  layout,
+  layoutSpacing,
+  layoutTrigger,
+  nodeDimensions,
+  showEdgeLabels,
+  showGrid,
+  showMiniMap,
+  onDisplayOptionsChange,
+  interactions,
+  positionPersistence,
+  focusNodeId,
+  extraPanelControls,
+  onLayoutChange,
+  onLayoutSpacingChange,
+}: OntologyGraphProps) {
+  return (
+    <>
+      <GraphCanvas
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        layout={layout}
+        layoutSpacing={layoutSpacing}
+        layoutTrigger={layoutTrigger}
+        nodeDimensions={nodeDimensions}
+        showEdgeLabels={showEdgeLabels}
+        showGrid={showGrid}
+        showMiniMap={showMiniMap}
+        interactions={interactions}
+        positionPersistence={positionPersistence}
+        focusNodeId={focusNodeId}
+      />
+      <OntologyGraphPanel
+        layout={layout}
+        onLayoutChange={onLayoutChange ?? (() => {})}
+        spacing={layoutSpacing}
+        onSpacingChange={onLayoutSpacingChange ?? (() => {})}
+        showEdgeLabels={showEdgeLabels}
+        onShowEdgeLabelsChange={(v) => onDisplayOptionsChange?.({ showEdgeLabels: v })}
+        showGrid={showGrid}
+        onShowGridChange={(v) => onDisplayOptionsChange?.({ showGrid: v })}
+        showMiniMap={showMiniMap}
+        onShowMiniMapChange={(v) => onDisplayOptionsChange?.({ showMiniMap: v })}
+        extraControls={extraPanelControls}
+      />
+    </>
+  )
+}

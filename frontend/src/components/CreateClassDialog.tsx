@@ -59,12 +59,14 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
   const [icon, setIcon] = useState('Box')
   const [iconColor, setIconColor] = useState('#a78bfa')
   const [parentClassId, setParentClassId] = useState('')
-  const [isAbstract, setIsAbstract] = useState(false)
   const [isDeprecated, setIsDeprecated] = useState(false)
   const [borderStyle, setBorderStyle] = useState<'solid' | 'dashed'>('solid')
   const [versionInfo, setVersionInfo] = useState('')
   const [seeAlso, setSeeAlso] = useState('')
   const [disjointClassIds, setDisjointClassIds] = useState<string[]>([])
+  const [equivalentClassIds, setEquivalentClassIds] = useState<string[]>([])
+  const [disjointUnionOf, setDisjointUnionOf] = useState<string[]>([])
+  const [hasKey, setHasKey] = useState<string[]>([])
 
   // 属性相关状态
   interface TempProperty {
@@ -102,7 +104,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
   // 约束编辑弹窗状态
   const [expandedConstraintKey, setExpandedConstraintKey] = useState<string | null>(null)
 
-  // 类级限制状态
+  // 类级约束状态
   interface TempRestriction {
     key: string
     type: RestrictionType
@@ -140,12 +142,14 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
       setIcon(editingClass.icon)
       setIconColor(editingClass.iconColor)
       setParentClassId(editingClass.parentClassId || '')
-      setIsAbstract(editingClass.isAbstract)
       setIsDeprecated(editingClass.isDeprecated)
       setBorderStyle(editingClass.borderStyle || 'solid')
       setVersionInfo(editingClass.versionInfo || '')
       setSeeAlso(editingClass.seeAlso || '')
       setDisjointClassIds(editingClass.disjointClassIds || [])
+      setEquivalentClassIds(editingClass.equivalentClassIds || [])
+      setDisjointUnionOf(editingClass.disjointUnionOf || [])
+      setHasKey(editingClass.hasKey || [])
       setTempProperties([])
       setTempRestrictions(
         (editingClass.restrictions || []).map((r) => ({
@@ -205,12 +209,14 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
         icon: icon || 'Box',
         iconColor,
         parentClassId: parentClassId || undefined,
-        isAbstract,
         isDeprecated,
         borderStyle,
         versionInfo: versionInfo.trim() || undefined,
         seeAlso: seeAlso.trim() || undefined,
         disjointClassIds,
+        equivalentClassIds,
+        disjointUnionOf,
+        hasKey,
         properties: [...existingPropIds, ...newPropIds],
         restrictions: newRestrictions,
       })
@@ -256,12 +262,14 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
         iconColor,
         properties: newPropIds,
         parentClassId: parentClassId || undefined,
-        isAbstract,
         isDeprecated,
         borderStyle,
         versionInfo: versionInfo.trim() || undefined,
         seeAlso: seeAlso.trim() || undefined,
         disjointClassIds,
+        equivalentClassIds,
+        disjointUnionOf,
+        hasKey,
         restrictions: newRestrictions,
       })
     }
@@ -298,6 +306,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
 
   // 阻止点击外部时关闭弹窗，允许用户在不选择父类的情况下继续操作
   const availableClasses = classes.filter((c) => c.name !== name.trim())
+  const availableProperties = storeProperties
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -320,12 +329,10 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
               基本信息
             </TabsTrigger>
             <TabsTrigger value="properties" className="gap-1.5 text-xs">
-              <ListPlus className="h-3.5 w-3.5" />
-              属性
+              属性信息
             </TabsTrigger>
             <TabsTrigger value="restrictions" className="gap-1.5 text-xs">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              限制
+              约束信息
             </TabsTrigger>
             <TabsTrigger value="advanced" className="gap-1.5 text-xs">
               <Settings className="h-3.5 w-3.5" />
@@ -447,7 +454,6 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
               </div>
             </TabsContent>
 
-
             <TabsContent value="properties" className="mt-4 space-y-3">
               {/* 可编辑表格 */}
               <div className="overflow-x-auto rounded-lg border border-border">
@@ -466,7 +472,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                   <tbody>
                     {/* 已有属性行 */}
                     {tempProperties.map((p) => (
-                      <tr key={p.key} className="border-b border-border last:border-0">
+                      <tr key={p.key} className={`border-b border-border last:border-0 transition-opacity duration-200 ${expandedConstraintKey && expandedConstraintKey !== p.key ? 'opacity-30' : expandedConstraintKey === p.key ? 'bg-accent-purple/10' : ''}`}>
                         <td className="px-3 py-1.5">
                           <Select
                             value={p.name}
@@ -849,9 +855,9 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
               {tempRestrictions.length === 0 && (
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-8 text-center">
                   <ShieldCheck className="mb-2 h-8 w-8 text-text-muted" />
-                  <p className="text-xs text-text-muted">暂无限制</p>
+                  <p className="text-xs text-text-muted">暂无约束</p>
                   <p className="mt-0.5 text-[10px] text-text-muted">
-                    为类添加 OWL 限制，约束实例必须满足的条件
+                    为类添加 OWL 约束，约束实例必须满足的条件
                   </p>
                 </div>
               )}
@@ -862,12 +868,12 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                 onClick={addTempRestriction}
               >
                 <Plus className="h-3.5 w-3.5" />
-                添加限制
+                添加约束
               </Button>
 
               <div className="rounded-lg border border-border bg-bg-tertiary/50 p-3">
                 <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
-                  限制类型说明
+                  约束类型说明
                 </div>
                 <ul className="space-y-1 text-xs text-text-muted">
                   <li>• <span className="text-text-secondary font-mono">存在性 (some)</span> — 必须至少关联一个指定类型的实例</li>
@@ -883,18 +889,6 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
 
 
             <TabsContent value="advanced" className="mt-4 space-y-5">
-              <div className="flex items-center justify-between rounded-lg border border-border bg-bg-tertiary p-3">
-                <div className="space-y-0.5">
-                  <Label htmlFor="isAbstract" className="text-text-primary text-sm font-medium">
-                    抽象类（Abstract）
-                  </Label>
-                  <p className="text-xs text-text-muted">
-                    标记为抽象的类不能直接创建实例，只能被子类继承。
-                  </p>
-                </div>
-                <Switch id="isAbstract" checked={isAbstract} onCheckedChange={setIsAbstract} />
-              </div>
-
               <div className="flex items-center justify-between rounded-lg border border-border bg-bg-tertiary p-3">
                 <div className="space-y-0.5">
                   <Label htmlFor="isDeprecated" className="text-text-primary text-sm font-medium">
@@ -945,6 +939,117 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
 
               <Separator className="bg-border" />
 
+              {/* 类等价（EquivalentClass） */}
+              <div className="space-y-2">
+                <Label className="text-text-secondary text-sm font-medium">
+                  类等价（Equivalent Class）
+                </Label>
+                <p className="text-xs text-text-muted">
+                  owl:equivalentClass — 声明此类与选中的类等价，拥有完全相同的实例集合。
+                </p>
+                <div className="max-h-32 overflow-y-auto rounded-lg border border-border bg-bg-tertiary p-2">
+                  {availableClasses.length === 0 ? (
+                    <p className="text-xs text-text-muted p-2">暂无其他类可选</p>
+                  ) : (
+                    availableClasses.map((c) => (
+                      <label
+                        key={c.id}
+                        className="flex items-center gap-2 cursor-pointer rounded px-2 py-1.5 hover:bg-bg-hover"
+                      >
+                        <Checkbox
+                          checked={equivalentClassIds.includes(c.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setEquivalentClassIds([...equivalentClassIds, c.id])
+                            } else {
+                              setEquivalentClassIds(equivalentClassIds.filter((id) => id !== c.id))
+                            }
+                          }}
+                        />
+                        <span className="text-xs text-text-primary">{c.label || c.name}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <Separator className="bg-border" />
+
+              {/* 键约束（HasKey） */}
+              <div className="space-y-2">
+                <Label className="text-text-secondary text-sm font-medium">
+                  键约束（Has Key）
+                </Label>
+                <p className="text-xs text-text-muted">
+                  owl:hasKey — 声明此类的实例由选中的属性组合唯一标识，类似数据库中的复合主键。
+                </p>
+                <div className="max-h-32 overflow-y-auto rounded-lg border border-border bg-bg-tertiary p-2">
+                  {availableProperties.length === 0 ? (
+                    <p className="text-xs text-text-muted p-2">暂无属性可选</p>
+                  ) : (
+                    availableProperties.map((p) => (
+                      <label
+                        key={p.id}
+                        className="flex items-center gap-2 cursor-pointer rounded px-2 py-1.5 hover:bg-bg-hover"
+                      >
+                        <Checkbox
+                          checked={hasKey.includes(p.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setHasKey([...hasKey, p.id])
+                            } else {
+                              setHasKey(hasKey.filter((id) => id !== p.id))
+                            }
+                          }}
+                        />
+                        <span className="text-xs text-text-primary">{p.name}</span>
+                        <span className="text-xs text-text-muted ml-auto">{DATA_TYPE_LABELS[p.dataType]}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <Separator className="bg-border" />
+
+              {/* 互斥并集（DisjointUnion） */}
+              <div className="space-y-2">
+                <Label className="text-text-secondary text-sm font-medium">
+                  互斥并集（Disjoint Union）
+                </Label>
+                <p className="text-xs text-text-muted">
+                  owl:disjointUnionOf — 声明此类是选中子类的互斥并集，即此类的每个实例恰好属于其中一个子类。
+                </p>
+                <div className="max-h-32 overflow-y-auto rounded-lg border border-border bg-bg-tertiary p-2">
+                  {availableClasses.filter((c) => c.parentClassId === (editingClass?.id || '')).length === 0 ? (
+                    <p className="text-xs text-text-muted p-2">暂无子类可选</p>
+                  ) : (
+                    availableClasses
+                      .filter((c) => c.parentClassId === (editingClass?.id || ''))
+                      .map((c) => (
+                        <label
+                          key={c.id}
+                          className="flex items-center gap-2 cursor-pointer rounded px-2 py-1.5 hover:bg-bg-hover"
+                        >
+                          <Checkbox
+                            checked={disjointUnionOf.includes(c.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setDisjointUnionOf([...disjointUnionOf, c.id])
+                              } else {
+                                setDisjointUnionOf(disjointUnionOf.filter((id) => id !== c.id))
+                              }
+                            }}
+                          />
+                          <span className="text-xs text-text-primary">{c.label || c.name}</span>
+                        </label>
+                      ))
+                  )}
+                </div>
+              </div>
+
+              <Separator className="bg-border" />
+
               <div className="space-y-2">
                 <Label htmlFor="versionInfo" className="text-text-secondary">
                   版本信息（Version Info）
@@ -987,6 +1092,8 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                   <li>• <span className="text-text-secondary font-mono">rdfs:subClassOf</span> — 子类继承关系</li>
                   <li>• <span className="text-text-secondary font-mono">owl:equivalentClass</span> — 类等价关系</li>
                   <li>• <span className="text-text-secondary font-mono">owl:disjointWith</span> — 类不相交关系</li>
+                  <li>• <span className="text-text-secondary font-mono">owl:disjointUnionOf</span> — 互斥并集</li>
+                  <li>• <span className="text-text-secondary font-mono">owl:hasKey</span> — 键约束</li>
                   <li>• <span className="text-text-secondary font-mono">rdfs:label</span> — 人类可读标签</li>
                   <li>• <span className="text-text-secondary font-mono">rdfs:comment</span> — 描述注释</li>
                   <li>• <span className="text-text-secondary font-mono">owl:deprecated</span> — 废弃标记</li>

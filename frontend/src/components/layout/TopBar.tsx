@@ -9,7 +9,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { useOntologyStore } from '@/store/ontologyStore'
-import { ChevronRight, Plus, Bell, Search, Save, List, Share2 } from 'lucide-react'
+import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -59,6 +59,7 @@ export function TopBar() {
   const instances = useOntologyStore((s) => s.instances)
   const instanceSearchQuery = useOntologyStore((s) => s.instanceSearchQuery)
   const setInstanceSearchQuery = useOntologyStore((s) => s.setInstanceSearchQuery)
+  const selectInstance = useOntologyStore((s) => s.selectInstance)
   const [instanceSearchOpen, setInstanceSearchOpen] = useState(false)
   const instanceSearchResults = (() => {
     const filtered = instanceClassFilter === 'all'
@@ -132,8 +133,16 @@ export function TopBar() {
                 placeholder="Search classes..."
                 value={classSearchQuery}
                 onChange={(e) => setClassSearchQuery(e.target.value)}
-                className="h-8 border-border bg-bg-tertiary pl-8 pr-3 text-xs text-text-primary placeholder:text-text-muted"
+                className="h-8 border-border bg-bg-tertiary pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted"
               />
+              {classSearchQuery && (
+                <button
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-muted hover:text-text-secondary"
+                  onClick={() => setClassSearchQuery('')}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
             </div>
             <Button
               size="sm"
@@ -175,8 +184,16 @@ export function TopBar() {
                 onChange={(e) => setInstanceSearchQuery(e.target.value)}
                 onFocus={() => setInstanceSearchOpen(true)}
                 onBlur={() => setTimeout(() => setInstanceSearchOpen(false), 200)}
-                className="h-8 border-border bg-bg-tertiary pl-8 pr-3 text-xs text-text-primary placeholder:text-text-muted"
+                className="h-8 border-border bg-bg-tertiary pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted"
               />
+              {instanceSearchQuery && (
+                <button
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-muted hover:text-text-secondary"
+                  onClick={() => setInstanceSearchQuery('')}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
               {instanceSearchOpen && (
                 <div className="absolute top-full left-0 right-0 mt-1 rounded-md border border-border bg-bg-secondary shadow-lg z-50 max-h-60 overflow-y-auto">
                   {instanceSearchResults.length > 0 ? (
@@ -185,7 +202,7 @@ export function TopBar() {
                         key={inst.id}
                         className="w-full text-left px-3 py-1.5 text-xs text-text-primary hover:bg-bg-hover"
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => { setInstanceSearchQuery(inst.name); setInstanceSearchOpen(false) }}
+                        onClick={() => { setInstanceSearchQuery(inst.name); selectInstance(inst.id); setInstanceSearchOpen(false) }}
                       >
                         {inst.name}
                         <span className="text-text-muted ml-2">{getClassName(inst.classId)}</span>

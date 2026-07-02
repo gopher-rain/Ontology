@@ -5,7 +5,7 @@ import IndexPage from '@/pages/IndexPage'
 import ClassesPage from '@/pages/ClassesPage'
 import RelationsPage from '@/pages/RelationsPage'
 import PropertiesPage from '@/pages/PropertiesPage'
-import InstancesListPage from '@/pages/InstancesListPage'
+import InstancesPage from '@/pages/InstancesPage'
 import ActionTypesPage from '@/pages/ActionTypesPage'
 import InferenceRulesPage from '@/pages/InferenceRulesPage'
 
@@ -20,7 +20,7 @@ export default function App() {
           <Route path="/ontologies/:id/classes" element={<ClassesPage />} />
           <Route path="/ontologies/:id/relations" element={<RelationsPage />} />
           <Route path="/ontologies/:id/properties" element={<PropertiesPage />} />
-          <Route path="/ontologies/:id/instances" element={<InstancesListPage />} />
+          <Route path="/ontologies/:id/instances" element={<InstancesPage />} />
           <Route path="/ontologies/:id/action-types" element={<ActionTypesPage />} />
           <Route path="/ontologies/:id/inference-rules" element={<InferenceRulesPage />} />
         </Route>

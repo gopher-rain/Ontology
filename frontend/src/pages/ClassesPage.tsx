@@ -5,9 +5,6 @@ import ReactFlow, {
   type Edge,
   type Connection,
   type NodeChange,
-  Controls,
-  Background,
-  MiniMap,
   MarkerType,
   SmoothStepEdge,
   ConnectionMode,
@@ -15,12 +12,11 @@ import ReactFlow, {
   ReactFlowProvider,
 } from 'reactflow'
 import 'reactflow/dist/style.css'
-import dagre from 'dagre'
-import { forceSimulation, forceLink, forceManyBody, forceX, forceY, forceCollide } from 'd3-force'
 import { useOntologyStore } from '@/store/ontologyStore'
+import { OntologyGraph } from '@/components/OntologyGraph'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
   AlertDialog,
@@ -34,8 +30,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Grid3X3, GitGraph, Plus, X, Calendar, Info, Pencil, Trash2, Settings } from 'lucide-react'
+import { Grid3X3, GitGraph, Plus, X, Calendar, Info, Pencil, Trash2 } from 'lucide-react'
 import { CreateClassDialog } from '@/components/CreateClassDialog'
 import ClassNode from '@/components/ClassNode'
 import DraggableLabelEdge from '@/components/DraggableLabelEdge'
@@ -66,10 +61,9 @@ function toTargetHandle(h: string): string {
 const nodeTypes = { classNode: ClassNode }
 const edgeTypes = { draggableLabel: DraggableLabelEdge, smoothstep: SmoothStepEdge, selfLoop: SelfLoopEdge }
 
-function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, layoutSpacing, onViewDetail, onCloseDetail, autoFocus, exploreMode, onPaneClick: onPaneClickProp }: { showEdgeLabels: boolean; showGrid: boolean; showMiniMap: boolean; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; layoutSpacing: number; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; autoFocus: boolean; exploreMode: boolean; onPaneClick?: () => void }) {
+function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, autoFocus, setAutoFocus, exploreMode, setExploreMode, onPaneClick: onPaneClickProp }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; autoFocus: boolean; setAutoFocus: (v: boolean) => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const { fitView, screenToFlowPosition } = useReactFlow()
-  const [draggedPositions, setDraggedPositions] = useState<Map<string, { x: number; y: number }>>(new Map())
+  const { screenToFlowPosition } = useReactFlow()
   const [tooltip, setTooltip] = useState<{ nodeId?: string; edgeId?: string; x: number; y: number } | null>(null)
   const hoveredNodeRef = useRef<string | null>(null)
   const [pendingConnection, setPendingConnection] = useState<{ source: string; target: string; sourceHandle?: string; targetHandle?: string } | null>(null)
@@ -95,6 +89,7 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
   const relations = useOntologyStore((s) => s.relations)
   const properties = useOntologyStore((s) => s.properties)
   const layout = useOntologyStore((s) => s.classGraphLayout)
+  const setLayout = useOntologyStore((s) => s.setClassGraphLayout)
   const searchQuery = useOntologyStore((s) => s.classSearchQuery)
   const selectedClassId = useOntologyStore((s) => s.selectedClassId)
   const selectClass = useOntologyStore((s) => s.selectClass)
@@ -179,7 +174,6 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
         description: c.description,
         icon: c.icon || 'Box',
         color: c.iconColor || '#a78bfa',
-        isAbstract: c.isAbstract,
         isDeprecated: c.isDeprecated,
         borderStyle: c.borderStyle,
         properties: properties.filter((p) => p.bindings.some((b: any) => b.classId === c.id)),
@@ -190,19 +184,12 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
 
   const layoutedNodes = useMemo<Node[]>(() => {
     if (baseNodes.length === 0) return []
-    const saved = currentOntologyId ? graphState[currentOntologyId] : undefined
-    return baseNodes.map((n) => {
-      const dragged = draggedPositions.get(n.id)
-      const pendingPos = pendingNodePositions?.[n.id]
-      const savedPos = saved?.[layout]?.[n.id]
-      return {
-        ...n,
-        position: dragged || pendingPos || savedPos || n.position,
-        selected: n.id === selectedClassId,
-        style: exploreNodes && !exploreNodes.has(n.id) ? { opacity: 0.15, filter: 'grayscale(1)' } : undefined,
-      }
-    })
-  }, [baseNodes, currentOntologyId, selectedClassId, draggedPositions, graphState, pendingNodePositions, layout, exploreNodes])
+    return baseNodes.map((n) => ({
+      ...n,
+      selected: n.id === selectedClassId,
+      style: exploreNodes && !exploreNodes.has(n.id) ? { opacity: 0.15, filter: 'grayscale(1)' } : undefined,
+    }))
+  }, [baseNodes, selectedClassId, exploreNodes])
 
   const rfEdgesWithHandles = useMemo<Edge[]>(() => {
     const saved = currentOntologyId ? graphState[currentOntologyId] : undefined
@@ -223,8 +210,6 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
     })
   }, [rfEdges, graphState, currentOntologyId, pendingEdgeHandles, exploreNodes])
 
-  const prevLayoutRef = useRef(layout)
-
   // 初始加载：从 mock 数据获取默认位置和边 Handle
   useEffect(() => {
     if (!currentOntologyId || baseNodes.length === 0) return
@@ -237,76 +222,6 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
       edgeHandles: mockState.edgeHandles,
     })
   }, [currentOntologyId, baseNodes.length])
-
-  useEffect(() => {
-    if (!currentOntologyId || baseNodes.length === 0) return
-    prevLayoutRef.current = layout
-
-    const NODE_W = 160
-    const NODE_H = 44
-    const pos: Record<string, { x: number; y: number }> = {}
-
-    if (layout === 'layered') {
-      const g = new dagre.graphlib.Graph()
-      g.setGraph({ rankdir: 'TB', ranksep: layoutSpacing * 1.6, nodesep: layoutSpacing * 1.2 })
-      g.setDefaultEdgeLabel(() => ({}))
-      baseNodes.forEach((n) => g.setNode(n.id, { width: NODE_W, height: NODE_H }))
-      rfEdges.forEach((e) => g.setEdge(e.source, e.target))
-      dagre.layout(g)
-      baseNodes.forEach((n) => {
-        const node = g.node(n.id)
-        if (node) pos[n.id] = { x: node.x - NODE_W / 2, y: node.y - NODE_H / 2 }
-      })
-    } else {
-      const simNodes = baseNodes.map((n) => ({
-        id: n.id, x: 400 + (Math.random() - 0.5) * 50, y: 300 + (Math.random() - 0.5) * 50,
-      }))
-      const simLinks = rfEdges.map((e) => ({ source: e.source, target: e.target }))
-      forceSimulation(simNodes)
-        .force('link', forceLink(simLinks).id((d: any) => d.id).distance(layoutSpacing * 2))
-        .force('charge', forceManyBody().strength(-layoutSpacing * 4))
-        .force('x', forceX(400).strength(0.05))
-        .force('y', forceY(300).strength(0.05))
-        .force('collide', forceCollide(NODE_W / 2 + layoutSpacing / 5))
-        .stop().tick(500)
-      simNodes.forEach((n) => { pos[n.id] = { x: n.x, y: n.y } })
-    }
-
-    setPendingNodePositions(pos)
-    setDraggedPositions(new Map())
-    setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50)
-  }, [layout, layoutTrigger, layoutSpacing])
-
-  // 选中节点变化时自动聚焦
-  useEffect(() => {
-    if (!selectedClassId || !autoFocus) return
-    const node = layoutedNodes.find((n) => n.id === selectedClassId)
-    if (node && node.position) {
-      setTimeout(() => {
-        fitView({ nodes: [node], padding: 0.5, duration: 300, maxZoom: 1.5 })
-      }, 100)
-    }
-  }, [selectedClassId, layoutedNodes, fitView])
-
-  const onNodesChange = useCallback(
-    (changes: NodeChange[]) => {
-      const nodePositions: Record<string, { x: number; y: number }> = {}
-      changes.forEach((change) => {
-        if (change.type === 'position' && change.position) {
-          setDraggedPositions((prev) => {
-            const next = new Map(prev)
-            next.set(change.id, change.position)
-            return next
-          })
-          nodePositions[change.id] = change.position
-        }
-      })
-      if (Object.keys(nodePositions).length > 0) {
-        setPendingNodePositions(nodePositions)
-      }
-    },
-    [setPendingNodePositions],
-  )
 
   const onNodeClick = useCallback(
     (_event: React.MouseEvent, node: Node) => {
@@ -550,55 +465,68 @@ function GraphView({ showEdgeLabels, showGrid, showMiniMap, onNodeDoubleClick, o
     return null
   }, [tooltip, classes, properties, relations])
 
+  const interactions = useMemo(() => ({
+    onNodeClick,
+    onNodeContextMenu,
+    onNodeMouseEnter,
+    onNodeMouseLeave,
+    onPaneMouseMove,
+    onPaneClick,
+    onPaneContextMenu,
+    onConnect,
+    onEdgeClick: onEdgeClick as any,
+    onEdgeMouseEnter,
+    onEdgeMouseLeave,
+    onEdgeContextMenu,
+    onReconnect,
+    nodesConnectable: true,
+    connectionMode: ConnectionMode.Loose,
+    connectionRadius: 30,
+  }), [onNodeClick, onNodeContextMenu, onNodeMouseEnter, onNodeMouseLeave, onPaneMouseMove, onPaneClick, onPaneContextMenu, onConnect, onEdgeClick, onEdgeMouseEnter, onEdgeMouseLeave, onEdgeContextMenu, onReconnect])
+
+  const positionPersistence = useMemo(() => ({
+    saved: currentOntologyId ? graphState[currentOntologyId]?.[layout] : undefined,
+    pending: pendingNodePositions,
+    onPersist: setPendingNodePositions,
+  }), [currentOntologyId, graphState, layout, pendingNodePositions])
+
   return (
     <div ref={containerRef} className="flex-1 bg-zinc-950 relative">
-      <ReactFlow
+      <OntologyGraph
         nodes={layoutedNodes}
         edges={rfEdgesWithHandles}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        onNodesChange={onNodesChange}
-        onNodeClick={onNodeClick}
-        onNodeContextMenu={onNodeContextMenu}
-        onNodeMouseEnter={onNodeMouseEnter}
-        onNodeMouseLeave={onNodeMouseLeave}
-        onPaneMouseMove={onPaneMouseMove}
-        onPaneClick={onPaneClick}
-        onPaneContextMenu={onPaneContextMenu}
-        nodesDraggable={true}
-        nodesConnectable={true}
-        connectionMode={ConnectionMode.Loose}
-        onConnect={onConnect}
-        onEdgeClick={onEdgeClick}
-        onEdgeMouseEnter={onEdgeMouseEnter}
-        onEdgeMouseLeave={onEdgeMouseLeave}
-        onEdgeContextMenu={onEdgeContextMenu}
-        onReconnect={onReconnect}
-        connectionRadius={30}
-        connectionLineStyle={{ stroke: '#a78bfa', strokeWidth: 1.5 }}
-        elementsSelectable={true}
-        fitView
-        fitViewOptions={{ padding: 0.15 }}
-        proOptions={{ hideAttribution: true }}
-        minZoom={0.1}
-        maxZoom={2}
-      >
-        {showGrid && <Background color="#27272a" gap={20} />}
-        {showMiniMap && (
-        <MiniMap
-          nodeColor={(n) => n.data?.color || '#a78bfa'}
-          style={{ backgroundColor: '#18181b', width: 200, height: 120 }}
-          maskColor="rgba(0,0,0,0.7)"
-          className="!border-zinc-700 !rounded-lg"
-          pannable
-          zoomable
-        />
-        )}
-        <Controls
-          className="[&>button]:!bg-zinc-800 [&>button]:!border-zinc-700 [&>button]:!text-zinc-400 [&>button:hover]:!bg-zinc-700"
-          showInteractive={false}
-        />
-      </ReactFlow>
+        layout={layout}
+        layoutSpacing={layoutSpacing}
+        layoutTrigger={layoutTrigger}
+        nodeDimensions={{ width: 160, height: 44 }}
+        showEdgeLabels={showEdgeLabels}
+        showGrid={showGrid}
+        showMiniMap={showMiniMap}
+        interactions={interactions}
+        positionPersistence={positionPersistence}
+        focusNodeId={autoFocus ? selectedClassId : null}
+        extraPanelControls={
+          <>
+            <label htmlFor="auto-focus" className="flex cursor-pointer items-center gap-2">
+              <Checkbox id="auto-focus" checked={autoFocus} onCheckedChange={(checked) => setAutoFocus(checked as boolean)} />
+              <span className="text-sm text-zinc-200">聚焦</span>
+            </label>
+            <label htmlFor="explore-mode" className="flex cursor-pointer items-center gap-2">
+              <Checkbox id="explore-mode" checked={exploreMode} onCheckedChange={(checked) => setExploreMode(checked as boolean)} />
+              <span className="text-sm text-zinc-200">探索</span>
+            </label>
+          </>
+        }
+        onLayoutChange={(l) => { setLayout(l); setLayoutTrigger((v) => v + 1) }}
+        onLayoutSpacingChange={setLayoutSpacing}
+        onDisplayOptionsChange={(opts) => {
+          if (opts.showEdgeLabels !== undefined) setShowEdgeLabels(opts.showEdgeLabels)
+          if (opts.showGrid !== undefined) setShowGrid(opts.showGrid)
+          if (opts.showMiniMap !== undefined) setShowMiniMap(opts.showMiniMap)
+        }}
+      />
       {tooltip && tooltipData && (
         <div
           className="fixed z-[9999] pointer-events-none rounded-lg border border-zinc-600 bg-zinc-800/95 p-2.5 shadow-lg backdrop-blur-sm"
@@ -904,7 +832,6 @@ export default function ClassesPage() {
   const [showMiniMap, setShowMiniMap] = useState(true)
   const [autoFocus, setAutoFocus] = useState(true)
   const [exploreMode, setExploreMode] = useState(false)
-  const [panelOpen, setPanelOpen] = useState(false)
   const [detailClassId, setDetailClassId] = useState<string | null>(null)
   const [layoutTrigger, setLayoutTrigger] = useState(0)
 
@@ -962,102 +889,6 @@ export default function ClassesPage() {
 
   return (
     <div className="relative flex h-full flex-col">
-      {/* 右侧操作面板 */}
-      <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10">
-        {panelOpen ? (
-          <div className="flex w-52 flex-col gap-3 rounded-xl border border-zinc-700 bg-zinc-900/95 p-4 backdrop-blur-sm">
-            <h3 className="text-sm font-semibold text-zinc-200">视图</h3>
-
-            <div className="space-y-3">
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-zinc-400">布局</p>
-                <ToggleGroup
-                  type="single"
-                  value={layout}
-                  onValueChange={(v) => v && setLayout(v as 'force' | 'layered')}
-                  className="w-full justify-start"
-                >
-                  <ToggleGroupItem value="force" aria-label="Force layout" className="flex-1 gap-1.5 text-xs data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30" onClick={() => { setLayout('force'); setLayoutTrigger((v) => v + 1) }}>
-                    <GitGraph className="h-3.5 w-3.5" />
-                    Force
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="layered" aria-label="Layered layout" className="flex-1 gap-1.5 text-xs data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30" onClick={() => { setLayout('layered'); setLayoutTrigger((v) => v + 1) }}>
-                    <Grid3X3 className="h-3.5 w-3.5" />
-                    Layer
-                  </ToggleGroupItem>
-                </ToggleGroup>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-zinc-400">间距</p>
-                <div className="flex items-center gap-2">
-                  <Slider
-                    value={[layoutSpacing]}
-                    onValueChange={([v]) => setLayoutSpacing(v)}
-                    min={20}
-                    max={150}
-                    step={5}
-                    className="flex-1"
-                  />
-                  <span className="text-xs text-zinc-400 w-8 text-right">{layoutSpacing}</span>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-zinc-400">显示</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <label
-                    htmlFor="edge-labels"
-                    className="flex cursor-pointer items-center gap-2"
-                  >
-                    <Checkbox
-                      id="edge-labels"
-                      checked={showEdgeLabels}
-                      onCheckedChange={(checked) => setShowEdgeLabels(checked as boolean)}
-                    />
-                    <span className="text-sm text-zinc-200">关系</span>
-                  </label>
-                  <label
-                    htmlFor="show-grid"
-                    className="flex cursor-pointer items-center gap-2"
-                  >
-                    <Checkbox
-                      id="show-grid"
-                      checked={showGrid}
-                      onCheckedChange={(checked) => setShowGrid(checked as boolean)}
-                    />
-                    <span className="text-sm text-zinc-200">网格</span>
-                  </label>
-                  <label htmlFor="auto-focus" className="flex cursor-pointer items-center gap-2">
-                    <Checkbox id="auto-focus" checked={autoFocus} onCheckedChange={(checked) => setAutoFocus(checked as boolean)} />
-                    <span className="text-sm text-zinc-200">聚焦</span>
-                  </label>
-                  <label htmlFor="explore-mode" className="flex cursor-pointer items-center gap-2">
-                    <Checkbox id="explore-mode" checked={exploreMode} onCheckedChange={(checked) => setExploreMode(checked as boolean)} />
-                    <span className="text-sm text-zinc-200">探索</span>
-                  </label>
-                  <label htmlFor="show-minimap" className="flex cursor-pointer items-center gap-2">
-                    <Checkbox id="show-minimap" checked={showMiniMap} onCheckedChange={(checked) => setShowMiniMap(checked as boolean)} />
-                    <span className="text-sm text-zinc-200">小地图</span>
-                  </label>
-                </div>
-                
-              </div>
-
-            </div>
-          </div>
-        ) : (
-          <Button
-            variant="outline"
-            size="icon"
-            className="border-zinc-700 bg-zinc-900/95 text-zinc-300 hover:bg-zinc-800"
-            onClick={() => setPanelOpen(true)}
-          >
-            <Settings className="h-4 w-4" />
-          </Button>
-        )}
-      </div>
-
       {/* 搜索结果计数 */}
       {searchQuery && (
         <div className="absolute left-4 top-4 z-10">
@@ -1069,7 +900,7 @@ export default function ClassesPage() {
 
       {/* 图区域 */}
       <ReactFlowProvider>
-        <GraphView showEdgeLabels={showEdgeLabels} showGrid={showGrid} showMiniMap={showMiniMap} onNodeDoubleClick={(nodeId) => { setEditingClassId(nodeId); setEditDialogOpen(true) }} onCreateClass={(x, y) => { setNewClassPosition({ x, y }); setCreateDialogOpen(true) }} layoutTrigger={layoutTrigger} layoutSpacing={layoutSpacing} onViewDetail={(nodeId) => { selectClass(nodeId); setDetailClassId(nodeId) }} onCloseDetail={() => setDetailClassId(null)} autoFocus={autoFocus} exploreMode={exploreMode} onPaneClick={() => setPanelOpen(false)} />
+        <GraphView showEdgeLabels={showEdgeLabels} setShowEdgeLabels={setShowEdgeLabels} showGrid={showGrid} setShowGrid={setShowGrid} showMiniMap={showMiniMap} setShowMiniMap={setShowMiniMap} onNodeDoubleClick={(nodeId) => { setEditingClassId(nodeId); setEditDialogOpen(true) }} onCreateClass={(x, y) => { setNewClassPosition({ x, y }); setCreateDialogOpen(true) }} layoutTrigger={layoutTrigger} setLayoutTrigger={setLayoutTrigger} layoutSpacing={layoutSpacing} setLayoutSpacing={setLayoutSpacing} onViewDetail={(nodeId) => { selectClass(nodeId); setDetailClassId(nodeId) }} onCloseDetail={() => setDetailClassId(null)} autoFocus={autoFocus} setAutoFocus={setAutoFocus} exploreMode={exploreMode} setExploreMode={setExploreMode} />
       </ReactFlowProvider>
 
       {/* 详情侧边栏 */}
@@ -1092,11 +923,6 @@ export default function ClassesPage() {
               </div>
             </div>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {selectedClass?.isAbstract && (
-                <Badge variant="outline" className="border-accent-orange/30 bg-accent-orange/10 text-accent-orange text-[10px]">
-                  抽象
-                </Badge>
-              )}
               {selectedClass?.isDeprecated && (
                 <Badge variant="outline" className="border-accent-red/30 bg-accent-red/10 text-accent-red text-[10px]">
                   已废弃
@@ -1120,6 +946,7 @@ export default function ClassesPage() {
 
             <Separator className="bg-border" />
 
+            {/* 层级关系 */}
             <div className="space-y-2.5">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">层级关系</h4>
 
@@ -1143,10 +970,28 @@ export default function ClassesPage() {
               {!selectedClass?.parentClassId && (
                 <p className="text-xs text-text-muted">暂无层级关系定义</p>
               )}
+
+              {classes.filter((c) => c.parentClassId === selectedClass?.id).length > 0 && (
+                <div className="space-y-1">
+                  <span className="text-xs text-text-muted">子类</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {classes.filter((c) => c.parentClassId === selectedClass?.id).map((child) => {
+                      const IconComp = getIconComponentByName(child.icon || 'Box')
+                      return (
+                        <Badge key={child.id} variant="outline" className="gap-1 border-border bg-bg-tertiary text-[10px] text-text-secondary">
+                          {IconComp ? <IconComp size={10} strokeWidth={1.5} color={child.iconColor} /> : null}
+                          {child.label || child.name}
+                        </Badge>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             <Separator className="bg-border" />
 
+            {/* 属性（字段） */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">属性（字段）</h4>
@@ -1201,9 +1046,38 @@ export default function ClassesPage() {
 
             <Separator className="bg-border" />
 
+            {/* 相关关系 */}
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">相关关系</h4>
+              {relations
+                .filter((r) => r.endpoints.some((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id))
+                .flatMap((r) =>
+                  r.endpoints
+                    .filter((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id)
+                    .map((ep) => {
+                      const sourceClass = classes.find((c) => c.id === ep.sourceClassId)
+                      const targetClass = classes.find((c) => c.id === ep.targetClassId)
+                      return (
+                        <div key={r.endpoints.length > 1 ? `${r.id}-${ep.sourceClassId}-${ep.targetClassId}` : r.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5 text-xs">
+                          <div className="font-medium text-text-primary">{r.name}</div>
+                          <div className="mt-1 text-text-muted">
+                            {sourceClass?.name} → {targetClass?.name} ({r.cardinality})
+                          </div>
+                        </div>
+                      )
+                    }),
+                )}
+              {relations.filter(
+                (r) => r.endpoints.some((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id)
+              ).length === 0 && <p className="text-xs text-text-muted">暂无相关关系</p>}
+            </div>
+
+            <Separator className="bg-border" />
+
+            {/* 类级约束 */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">类级限制</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">类级约束</h4>
                 <span className="text-[10px] text-text-muted">
                   {selectedClass?.restrictions?.length || 0} 条
                 </span>
@@ -1238,55 +1112,87 @@ export default function ClassesPage() {
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-text-muted">暂无限制定义</p>
+                <p className="text-xs text-text-muted">暂无约束定义</p>
               )}
             </div>
 
             <Separator className="bg-border" />
 
-            {selectedClass?.disjointClassIds && selectedClass.disjointClassIds.length > 0 && (
-              <>
-                <div className="space-y-2.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">类互斥 (Disjoint With)</h4>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedClass.disjointClassIds.map((cid) => {
-                      const disjointCls = classes.find((c) => c.id === cid)
-                      return (
-                        <Badge key={cid} variant="outline" className="border-accent-orange/30 bg-accent-orange/10 text-[10px] text-accent-orange">
-                          {disjointCls?.label || disjointCls?.name || cid}
-                        </Badge>
-                      )
-                    })}
-                  </div>
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">类互斥 (Disjoint With)</h4>
+              {selectedClass?.disjointClassIds && selectedClass.disjointClassIds.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedClass.disjointClassIds.map((cid) => {
+                    const disjointCls = classes.find((c) => c.id === cid)
+                    return (
+                      <Badge key={cid} variant="outline" className="border-accent-orange/30 bg-accent-orange/10 text-[10px] text-accent-orange">
+                        {disjointCls?.label || disjointCls?.name || cid}
+                      </Badge>
+                    )
+                  })}
                 </div>
-                <Separator className="bg-border" />
-              </>
-            )}
+              ) : (
+                <p className="text-xs text-text-muted">暂无</p>
+              )}
+            </div>
+            <Separator className="bg-border" />
 
             <div className="space-y-2.5">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">相关关系</h4>
-              {relations
-                .filter((r) => r.endpoints.some((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id))
-                .flatMap((r) =>
-                  r.endpoints
-                    .filter((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id)
-                    .map((ep) => {
-                      const sourceClass = classes.find((c) => c.id === ep.sourceClassId)
-                      const targetClass = classes.find((c) => c.id === ep.targetClassId)
-                      return (
-                        <div key={r.endpoints.length > 1 ? `${r.id}-${ep.sourceClassId}-${ep.targetClassId}` : r.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5 text-xs">
-                          <div className="font-medium text-text-primary">{r.name}</div>
-                          <div className="mt-1 text-text-muted">
-                            {sourceClass?.name} → {targetClass?.name} ({r.cardinality})
-                          </div>
-                        </div>
-                      )
-                    }),
-                )}
-              {relations.filter(
-                (r) => r.endpoints.some((ep) => ep.sourceClassId === selectedClass?.id || ep.targetClassId === selectedClass?.id)
-              ).length === 0 && <p className="text-xs text-text-muted">暂无相关关系</p>}
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">类等价 (Equivalent Class)</h4>
+              {selectedClass?.equivalentClassIds && selectedClass.equivalentClassIds.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedClass.equivalentClassIds.map((cid) => {
+                    const eqCls = classes.find((c) => c.id === cid)
+                    return (
+                      <Badge key={cid} variant="outline" className="border-accent-purple/30 bg-accent-purple/10 text-[10px] text-accent-purple">
+                        {eqCls?.label || eqCls?.name || cid}
+                      </Badge>
+                    )
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-text-muted">暂无</p>
+              )}
             </div>
+            <Separator className="bg-border" />
+
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">键约束 (Has Key)</h4>
+              {selectedClass?.hasKey && selectedClass.hasKey.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedClass.hasKey.map((pid) => {
+                    const prop = properties.find((p) => p.id === pid)
+                    return (
+                      <Badge key={pid} variant="outline" className="border-accent-blue/30 bg-accent-blue/10 text-[10px] text-accent-blue">
+                        {prop?.name || pid}
+                      </Badge>
+                    )
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-text-muted">暂无</p>
+              )}
+            </div>
+            <Separator className="bg-border" />
+
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">互斥并集 (Disjoint Union)</h4>
+              {selectedClass?.disjointUnionOf && selectedClass.disjointUnionOf.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedClass.disjointUnionOf.map((cid) => {
+                    const childCls = classes.find((c) => c.id === cid)
+                    return (
+                      <Badge key={cid} variant="outline" className="border-accent-green/30 bg-accent-green/10 text-[10px] text-accent-green">
+                        {childCls?.label || childCls?.name || cid}
+                      </Badge>
+                    )
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-text-muted">暂无</p>
+              )}
+            </div>
+            <Separator className="bg-border" />
 
             {(selectedClass?.seeAlso || selectedClass?.createdAt) && (
               <>

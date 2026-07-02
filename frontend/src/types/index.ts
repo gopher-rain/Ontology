@@ -30,13 +30,15 @@ export interface OntologyClass {
   iconColor: string
   properties: string[]
   parentClassId?: string
-  isAbstract: boolean
   isDeprecated: boolean
   borderStyle?: 'solid' | 'dashed'
   versionInfo?: string
   seeAlso?: string
   restrictions: ClassRestriction[]
   disjointClassIds: string[]
+  equivalentClassIds: string[]
+  disjointUnionOf: string[]
+  hasKey: string[]
   createdAt: string
   updatedAt: string
 }
@@ -60,7 +62,7 @@ export interface Relation {
 
 export type RelationProperty = 'Functional' | 'InvFunc' | 'Transitive' | 'Symmetric' | 'Asymmetric' | 'Reflexive'
 
-// === 类级限制（Class Restrictions） ===
+// === 类级约束（Class Restrictions） ===
 
 export type RestrictionType =
   | 'someValuesFrom'     // ∃ — 至少关联一个指定类型的实例
