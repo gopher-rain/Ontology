@@ -419,13 +419,18 @@ export default function InstancesPage() {
     if (tooltip.nodeId) {
       const cls = classes.find((c) => c.id === tooltip.nodeId)
       if (!cls) return null
-      const propCount = properties.filter((p) => p.bindings.some((b: any) => b.classId === cls.id)).length
+      const classPropCount = properties.filter((p) => p.bindings.some((b: any) => b.classId === cls.id)).length
+      // 关联节点有实例时，显示该实例已填写的属性数
+      const inst = instances.find((i) => i.classId === tooltip.nodeId && i.id !== selectedInstance?.id)
+      const instPropCount = inst ? Object.keys(inst.properties).length : null
       return {
         type: 'node' as const,
         name: cls.name,
         label: cls.label,
-        instanceLabel: tooltip.nodeId === selectedInstance?.classId ? selectedInstance.name : undefined,
-        propertyCount: propCount,
+        instanceLabel: tooltip.nodeId === selectedInstance?.classId ? selectedInstance?.name : inst?.name,
+        classPropCount,
+        instPropCount,
+        instanceFilledCount: tooltip.nodeId === selectedInstance?.classId && selectedInstance ? Object.keys(selectedInstance.properties).length : null,
       }
     }
     if (tooltip.edgeId) {
@@ -443,7 +448,7 @@ export default function InstancesPage() {
       }
     }
     return null
-  }, [tooltip, classes, properties, relations, selectedInstance])
+  }, [tooltip, classes, properties, relations, selectedInstance, instances])
 
   const graphInteractions = useMemo(() => ({
     onNodeClick,
@@ -658,16 +663,20 @@ export default function InstancesPage() {
     setDialogOpen(open)
   }
 
+  const getPropValue = useCallback((propId: string, propName: string) => {
+    return propValues[propId] ?? propValues[propName]
+  }, [propValues])
+
   const renderPropertyInput = (binding: { propId: string; propName: string; dataType: DataType; required: boolean }) => {
-    const value = propValues[binding.propId]
+    const rawValue = getPropValue(binding.propId, binding.propName)
     const onChange = (v: unknown) => setPropValues((prev) => ({ ...prev, [binding.propId]: v }))
 
     switch (binding.dataType) {
       case 'boolean':
         return (
           <div className="flex items-center gap-2">
-            <Switch checked={value === true} onCheckedChange={(v) => onChange(v)} />
-            <span className="text-xs text-text-muted">{value === true ? '是' : '否'}</span>
+            <Switch checked={rawValue === true} onCheckedChange={(v) => onChange(v)} />
+            <span className="text-xs text-text-muted">{rawValue === true ? '是' : '否'}</span>
           </div>
         )
       case 'integer':
@@ -675,7 +684,7 @@ export default function InstancesPage() {
           <Input
             type="number"
             step="1"
-            value={value != null ? String(value) : ''}
+            value={rawValue != null ? String(rawValue) : ''}
             onChange={(e) => onChange(e.target.value ? Number(e.target.value) : undefined)}
             className="border-border bg-bg-tertiary text-text-primary text-sm h-9"
             placeholder={`请输入${binding.propName}`}
@@ -686,7 +695,7 @@ export default function InstancesPage() {
           <Input
             type="number"
             step="0.01"
-            value={value != null ? String(value) : ''}
+            value={rawValue != null ? String(rawValue) : ''}
             onChange={(e) => onChange(e.target.value ? Number(e.target.value) : undefined)}
             className="border-border bg-bg-tertiary text-text-primary text-sm h-9"
             placeholder={`请输入${binding.propName}`}
@@ -696,7 +705,7 @@ export default function InstancesPage() {
         return (
           <Input
             type="date"
-            value={value != null ? String(value) : ''}
+            value={rawValue != null ? String(rawValue) : ''}
             onChange={(e) => onChange(e.target.value || undefined)}
             className="border-border bg-bg-tertiary text-text-primary text-sm h-9"
           />
@@ -705,7 +714,7 @@ export default function InstancesPage() {
         return (
           <Input
             type="datetime-local"
-            value={value != null ? String(value) : ''}
+            value={rawValue != null ? String(rawValue) : ''}
             onChange={(e) => onChange(e.target.value || undefined)}
             className="border-border bg-bg-tertiary text-text-primary text-sm h-9"
           />
@@ -714,7 +723,7 @@ export default function InstancesPage() {
       default:
         return (
           <Input
-            value={value != null ? String(value) : ''}
+            value={rawValue != null ? String(rawValue) : ''}
             onChange={(e) => onChange(e.target.value || undefined)}
             className="border-border bg-bg-tertiary text-text-primary text-sm h-9"
             placeholder={`请输入${binding.propName}`}
@@ -935,8 +944,16 @@ export default function InstancesPage() {
                   {tooltipData.type === 'edge' && tooltipData.description && (
                     <p className="text-[10px] text-zinc-400 leading-relaxed line-clamp-3">{tooltipData.description}</p>
                   )}
-                  {tooltipData.type === 'node' && tooltipData.propertyCount > 0 && (
-                    <span className="text-[10px] text-zinc-500">{tooltipData.propertyCount} 个属性</span>
+                  {tooltipData.type === 'node' && (
+                    <>
+                      {tooltipData.instanceFilledCount != null ? (
+                        <span className="text-[10px] text-zinc-500">已填 {tooltipData.instanceFilledCount}/{tooltipData.classPropCount} 个属性</span>
+                      ) : tooltipData.instPropCount != null ? (
+                        <span className="text-[10px] text-zinc-500">实例已填 {tooltipData.instPropCount}/{tooltipData.classPropCount} 个属性</span>
+                      ) : (
+                        <span className="text-[10px] text-zinc-500">{tooltipData.classPropCount} 个属性</span>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
@@ -1069,7 +1086,7 @@ export default function InstancesPage() {
               <Label className="text-text-secondary text-xs">
                 所属类 <span className="text-accent-red">*</span>
               </Label>
-              <Select value={classId} onValueChange={(v) => { setClassId(v); setPropValues({}) }}>
+              <Select value={classId} onValueChange={(v) => { setClassId(v); setPropValues({}) }} disabled={isEdit}>
                 <SelectTrigger className="border-border bg-bg-tertiary text-text-primary text-sm h-9">
                   <SelectValue placeholder="选择类" />
                 </SelectTrigger>
@@ -1178,23 +1195,26 @@ export default function InstancesPage() {
             </div>
           </SheetHeader>
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-            {viewInst && Object.keys(viewInst.properties).length > 0 && (
+            {viewInst && (() => {
+              const classProps = properties.filter((p) => p.bindings.some((b: any) => b.classId === viewInst.classId))
+              return (
               <div className="space-y-2">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">属性值</span>
                 <div className="space-y-1.5">
-                  {Object.entries(viewInst.properties).map(([propId, val]) => {
-                    const prop = properties.find((p) => p.id === propId)
+                  {classProps.map((prop) => {
+                    const val = viewInst.properties[prop.id] ?? viewInst.properties[prop.name]
                     return (
-                      <div key={propId} className="rounded-lg border border-border bg-bg-tertiary p-2.5 text-xs">
-                        <span className="text-text-muted">{prop?.name || propId}</span>
-                        <span className="text-text-primary ml-2 font-medium">{String(val)}</span>
-                        {prop && <Badge variant="outline" className="ml-2 border-border bg-bg-secondary text-[10px] text-text-muted">{DATA_TYPE_LABELS[prop.dataType as DataType]}</Badge>}
+                      <div key={prop.id} className="rounded-lg border border-border bg-bg-tertiary p-2.5 text-xs">
+                        <span className="text-text-muted">{prop.name}</span>
+                        <span className="text-text-primary ml-2 font-medium">{val != null ? String(val) : '—'}</span>
+                        <Badge variant="outline" className="ml-2 border-border bg-bg-secondary text-[10px] text-text-muted">{DATA_TYPE_LABELS[prop.dataType as DataType]}</Badge>
                       </div>
                     )
                   })}
                 </div>
               </div>
-            )}
+              )
+            })()}
             {viewInst && viewInst.relations.length > 0 && (
               <div className="space-y-2">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">关联关系</span>
