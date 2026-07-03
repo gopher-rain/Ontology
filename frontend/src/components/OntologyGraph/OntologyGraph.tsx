@@ -86,6 +86,10 @@ export interface OntologyGraphProps {
   edgeShape?: 'bezier' | 'smoothstep' | 'straight'
   onEdgeShapeChange?: (shape: 'bezier' | 'smoothstep' | 'straight') => void
 
+  // 边动画
+  edgeAnimation?: 'static' | 'dynamic'
+  onEdgeAnimationChange?: (mode: 'static' | 'dynamic') => void
+
   // 布局回调
   onLayoutChange?: (layout: 'force' | 'layered') => void
   onLayoutSpacingChange?: (spacing: number) => void
@@ -269,6 +273,8 @@ export function OntologyGraph({
   onLayoutSpacingCommit,
   edgeShape,
   onEdgeShapeChange,
+  edgeAnimation,
+  onEdgeAnimationChange,
 }: OntologyGraphProps) {
   const [panelOpen, setPanelOpen] = useState(false)
 
@@ -329,6 +335,8 @@ export function OntologyGraph({
         extraControls={extraPanelControls}
         edgeShape={edgeShape}
         onEdgeShapeChange={onEdgeShapeChange}
+        edgeAnimation={edgeAnimation}
+        onEdgeAnimationChange={onEdgeAnimationChange}
       />
     </>
   )

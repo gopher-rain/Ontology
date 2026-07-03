@@ -12,7 +12,7 @@ const ONTOLOGY_ID = 'natural-gas'
 
 export const naturalGasOntology: Ontology = {
   id: ONTOLOGY_ID,
-  name: '天然气销售本体',
+  name: '天然气销售',
   description: '覆盖天然气批发销售、终端销售、LNG/LPG销售、生产运行、气电新能源、工程建设等全业务域的企业级知识本体，支撑合同管理、计划调度、计量结算、安全应急、设备运维、工程项目的全链路数字化管理。',
   version: '1.0.0',
   status: 'published',

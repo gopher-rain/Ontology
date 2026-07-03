@@ -87,6 +87,7 @@ export function TopBar() {
   const isActionTypesPage = location.pathname.includes('/action-types')
   const isInferenceRulesPage = location.pathname.includes('/inference-rules')
   const setInstanceCreateDialogOpen = useOntologyStore((s) => s.setInstanceCreateDialogOpen)
+  const setInstanceClassFilter = useOntologyStore((s) => s.setInstanceClassFilter)
   const relationSearchQuery = useOntologyStore((s) => s.relationSearchQuery)
   const setRelationSearchQuery = useOntologyStore((s) => s.setRelationSearchQuery)
   const setRelationCreateDialogOpen = useOntologyStore((s) => s.setRelationCreateDialogOpen)
@@ -245,7 +246,7 @@ export function TopBar() {
               {instanceSearchQuery && (
                 <button
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-muted hover:text-text-secondary"
-                  onClick={() => setInstanceSearchQuery('')}
+                  onClick={() => { setInstanceSearchQuery(''); selectInstance(null); setInstanceClassFilter('all') }}
                 >
                   <X className="h-3 w-3" />
                 </button>

@@ -36,6 +36,8 @@ export interface OntologyGraphPanelProps {
   onShowMiniMapChange: (show: boolean) => void
   edgeShape?: 'bezier' | 'smoothstep' | 'straight'
   onEdgeShapeChange?: (shape: 'bezier' | 'smoothstep' | 'straight') => void
+  edgeAnimation?: 'static' | 'dynamic'
+  onEdgeAnimationChange?: (mode: 'static' | 'dynamic') => void
   extraControls?: React.ReactNode
 }
 
@@ -55,6 +57,8 @@ export function OntologyGraphPanel({
   onShowMiniMapChange,
   edgeShape,
   onEdgeShapeChange,
+  edgeAnimation,
+  onEdgeAnimationChange,
   extraControls,
 }: OntologyGraphPanelProps) {
   if (!open) {
@@ -148,6 +152,25 @@ export function OntologyGraphPanel({
                 <ToggleGroupItem value="straight" aria-label="直线" className="flex-1 flex-col gap-1 py-1.5 text-[10px] cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
                   <EdgeShapePreview shape="straight" active={edgeShape === 'straight'} />
                   直线
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          )}
+
+          {edgeAnimation && onEdgeAnimationChange && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-zinc-400">动画</p>
+              <ToggleGroup
+                type="single"
+                value={edgeAnimation}
+                onValueChange={(v) => { if (v) onEdgeAnimationChange(v as 'static' | 'dynamic') }}
+                className="w-full justify-start"
+              >
+                <ToggleGroupItem value="static" aria-label="静态" className="flex-1 gap-1.5 text-xs cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+                  静态
+                </ToggleGroupItem>
+                <ToggleGroupItem value="dynamic" aria-label="动态" className="flex-1 gap-1.5 text-xs cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+                  动态
                 </ToggleGroupItem>
               </ToggleGroup>
             </div>

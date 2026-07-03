@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, useCallback } from 'react'
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { type Node, type Edge, MarkerType, ReactFlowProvider, ConnectionMode, SmoothStepEdge } from 'reactflow'
 import 'reactflow/dist/style.css'
 import { useOntologyStore } from '@/store/ontologyStore'
-import type { Instance, DataType } from '@/types'
+import type { Instance, DataType, Relation } from '@/types'
 import { DATA_TYPE_LABELS } from '@/types'
 import { OntologyGraph } from '@/components/OntologyGraph'
 import ClassNode from '@/components/ClassNode'
@@ -79,7 +79,12 @@ export default function InstancesPage() {
   const [tempRelations, setTempRelations] = useState<TempRelation[]>([])
 
   // 图右键菜单
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; type: 'node' | 'edge'; id?: string } | null>(null)
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
+
+  // 悬浮提示
+  const [tooltip, setTooltip] = useState<{ nodeId?: string; edgeId?: string; x: number; y: number } | null>(null)
+  const hoveredNodeRef = useRef<string | null>(null)
 
   // 图视图选项
   const [graphLayout, setGraphLayout] = useState<'force' | 'layered'>('layered')
@@ -89,6 +94,7 @@ export default function InstancesPage() {
   const [showGrid, setShowGrid] = useState(true)
   const [showMiniMap, setShowMiniMap] = useState(true)
   const [edgeShape, setEdgeShape] = useState<'bezier' | 'smoothstep' | 'straight'>('bezier')
+  const [edgeAnimation, setEdgeAnimation] = useState<'static' | 'dynamic'>('static')
 
   // 实例选中状态
   const selectedInstanceId = useOntologyStore((s) => s.selectedInstanceId)
@@ -160,14 +166,23 @@ export default function InstancesPage() {
     }))
   }, [graphFilteredClasses, properties])
 
-  // 关联实例映射：classId → { instanceId, instanceName }
+  // 关联实例映射：classId → { instanceId, instanceName }（含正向和反向关系）
   const relatedInstanceMap = useMemo(() => {
     if (!selectedInstance) return {}
     const map: Record<string, { instanceId: string; instanceName: string }> = {}
+    // 正向：选中实例的 relations
     selectedInstance.relations.forEach((rel) => {
       const targetInst = instances.find((i) => i.id === rel.targetInstanceId)
       if (targetInst) {
         map[targetInst.classId] = { instanceId: targetInst.id, instanceName: targetInst.name }
+      }
+    })
+    // 反向：其他实例的 relations 指向选中实例
+    instances.forEach((inst) => {
+      if (inst.id === selectedInstance.id) return
+      const hasReverse = inst.relations.some((r) => r.targetInstanceId === selectedInstance.id)
+      if (hasReverse) {
+        map[inst.classId] = { instanceId: inst.id, instanceName: inst.name }
       }
     })
     return map
@@ -175,21 +190,17 @@ export default function InstancesPage() {
 
   const graphNodes = useMemo<Node[]>(() => {
     if (baseNodes.length === 0) return []
-    // 构建关联实例的类→实例名映射
+    // 从 relatedInstanceMap 构建 classId → 实例名映射（含正向和反向）
     const relatedInstanceLabel: Record<string, string> = {}
-    if (selectedInstance) {
-      selectedInstance.relations.forEach((rel) => {
-        const targetInst = instances.find((i) => i.id === rel.targetInstanceId)
-        if (targetInst) {
-          relatedInstanceLabel[targetInst.classId] = targetInst.name
-        }
-      })
-    }
+    Object.entries(relatedInstanceMap).forEach(([clsId, info]) => {
+      relatedInstanceLabel[clsId] = info.instanceName
+    })
     const noInstance = !selectedInstance && !instanceSearchQuery.trim()
     return baseNodes.map((n) => {
       const isFocusClass = selectedInstance && n.id === selectedInstance.classId
       const isRelated = activeExploreNodes && activeExploreNodes.has(n.id) && n.id !== selectedInstance?.classId
-      // 焦点节点用选中实例名，关联节点用对应实例名
+      const hasInstance = isFocusClass || !!relatedInstanceLabel[n.id]
+      // 焦点节点用选中实例名，关联节点有实例则用实例名，否则用类名
       const label = isFocusClass
         ? selectedInstance!.name
         : isRelated && relatedInstanceLabel[n.id]
@@ -203,15 +214,16 @@ export default function InstancesPage() {
           isInstanceOverlay: isFocusClass || !!(isRelated && relatedInstanceLabel[n.id]),
           instanceName: isFocusClass ? selectedInstance!.name : relatedInstanceLabel[n.id],
         },
+        // 无实例/探索：节点不在关联范围内或关联但无实例 → 变暗
         style: noInstance
           ? { opacity: 0.15, filter: 'grayscale(1)' }
-          : activeExploreNodes && !activeExploreNodes.has(n.id)
+          : activeExploreNodes && (!activeExploreNodes.has(n.id) || (selectedInstance && !hasInstance))
             ? { opacity: 0.15, filter: 'grayscale(1)' }
             : undefined,
         selected: isFocusClass,
       }
     })
-  }, [baseNodes, selectedInstance, activeExploreNodes, instances])
+  }, [baseNodes, selectedInstance, activeExploreNodes, relatedInstanceMap])
 
   const rfEdges = useMemo<Edge[]>(() => {
     const relationEdges = relations.flatMap((r) =>
@@ -263,9 +275,12 @@ export default function InstancesPage() {
     return rfEdges.map((edge) => {
       const savedHandle = saved?.edgeHandles[edge.id]
       const noInstance = !selectedInstance && !instanceSearchQuery.trim()
+      // 选中实例或类筛选探索模式：关联范围外的边变暗
       const dimmed = noInstance
         ? true
         : activeExploreNodes && !(activeExploreNodes.has(edge.source) && activeExploreNodes.has(edge.target))
+      // 选中实例且动画为动态时，关联范围内的关系边显示数据流动效果（排除子类边）
+      const isFlowEdge = edgeAnimation === 'dynamic' && !!selectedInstance && !dimmed && !edge.id.startsWith('subclass-')
       const base = savedHandle
         ? { ...edge, sourceHandle: savedHandle.sourceHandle, targetHandle: savedHandle.targetHandle }
         : edge.source === edge.target
@@ -274,9 +289,9 @@ export default function InstancesPage() {
       if (dimmed) {
         return { ...base, style: { ...base.style, opacity: 0.08 }, animated: false }
       }
-      return base
+      return { ...base, animated: isFlowEdge }
     })
-  }, [rfEdges, graphState, currentOntologyId, activeExploreNodes])
+  }, [rfEdges, graphState, currentOntologyId, activeExploreNodes, selectedInstance, edgeAnimation])
 
   // 初始加载图状态
   useEffect(() => {
@@ -329,25 +344,121 @@ export default function InstancesPage() {
       setInstanceClassFilter('all')
     }
     setContextMenu(null)
+    setSelectedEdgeId(null)
   }, [selectInstance, instanceSearchQuery, setInstanceClassFilter])
 
   const onNodeContextMenu = useCallback(
     (event: React.MouseEvent, node: Node) => {
       if (!instanceSearchQuery.trim() || !selectedInstance || node.id !== selectedInstance.classId) return
       event.preventDefault()
-      setContextMenu({ x: event.clientX, y: event.clientY })
+      setContextMenu({ x: event.clientX, y: event.clientY, type: 'node' })
     },
     [instanceSearchQuery, selectedInstance],
   )
+
+  const onEdgeContextMenu = useCallback(
+    (event: React.MouseEvent, edge: Edge) => {
+      if (edge.id.startsWith('subclass-')) return
+      event.preventDefault()
+      setContextMenu({ x: event.clientX, y: event.clientY, type: 'edge', id: edge.id })
+    },
+    [],
+  )
+
+  const handleEdgeContextMenuAction = useCallback(() => {
+    if (!contextMenu || contextMenu.type !== 'edge') return
+    setSelectedEdgeId(contextMenu.id!)
+    setContextMenu(null)
+  }, [contextMenu])
+
+  const selectedEdge = useMemo(() => {
+    if (!selectedEdgeId) return null
+    // 从边 ID 反查 relation
+    const rel = relations.find((r) => {
+      if (r.id === selectedEdgeId) return true
+      // InstancesPage 的边 ID 格式：对于多端点关系是 r.id-source-target
+      if (selectedEdgeId.startsWith(r.id + '-')) return true
+      return false
+    })
+    if (!rel) return null
+    return rel
+  }, [selectedEdgeId, relations])
+
+  // 悬浮提示回调
+  const onNodeMouseEnter = useCallback((_event: React.MouseEvent, node: Node) => {
+    hoveredNodeRef.current = node.id
+    setTooltip({ nodeId: node.id, x: _event.clientX + 12, y: _event.clientY + 12 })
+  }, [])
+
+  const onNodeMouseLeave = useCallback(() => {
+    hoveredNodeRef.current = null
+    setTooltip(null)
+  }, [])
+
+  const onEdgeMouseEnter = useCallback((_event: React.MouseEvent, edge: Edge) => {
+    if (edge.id.startsWith('subclass-')) return
+    setTooltip({ edgeId: edge.id, x: _event.clientX + 12, y: _event.clientY + 12 })
+  }, [])
+
+  const onEdgeMouseLeave = useCallback(() => {
+    setTooltip(null)
+  }, [])
+
+  const onPaneMouseMove = useCallback((event: React.MouseEvent) => {
+    if (hoveredNodeRef.current) {
+      setTooltip({
+        nodeId: hoveredNodeRef.current,
+        x: event.clientX + 12,
+        y: event.clientY + 12,
+      })
+    }
+  }, [])
+
+  const tooltipData = useMemo(() => {
+    if (!tooltip) return null
+    if (tooltip.nodeId) {
+      const cls = classes.find((c) => c.id === tooltip.nodeId)
+      if (!cls) return null
+      const propCount = properties.filter((p) => p.bindings.some((b: any) => b.classId === cls.id)).length
+      return {
+        type: 'node' as const,
+        name: cls.name,
+        label: cls.label,
+        instanceLabel: tooltip.nodeId === selectedInstance?.classId ? selectedInstance.name : undefined,
+        propertyCount: propCount,
+      }
+    }
+    if (tooltip.edgeId) {
+      // 从边 ID 反查 relation
+      const rel = relations.find((r) => {
+        if (r.id === tooltip.edgeId) return true
+        if (tooltip.edgeId.startsWith(r.id + '-')) return true
+        return false
+      })
+      if (!rel) return null
+      return {
+        type: 'edge' as const,
+        name: rel.name,
+        description: rel.description,
+      }
+    }
+    return null
+  }, [tooltip, classes, properties, relations, selectedInstance])
 
   const graphInteractions = useMemo(() => ({
     onNodeClick,
     onPaneClick,
     onNodeContextMenu,
+    onEdgeContextMenu,
+    onNodeMouseEnter,
+    onNodeMouseLeave,
+    onEdgeMouseEnter,
+    onEdgeMouseLeave,
+    onPaneMouseMove,
     nodesConnectable: false,
     connectionMode: ConnectionMode.Loose,
     connectionRadius: 30,
-  }), [onNodeClick, onPaneClick, onNodeContextMenu])
+  }), [onNodeClick, onPaneClick, onNodeContextMenu, onEdgeContextMenu, onNodeMouseEnter, onNodeMouseLeave, onEdgeMouseEnter, onEdgeMouseLeave, onPaneMouseMove])
 
   const graphPositionPersistence = useMemo(() => ({
     saved: currentOntologyId ? graphState[currentOntologyId]?.[graphLayout] : undefined,
@@ -425,8 +536,9 @@ export default function InstancesPage() {
 
   const handleClassFilterChange = useCallback((classId: string) => {
     setInstanceSearchQuery('')
+    selectInstance(null)
     setInstanceClassFilter(classId)
-  }, [setInstanceSearchQuery, setInstanceClassFilter])
+  }, [setInstanceSearchQuery, selectInstance, setInstanceClassFilter])
 
   const renderClassTree = (nodes: any[], depth: number = 0): React.ReactNode[] => {
     return nodes.flatMap((cls) => {
@@ -800,37 +912,120 @@ export default function InstancesPage() {
               onLayoutSpacingCommit={() => setLayoutTrigger((prev) => prev + 1)}
               edgeShape={edgeShape}
               onEdgeShapeChange={setEdgeShape}
+              edgeAnimation={edgeAnimation}
+              onEdgeAnimationChange={setEdgeAnimation}
             />
             </ReactFlowProvider>
+            {/* 悬浮提示 */}
+            {tooltip && tooltipData && (
+              <div
+                className="fixed z-[9999] pointer-events-none rounded-lg border border-zinc-600 bg-zinc-800/95 p-2.5 shadow-lg backdrop-blur-sm"
+                style={{ left: tooltip.x, top: tooltip.y }}
+              >
+                <div className="flex flex-col gap-1 max-w-48">
+                  <span className="font-semibold text-xs text-zinc-100">
+                    {tooltipData.name}
+                    {tooltipData.type === 'node' && tooltipData.label && tooltipData.label !== tooltipData.name && (
+                      <span className="text-zinc-400"> ({tooltipData.label})</span>
+                    )}
+                    {tooltipData.type === 'node' && tooltipData.instanceLabel && (
+                      <span className="text-accent-purple"> · {tooltipData.instanceLabel}</span>
+                    )}
+                  </span>
+                  {tooltipData.type === 'edge' && tooltipData.description && (
+                    <p className="text-[10px] text-zinc-400 leading-relaxed line-clamp-3">{tooltipData.description}</p>
+                  )}
+                  {tooltipData.type === 'node' && tooltipData.propertyCount > 0 && (
+                    <span className="text-[10px] text-zinc-500">{tooltipData.propertyCount} 个属性</span>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* 右键菜单 */}
-            {contextMenu && selectedInstance && (
+            {contextMenu && (
               <div
                 className="fixed z-[10000] rounded-lg border border-zinc-600 bg-zinc-800 p-2 shadow-xl"
                 style={{ left: contextMenu.x, top: contextMenu.y }}
                 onClick={() => setContextMenu(null)}
               >
-                <button
-                  className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
-                  onClick={() => handleContextMenuAction('view')}
-                >
-                  <Info className="h-3.5 w-3.5" />
-                  查看详情
-                </button>
-                <button
-                  className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
-                  onClick={() => handleContextMenuAction('edit')}
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                  编辑实例
-                </button>
-                <button
-                  className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-accent-red hover:bg-zinc-700"
-                  onClick={() => handleContextMenuAction('delete')}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  删除实例
-                </button>
+                {contextMenu.type === 'edge' ? (
+                  <button
+                    className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                    onClick={() => handleEdgeContextMenuAction()}
+                  >
+                    <Info className="h-3.5 w-3.5" />
+                    查看关系详情
+                  </button>
+                ) : selectedInstance ? (
+                  <>
+                    <button
+                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                      onClick={() => handleContextMenuAction('view')}
+                    >
+                      <Info className="h-3.5 w-3.5" />
+                      查看详情
+                    </button>
+                    <button
+                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                      onClick={() => handleContextMenuAction('edit')}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      编辑实例
+                    </button>
+                    <button
+                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-accent-red hover:bg-zinc-700"
+                      onClick={() => handleContextMenuAction('delete')}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      删除实例
+                    </button>
+                  </>
+                ) : null}
               </div>
+            )}
+
+            {/* 边（关系）详情面板 */}
+            {selectedEdge && (
+              <>
+                <div className="absolute inset-0 z-10" onClick={() => setSelectedEdgeId(null)} />
+                <div className="absolute right-0 top-0 z-20 h-full w-72 border-l border-zinc-700 bg-zinc-900/95 p-4 backdrop-blur-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-sm font-semibold text-zinc-200">关系详情</h3>
+                    <button
+                      className="rounded p-1 text-zinc-500 hover:text-zinc-300"
+                      onClick={() => setSelectedEdgeId(null)}
+                    >
+                      <Trash2 className="h-4 w-4" style={{ display: 'none' }} />
+                      <span className="text-xs">✕</span>
+                    </button>
+                  </div>
+                  <div className="space-y-4">
+                    <div>
+                      <span className="text-xs text-zinc-500">名称</span>
+                      <p className="text-sm text-zinc-200 font-medium">{selectedEdge.name}</p>
+                    </div>
+                    {selectedEdge.description && (
+                      <div>
+                        <span className="text-xs text-zinc-500">描述</span>
+                        <p className="text-sm text-zinc-400 mt-1">{selectedEdge.description}</p>
+                      </div>
+                    )}
+                    <div>
+                      <span className="text-xs text-zinc-500">端点</span>
+                      {selectedEdge.endpoints.map((ep, i) => {
+                        const srcCls = classes.find((c) => c.id === ep.sourceClassId)
+                        const tgtCls = classes.find((c) => c.id === ep.targetClassId)
+                        return (
+                          <p key={i} className="text-sm text-zinc-300">
+                            {srcCls?.label || srcCls?.name || ep.sourceClassId} → {tgtCls?.label || tgtCls?.name || ep.targetClassId}
+                          </p>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         </>

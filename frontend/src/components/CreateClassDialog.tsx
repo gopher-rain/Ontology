@@ -177,7 +177,23 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
       setEquivalentClassIds(editingClass.equivalentClassIds || [])
       setDisjointUnionOf(editingClass.disjointUnionOf || [])
       setHasKey(editingClass.hasKey || [])
-      setTempProperties([])
+      // 加载该类的已有属性绑定
+      const existingProps: TempProperty[] = []
+      storeProperties.forEach((p) => {
+        const binding = p.bindings.find((b: any) => b.classId === editingClass.id)
+        if (binding) {
+          existingProps.push({
+            key: `prop-${p.id}`,
+            name: p.name,
+            description: p.description,
+            dataType: p.dataType,
+            required: binding.required || false,
+            defaultValue: binding.defaultValue || '',
+            constraints: binding.constraints || {},
+          })
+        }
+      })
+      setTempProperties(existingProps)
       // 加载该类的已有关系端点
       const eps: TempEndpoint[] = []
       relations.forEach((rel) => {
@@ -209,11 +225,18 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
 
     if (isEditMode && classId) {
       const newPropIds = tempProperties.map((p) => {
-        // 已有属性：追加绑定
+        // 已有属性：更新或追加绑定
         const existing = storeProperties.find((sp) => sp.name === p.name.trim())
         if (existing && existing.name) {
           const newBinding = { classId, required: p.required, defaultValue: p.defaultValue.trim() || undefined, constraints: Object.keys(p.constraints).length > 0 ? { ...p.constraints } : undefined }
-          updateProperty(existing.id, { bindings: [...existing.bindings, newBinding] })
+          const bindingIdx = existing.bindings.findIndex((b: any) => b.classId === classId)
+          const newBindings = [...existing.bindings]
+          if (bindingIdx >= 0) {
+            newBindings[bindingIdx] = newBinding
+          } else {
+            newBindings.push(newBinding)
+          }
+          updateProperty(existing.id, { bindings: newBindings })
           return existing.id
         }
         // 新属性
@@ -332,12 +355,14 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
     setIcon('Box')
     setIconColor('#a78bfa')
     setParentClassId('')
-    setIsAbstract(false)
     setIsDeprecated(false)
     setBorderStyle('solid')
     setVersionInfo('')
     setSeeAlso('')
     setDisjointClassIds([])
+    setEquivalentClassIds([])
+    setDisjointUnionOf([])
+    setHasKey([])
     setTempProperties([])
     setExpandedConstraintKey(null)
     setTempEndpoints([])

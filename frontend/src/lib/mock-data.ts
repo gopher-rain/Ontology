@@ -11,6 +11,16 @@ import {
   getNaturalGasInferenceRules,
   getNaturalGasGraphState,
 } from './natural-gas-ontology'
+import {
+  dolphinOntology,
+  getDolphinClasses,
+  getDolphinRelations,
+  getDolphinProperties,
+  getDolphinInstances,
+  getDolphinActionTypes,
+  getDolphinInferenceRules,
+  getDolphinGraphState,
+} from './dolphin-ontology'
 
 // === 本体数据 ===
 
@@ -145,6 +155,7 @@ export const mockOntologies: Ontology[] = [
     updatedAt: '2026-05-20',
   },
   naturalGasOntology,
+  dolphinOntology,
 ]
 
 // === AI Coding 本体的 Class 数据 ===
@@ -585,6 +596,7 @@ export function getMockClasses(ontologyId: string): OntologyClass[] {
     'ai-coding': aiCodingClasses.map(enrichClass),
     'food-factory': foodFactoryClasses.map(enrichClass),
     'natural-gas': getNaturalGasClasses(),
+    'dolphin': getDolphinClasses(),
   }
   return map[ontologyId] ?? []
 }
@@ -594,6 +606,7 @@ export function getMockRelations(ontologyId: string): Relation[] {
     'ai-coding': aiCodingRelations,
     'food-factory': foodFactoryRelations,
     'natural-gas': getNaturalGasRelations(),
+    'dolphin': getDolphinRelations(),
   }
   return (map[ontologyId] ?? []).map((r) => ({
     inverseRelationId: undefined,
@@ -609,6 +622,7 @@ export function getMockProperties(ontologyId: string): Property[] {
     'ai-coding': aiCodingProperties,
     'food-factory': foodFactoryProperties,
     'natural-gas': getNaturalGasProperties(),
+    'dolphin': getDolphinProperties(),
   }
   return (map[ontologyId] ?? []).map((p: any) => ({
     ...p,
@@ -621,6 +635,7 @@ export function getMockInstances(ontologyId: string): Instance[] {
     'ai-coding': aiCodingInstances,
     'food-factory': foodFactoryInstances,
     'natural-gas': getNaturalGasInstances(),
+    'dolphin': getDolphinInstances(),
   }
   return map[ontologyId] ?? []
 }
@@ -629,6 +644,7 @@ export function getMockInferenceRules(ontologyId: string): InferenceRule[] {
   const map: Record<string, InferenceRule[]> = {
     'ai-coding': aiCodingInferenceRules,
     'natural-gas': getNaturalGasInferenceRules(),
+    'dolphin': getDolphinInferenceRules(),
   }
   return map[ontologyId] ?? []
 }
@@ -637,6 +653,7 @@ export function getMockActionTypes(ontologyId: string): ActionType[] {
   const map: Record<string, ActionType[]> = {
     'ai-coding': aiCodingActionTypes,
     'natural-gas': getNaturalGasActionTypes(),
+    'dolphin': getDolphinActionTypes(),
   }
   return map[ontologyId] ?? []
 }

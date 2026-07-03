@@ -76,6 +76,8 @@ interface OntologyStore {
   classEdgeShape: 'bezier' | 'smoothstep' | 'straight'
   setClassEdgeShape: (v: 'bezier' | 'smoothstep' | 'straight') => void
   instanceSearchQuery: string
+  instanceSearchOpen: boolean
+  setInstanceSearchOpen: (open: boolean) => void
   instanceCreateDialogOpen: boolean
   instanceViewMode: 'list' | 'graph'
   instanceClassFilter: string
@@ -177,6 +179,8 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   classEdgeShape: 'bezier',
   setClassEdgeShape: (v) => set({ classEdgeShape: v, isDirty: true }),
   instanceSearchQuery: '',
+  instanceSearchOpen: false,
+  setInstanceSearchOpen: (open) => set({ instanceSearchOpen: open }),
   instanceCreateDialogOpen: false,
   instanceViewMode: 'list' as 'list' | 'graph',
   instanceClassFilter: 'all',

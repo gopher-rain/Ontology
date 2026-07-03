@@ -80,7 +80,7 @@ function toTargetHandle(h: string): string {
   return h
 }
 
-function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, exploreMode, setExploreMode, onPaneClick: onPaneClickProp }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void }) {
+function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, exploreMode, setExploreMode, onPaneClick: onPaneClickProp, edgeAnimation, onEdgeAnimationChange }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void; edgeAnimation: 'static' | 'dynamic'; onEdgeAnimationChange: (v: 'static' | 'dynamic') => void }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const { screenToFlowPosition } = useReactFlow()
   const [tooltip, setTooltip] = useState<{ nodeId?: string; edgeId?: string; x: number; y: number } | null>(null)
@@ -239,9 +239,9 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       if (dimmed) {
         return { ...base, style: { ...base.style, opacity: 0.08 }, animated: false }
       }
-      return base
+      return { ...base, animated: edgeAnimation === 'dynamic' && !edge.id.startsWith('subclass-') }
     })
-  }, [rfEdges, graphState, currentOntologyId, pendingEdgeHandles, exploreNodes])
+  }, [rfEdges, graphState, currentOntologyId, pendingEdgeHandles, exploreNodes, edgeAnimation])
 
   // 初始加载：从 mock 数据获取默认位置和边 Handle
   useEffect(() => {
@@ -558,6 +558,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         onLayoutSpacingCommit={() => setLayoutTrigger((v) => v + 1)}
         edgeShape={edgeShape}
         onEdgeShapeChange={setEdgeShape}
+        edgeAnimation={edgeAnimation}
+        onEdgeAnimationChange={onEdgeAnimationChange}
         onDisplayOptionsChange={(opts) => {
           if (opts.showEdgeLabels !== undefined) setShowEdgeLabels(opts.showEdgeLabels)
           if (opts.showGrid !== undefined) setShowGrid(opts.showGrid)
@@ -827,6 +829,7 @@ export default function ClassesPage() {
   const setExploreMode = useOntologyStore((s) => s.setClassGraphExploreMode)
   const [layoutTrigger, setLayoutTrigger] = useState(0)
   const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
+  const [edgeAnimation, setEdgeAnimation] = useState<'static' | 'dynamic'>('static')
 
   const filteredClasses = useMemo(() => {
     if (!searchQuery.trim()) return classes
@@ -973,7 +976,7 @@ export default function ClassesPage() {
         </div>
       ) : (
         <ReactFlowProvider>
-          <GraphView showEdgeLabels={showEdgeLabels} setShowEdgeLabels={setShowEdgeLabels} showGrid={showGrid} setShowGrid={setShowGrid} showMiniMap={showMiniMap} setShowMiniMap={setShowMiniMap} onNodeDoubleClick={(nodeId) => { setEditingClassId(nodeId); setEditDialogOpen(true) }} onCreateClass={(x, y) => { setNewClassPosition({ x, y }); setCreateDialogOpen(true) }} layoutTrigger={layoutTrigger} setLayoutTrigger={setLayoutTrigger} layoutSpacing={layoutSpacing} setLayoutSpacing={setLayoutSpacing} onViewDetail={(nodeId) => { selectClass(nodeId); setDetailClassId(nodeId) }} onCloseDetail={() => setDetailClassId(null)} exploreMode={exploreMode} setExploreMode={setExploreMode} />
+          <GraphView showEdgeLabels={showEdgeLabels} setShowEdgeLabels={setShowEdgeLabels} showGrid={showGrid} setShowGrid={setShowGrid} showMiniMap={showMiniMap} setShowMiniMap={setShowMiniMap} onNodeDoubleClick={(nodeId) => { setEditingClassId(nodeId); setEditDialogOpen(true) }} onCreateClass={(x, y) => { setNewClassPosition({ x, y }); setCreateDialogOpen(true) }} layoutTrigger={layoutTrigger} setLayoutTrigger={setLayoutTrigger} layoutSpacing={layoutSpacing} setLayoutSpacing={setLayoutSpacing} onViewDetail={(nodeId) => { selectClass(nodeId); setDetailClassId(nodeId) }} onCloseDetail={() => setDetailClassId(null)} exploreMode={exploreMode} setExploreMode={setExploreMode} edgeAnimation={edgeAnimation} onEdgeAnimationChange={setEdgeAnimation} />
         </ReactFlowProvider>
       )}
 
