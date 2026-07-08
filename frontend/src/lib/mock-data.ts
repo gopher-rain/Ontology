@@ -21,6 +21,16 @@ import {
   getDolphinInferenceRules,
   getDolphinGraphState,
 } from './dolphin-ontology'
+import {
+  financeOntology,
+  getFinanceClasses,
+  getFinanceRelations,
+  getFinanceProperties,
+  getFinanceInstances,
+  getFinanceActionTypes,
+  getFinanceInferenceRules,
+  getFinanceGraphState,
+} from './finance-ontology'
 
 // === 本体数据 ===
 
@@ -156,6 +166,7 @@ export const mockOntologies: Ontology[] = [
   },
   naturalGasOntology,
   dolphinOntology,
+  financeOntology,
 ]
 
 // === AI Coding 本体的 Class 数据 ===
@@ -597,6 +608,7 @@ export function getMockClasses(ontologyId: string): OntologyClass[] {
     'food-factory': foodFactoryClasses.map(enrichClass),
     'natural-gas': getNaturalGasClasses(),
     'dolphin': getDolphinClasses(),
+    'finance': getFinanceClasses(),
   }
   return map[ontologyId] ?? []
 }
@@ -607,6 +619,7 @@ export function getMockRelations(ontologyId: string): Relation[] {
     'food-factory': foodFactoryRelations,
     'natural-gas': getNaturalGasRelations(),
     'dolphin': getDolphinRelations(),
+    'finance': getFinanceRelations(),
   }
   return (map[ontologyId] ?? []).map((r) => ({
     inverseRelationId: undefined,
@@ -623,6 +636,7 @@ export function getMockProperties(ontologyId: string): Property[] {
     'food-factory': foodFactoryProperties,
     'natural-gas': getNaturalGasProperties(),
     'dolphin': getDolphinProperties(),
+    'finance': getFinanceProperties(),
   }
   return (map[ontologyId] ?? []).map((p: any) => ({
     ...p,
@@ -636,6 +650,7 @@ export function getMockInstances(ontologyId: string): Instance[] {
     'food-factory': foodFactoryInstances,
     'natural-gas': getNaturalGasInstances(),
     'dolphin': getDolphinInstances(),
+    'finance': getFinanceInstances(),
   }
   return map[ontologyId] ?? []
 }
@@ -645,6 +660,7 @@ export function getMockInferenceRules(ontologyId: string): InferenceRule[] {
     'ai-coding': aiCodingInferenceRules,
     'natural-gas': getNaturalGasInferenceRules(),
     'dolphin': getDolphinInferenceRules(),
+    'finance': getFinanceInferenceRules(),
   }
   return map[ontologyId] ?? []
 }
@@ -654,6 +670,7 @@ export function getMockActionTypes(ontologyId: string): ActionType[] {
     'ai-coding': aiCodingActionTypes,
     'natural-gas': getNaturalGasActionTypes(),
     'dolphin': getDolphinActionTypes(),
+    'finance': getFinanceActionTypes(),
   }
   return map[ontologyId] ?? []
 }

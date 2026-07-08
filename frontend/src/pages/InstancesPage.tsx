@@ -42,7 +42,7 @@ export default function InstancesPage() {
   const { id } = useParams<{ id: string }>()
 
   // 通用 store 状态
-  const selectOntology = useOntologyStore((s) => s.selectOntology)
+  const selectOntologyFromApi = useOntologyStore((s) => s.selectOntologyFromApi)
   const classes = useOntologyStore((s) => s.classes)
   const properties = useOntologyStore((s) => s.properties)
   const relations = useOntologyStore((s) => s.relations)
@@ -161,17 +161,18 @@ export default function InstancesPage() {
         isDeprecated: c.isDeprecated,
         borderStyle: c.borderStyle,
         properties: properties.filter((p) => p.bindings.some((b: any) => b.classId === c.id)),
+        highlighted: c.id === instanceClassFilter,
       },
       position: { x: 0, y: 0 },
     }))
-  }, [graphFilteredClasses, properties])
+  }, [graphFilteredClasses, properties, instanceClassFilter])
 
   // 关联实例映射：classId → { instanceId, instanceName }（含正向和反向关系）
   const relatedInstanceMap = useMemo(() => {
     if (!selectedInstance) return {}
     const map: Record<string, { instanceId: string; instanceName: string }> = {}
     // 正向：选中实例的 relations
-    selectedInstance.relations.forEach((rel) => {
+    ;(selectedInstance.relations || []).forEach((rel) => {
       const targetInst = instances.find((i) => i.id === rel.targetInstanceId)
       if (targetInst) {
         map[targetInst.classId] = { instanceId: targetInst.id, instanceName: targetInst.name }
@@ -196,6 +197,7 @@ export default function InstancesPage() {
       relatedInstanceLabel[clsId] = info.instanceName
     })
     const noInstance = !selectedInstance && !instanceSearchQuery.trim()
+    const isFilterOnly = instanceClassFilter !== 'all' && noInstance
     return baseNodes.map((n) => {
       const isFocusClass = selectedInstance && n.id === selectedInstance.classId
       const isRelated = activeExploreNodes && activeExploreNodes.has(n.id) && n.id !== selectedInstance?.classId
@@ -214,12 +216,14 @@ export default function InstancesPage() {
           isInstanceOverlay: isFocusClass || !!(isRelated && relatedInstanceLabel[n.id]),
           instanceName: isFocusClass ? selectedInstance!.name : relatedInstanceLabel[n.id],
         },
-        // 无实例/探索：节点不在关联范围内或关联但无实例 → 变暗
-        style: noInstance
-          ? { opacity: 0.15, filter: 'grayscale(1)' }
-          : activeExploreNodes && (!activeExploreNodes.has(n.id) || (selectedInstance && !hasInstance))
+        // 仅筛选模式：当前筛选的类高亮，其余变暗
+        style: isFilterOnly
+          ? (n.id === instanceClassFilter ? undefined : { opacity: 0.15, filter: 'grayscale(1)' })
+          : noInstance
             ? { opacity: 0.15, filter: 'grayscale(1)' }
-            : undefined,
+            : activeExploreNodes && (!activeExploreNodes.has(n.id) || (selectedInstance && !hasInstance))
+              ? { opacity: 0.15, filter: 'grayscale(1)' }
+              : undefined,
         selected: isFocusClass,
       }
     })
@@ -471,7 +475,7 @@ export default function InstancesPage() {
 
   const { setOpen: setSidebarOpen } = useSidebar()
 
-  useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
+  useEffect(() => { if (id) selectOntologyFromApi(id) }, [id, selectOntologyFromApi])
   useEffect(() => { if (instanceCreateDialogOpen) { openCreate(); setInstanceCreateDialogOpen(false) } }, [instanceCreateDialogOpen])
   useEffect(() => {
     if (instanceViewMode === 'graph') {

@@ -197,6 +197,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
   }, [relations, graphClasses, showEdgeLabels, exploreNodes, edgeShape])
 
   const baseNodes = useMemo<Node[]>(() => {
+    const saved = currentOntologyId ? graphState[currentOntologyId] : undefined
+    const savedPositions = saved?.[layout] as Record<string, { x: number; y: number }> | undefined
     return graphClasses.map((c) => ({
       id: c.id,
       type: 'classNode',
@@ -209,10 +211,11 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         isDeprecated: c.isDeprecated,
         borderStyle: c.borderStyle,
         properties: properties.filter((p) => p.bindings.some((b: any) => b.classId === c.id)),
+        highlighted: c.id === selectedClassId && exploreMode,
       },
-      position: { x: 0, y: 0 },
+      position: savedPositions?.[c.id] ?? { x: 0, y: 0 },
     }))
-  }, [graphClasses, properties])
+  }, [graphClasses, properties, graphState, currentOntologyId, layout, selectedClassId, exploreMode])
 
   const layoutedNodes = useMemo<Node[]>(() => {
     if (baseNodes.length === 0) return []
@@ -243,16 +246,20 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
     })
   }, [rfEdges, graphState, currentOntologyId, pendingEdgeHandles, exploreNodes, edgeAnimation])
 
-  // 初始加载：从 mock 数据获取默认位置和边 Handle
+  // 初始加载：仅当没有任何已保存状态时才从 mock 生成布局
   useEffect(() => {
     if (!currentOntologyId || baseNodes.length === 0) return
     const saved = graphState[currentOntologyId]
-    if (saved?.[layout] && saved?.edgeHandles && Object.keys(saved.edgeHandles).length > 0) return
+    // 已有的图状态（来自 API 或 localStorage）优先，只对完全空白的情况做初始化
+    const hasNodePositions = saved?.[layout] && Object.keys(saved[layout]!).length > 0
+    if (hasNodePositions) return
     const mockState = getMockGraphState(currentOntologyId)
     updateGraphState(currentOntologyId, {
       layered: mockState.layered,
       force: mockState.force,
-      edgeHandles: mockState.edgeHandles,
+      edgeHandles: saved?.edgeHandles && Object.keys(saved.edgeHandles).length > 0
+        ? undefined
+        : mockState.edgeHandles,
     })
   }, [currentOntologyId, baseNodes.length])
 
@@ -261,8 +268,14 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       const isSelect = node.id !== selectedClassId
       selectClass(isSelect ? node.id : null)
       setExploreMode(isSelect)
+      if (isSelect) {
+        const cls = classes.find((c) => c.id === node.id)
+        setSearchQuery(cls?.label || cls?.name || node.id)
+      } else {
+        setSearchQuery('')
+      }
     },
-    [selectedClassId, selectClass, setExploreMode],
+    [selectedClassId, selectClass, setExploreMode, classes, setSearchQuery],
   )
 
   const onEdgeClick = useCallback((_event: React.MouseEvent, edge: Edge) => {
@@ -606,9 +619,13 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
                   onChange={(e) => setPendingRelId(e.target.value)}
                 >
                   <option value="">-- 请选择 --</option>
-                  {relations.map((r) => (
-                    <option key={r.id} value={r.id}>{r.name}</option>
-                  ))}
+                  {relations.length === 0 ? (
+                    <option value="" disabled>暂无关系，请先在 Relations 页面创建</option>
+                  ) : (
+                    relations.map((r) => (
+                      <option key={r.id} value={r.id}>{r.name}</option>
+                    ))
+                  )}
                 </select>
               </div>
               <p className="text-[10px] text-text-muted">
@@ -796,7 +813,7 @@ import { useSidebar } from '@/components/ui/sidebar'
 // ---- 主页面组件 ----
 export default function ClassesPage() {
   const { id } = useParams<{ id: string }>()
-  const selectOntology = useOntologyStore((s) => s.selectOntology)
+  const selectOntologyFromApi = useOntologyStore((s) => s.selectOntologyFromApi)
   const classes = useOntologyStore((s) => s.classes)
   const properties = useOntologyStore((s) => s.properties)
   const relations = useOntologyStore((s) => s.relations)
@@ -851,8 +868,8 @@ export default function ClassesPage() {
   }
 
   useEffect(() => {
-    if (id) selectOntology(id)
-  }, [id, selectOntology])
+    if (id) selectOntologyFromApi(id)
+  }, [id, selectOntologyFromApi])
 
   // 右键创建 Class 时，监听新类出现并保存位置
   const prevClassesLenRef = useRef(classes.length)

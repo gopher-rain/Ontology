@@ -273,7 +273,7 @@ function RuleDialog({ open, onOpenChange, ruleId }: { open: boolean; onOpenChang
 
 export default function InferenceRulesPage() {
   const { id } = useParams<{ id: string }>()
-  const selectOntology = useOntologyStore((s) => s.selectOntology)
+  const selectOntologyFromApi = useOntologyStore((s) => s.selectOntologyFromApi)
   const classes = useOntologyStore((s) => s.classes)
   const properties = useOntologyStore((s) => s.properties)
   const relations = useOntologyStore((s) => s.relations)
@@ -287,7 +287,7 @@ export default function InferenceRulesPage() {
   const [deleteRuleId, setDeleteRuleId] = useState<string | null>(null)
   const [viewRuleId, setViewRuleId] = useState<string | null>(null)
 
-  useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
+  useEffect(() => { if (id) selectOntologyFromApi(id) }, [id, selectOntologyFromApi])
   useEffect(() => { if (inferenceRuleCreateDialogOpen) { handleCreate(); setInferenceRuleCreateDialogOpen(false) } }, [inferenceRuleCreateDialogOpen])
 
   const getClassName = (classId: string) => { const cls = classes.find((c) => c.id === classId); return cls?.label || cls?.name || classId }

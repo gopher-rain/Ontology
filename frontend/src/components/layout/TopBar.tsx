@@ -9,11 +9,14 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { useOntologyStore } from '@/store/ontologyStore'
-import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X } from 'lucide-react'
+import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X, Download, Zap, Brain } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CreateClassDialog } from '@/components/CreateClassDialog'
+import { getExportUrl } from '@/lib/api'
+import { toast } from 'sonner'
 
 const breadcrumbLabels: Record<string, string> = {
   ontologies: 'Ontologies',
@@ -25,6 +28,8 @@ const breadcrumbLabels: Record<string, string> = {
   'action-types': 'Action Types',
   topology: 'Topology',
   'page-configs': 'Page Configs',
+  sparql: 'SPARQL',
+  reasoning: 'Reasoning',
 }
 
 export function TopBar() {
@@ -48,6 +53,12 @@ export function TopBar() {
     || (pendingEdgeHandles !== null && Object.keys(pendingEdgeHandles).length > 0)
     || (pendingLabelOffsets !== null && Object.keys(pendingLabelOffsets).length > 0)
   const [saved, setSaved] = useState(false)
+  const isReasoningPage = location.pathname.includes('/reasoning')
+  const reasoningReasoner = useOntologyStore((s) => s.reasoningReasoner)
+  const setReasoningReasoner = useOntologyStore((s) => s.setReasoningReasoner)
+  const triggerReasoning = useOntologyStore((s) => s.triggerReasoning)
+  const reasoningRunning = useOntologyStore((s) => s.reasoningRunning)
+  const setReasoningRunning = useOntologyStore((s) => s.setReasoningRunning)
 
   const segments = location.pathname.split('/').filter(Boolean).filter(s => s !== 'ontologies' && s !== 'list')
   const isClassesPage = location.pathname.includes('/classes')
@@ -136,6 +147,24 @@ export function TopBar() {
     setTimeout(() => setSaved(false), 1500)
   }
 
+  const handleExport = async () => {
+    if (!id || !currentOntology) return
+    try {
+      const url = getExportUrl(id)
+      const res = await fetch(url)
+      if (!res.ok) throw new Error(`导出失败: ${res.status}`)
+      const blob = await res.blob()
+      const blobUrl = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = blobUrl
+      a.download = `${currentOntology.name.replace(/[/\\ ]/g, '_')}.ttl`
+      a.click()
+      URL.revokeObjectURL(blobUrl)
+    } catch {
+      toast.error('导出失败')
+    }
+  }
+
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-bg-secondary px-4">
       <div className="flex items-center gap-3">
@@ -146,6 +175,7 @@ export function TopBar() {
               const isLast = i === segments.length - 1
               const label = currentOntology && seg === id ? currentOntology.name : (breadcrumbLabels[seg] ?? seg)
               const href = '/' + segments.slice(0, i + 1).join('/')
+              const isOntologyId = seg === id
 
               return (
                 <div key={seg} className="flex items-center gap-1.5">
@@ -155,12 +185,18 @@ export function TopBar() {
                     </BreadcrumbSeparator>
                   )}
                   <BreadcrumbItem>
-                    <BreadcrumbLink
-                      href={href}
-                      className={`text-[13px] ${isLast ? 'font-medium text-text-primary' : 'text-text-secondary hover:text-text-primary'}`}
-                    >
-                      {label}
-                    </BreadcrumbLink>
+                    {isOntologyId ? (
+                      <span className="text-[13px] font-medium text-text-primary">
+                        {label}
+                      </span>
+                    ) : (
+                      <BreadcrumbLink
+                        href={href}
+                        className={`text-[13px] ${isLast ? 'font-medium text-text-primary' : 'text-text-secondary hover:text-text-primary'}`}
+                      >
+                        {label}
+                      </BreadcrumbLink>
+                    )}
                   </BreadcrumbItem>
                 </div>
               )
@@ -221,6 +257,15 @@ export function TopBar() {
                 {saved ? 'Saved' : 'Save'}
               </Button>
             )}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-8 gap-1.5 text-xs text-text-secondary hover:text-text-primary"
+              onClick={handleExport}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export
+            </Button>
             <ToggleGroup type="single" className="border border-border rounded-md" value={classViewMode} onValueChange={(v) => v && setClassViewMode(v as 'list' | 'graph')}>
               <ToggleGroupItem value="list" aria-label="列表视图" className="h-8 w-8 px-2">
                 <List className="h-3.5 w-3.5" />
@@ -391,6 +436,27 @@ export function TopBar() {
             <Plus className="h-3.5 w-3.5" />
             New Class
           </Button>
+        )}
+        {isReasoningPage && id && (
+          <div className="flex items-center gap-1.5">
+            <Select value={reasoningReasoner} onValueChange={setReasoningReasoner}>
+              <SelectTrigger className="h-8 border-border bg-bg-tertiary text-xs text-text-primary w-[120px] focus:ring-1 focus:ring-accent-purple/30">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="border-border bg-bg-tertiary">
+                {["HermiT", "Openllet", "Pellet", "JFact", "ELK"].map((r) => (
+                  <SelectItem key={r} value={r} className="text-xs">{r}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              size="sm"
+              className={`h-8 gap-1.5 text-xs ${reasoningRunning ? 'bg-accent-red hover:bg-accent-red/90' : 'bg-accent-purple hover:bg-accent-purple/90'}`}
+              onClick={() => reasoningRunning ? setReasoningRunning(false) : triggerReasoning()}>
+              <Zap className="h-3.5 w-3.5" />
+              {reasoningRunning ? '停止引擎' : '启动引擎'}
+            </Button>
+          </div>
         )}
         <Button variant="ghost" size="icon" className="h-8 w-8 text-text-secondary hover:text-text-primary">
           <Bell className="h-4 w-4" />

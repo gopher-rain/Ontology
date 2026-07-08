@@ -555,7 +555,7 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                               <SelectValue placeholder="选择关系" />
                             </SelectTrigger>
                             <SelectContent className="border-border bg-bg-tertiary">
-                              {relations.filter((rel) => rel.ontologyId === id).map((rel) => (
+                              {relations.map((rel) => (
                                 <SelectItem key={rel.id} value={rel.id}>{rel.name}</SelectItem>
                               ))}
                             </SelectContent>

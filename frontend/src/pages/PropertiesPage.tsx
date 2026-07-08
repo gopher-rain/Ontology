@@ -40,7 +40,7 @@ function constraintSummary(c?: PropertyConstraint): string[] | null {
 
 export default function PropertiesPage() {
   const { id } = useParams<{ id: string }>()
-  const selectOntology = useOntologyStore((s) => s.selectOntology)
+  const selectOntologyFromApi = useOntologyStore((s) => s.selectOntologyFromApi)
   const properties = useOntologyStore((s) => s.properties)
   const classes = useOntologyStore((s) => s.classes)
   const propertySearchQuery = useOntologyStore((s) => s.propertySearchQuery)
@@ -64,7 +64,7 @@ export default function PropertiesPage() {
   const [bindings, setBindings] = useState<PropertyClassBinding[]>([{ ...DEFAULT_BINDING }])
   const [expandedBinding, setExpandedBinding] = useState<number | null>(null)
 
-  useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
+  useEffect(() => { if (id) selectOntologyFromApi(id) }, [id, selectOntologyFromApi])
   useEffect(() => { if (propertyCreateDialogOpen) { openCreate(); setPropertyCreateDialogOpen(false) } }, [propertyCreateDialogOpen])
   const isEdit = !!editingId
   const filtered = properties.filter((p) => { if (!propertySearchQuery) return true; const q = propertySearchQuery.toLowerCase(); return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) }).filter((p) => {

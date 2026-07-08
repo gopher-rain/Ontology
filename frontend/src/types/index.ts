@@ -10,6 +10,9 @@ export interface Ontology {
   color?: string
   guide: string
   categories: CategoryDef[]
+  classCount?: number
+  relationCount?: number
+  propertyCount?: number
   createdAt: string
   updatedAt: string
 }

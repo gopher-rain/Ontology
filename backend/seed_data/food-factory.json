@@ -1,0 +1,1404 @@
+{
+  "slug": "food-factory",
+  "name": "食品厂生产供应链",
+  "version": "1.0.0",
+  "description": "覆盖食品厂从原料入库、生产加工、质量检验到成品出库的全链路供应链管理本体。",
+  "status": "published",
+  "icon": "factory",
+  "color": "#a855f7",
+  "categories": [
+    {
+      "name": "facility",
+      "label": "工厂设施",
+      "color": "#3b82f6"
+    },
+    {
+      "name": "personnel",
+      "label": "人员组织",
+      "color": "#f97316"
+    },
+    {
+      "name": "material",
+      "label": "物料配方",
+      "color": "#22c55e"
+    },
+    {
+      "name": "document",
+      "label": "生产单据",
+      "color": "#eab308"
+    },
+    {
+      "name": "quality",
+      "label": "质量管控",
+      "color": "#ef4444"
+    }
+  ],
+  "classes": [
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-factory",
+      "ontologyId": "food-factory",
+      "name": "Factory",
+      "label": "厂房",
+      "description": "生产厂房实体，是食品生产的物理场所，包含多条生产线与仓储设施，需满足食品安全卫生标准与消防规范",
+      "icon": "Factory",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-equipment",
+      "ontologyId": "food-factory",
+      "name": "Equipment",
+      "label": "设备",
+      "description": "工厂设备的抽象基类，定义所有设备共有的属性与行为，如资产编号、购入日期、维护周期等",
+      "icon": "Wrench",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-warehouse",
+      "ontologyId": "food-factory",
+      "name": "Warehouse",
+      "label": "仓库",
+      "description": "原料与成品仓库，按温湿度分区管理，支持先进先出批次追踪，实时监控库存水位与保质期预警",
+      "icon": "Package",
+      "iconColor": "#3b82f6",
+      "properties": [],
+      "parentClassId": "ff-equipment"
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-prodline",
+      "ontologyId": "food-factory",
+      "name": "ProductionLine",
+      "label": "生产流水线",
+      "description": "生产流水线设备组，包含预处理、成型、烘烤、包装等工段，可配置运行参数并记录故障与维护日志",
+      "icon": "Settings",
+      "iconColor": "#3b82f6",
+      "properties": [],
+      "parentClassId": "ff-equipment"
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-person",
+      "ontologyId": "food-factory",
+      "name": "Person",
+      "label": "人员",
+      "description": "工厂人员的抽象基类，定义所有人员共有的属性，如姓名、工号、联系方式、入职日期等",
+      "icon": "UserRound",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-worker",
+      "ontologyId": "food-factory",
+      "name": "Worker",
+      "label": "工人",
+      "description": "一线生产工人，拥有岗位技能认证与健康证信息，按班组分配，操作特定工段设备并参与质量抽检",
+      "icon": "User",
+      "iconColor": "#f97316",
+      "properties": [],
+      "parentClassId": "ff-person"
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-workteam",
+      "ontologyId": "food-factory",
+      "name": "WorkTeam",
+      "label": "班组",
+      "description": "生产班组，由多名工人组成，按排班计划轮换，负责特定流水线在班次内的产量、质量与安全目标",
+      "icon": "Users",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-shiftschedule",
+      "ontologyId": "food-factory",
+      "name": "ShiftSchedule",
+      "label": "排班计划",
+      "description": "排班计划，定义各班组在时间轴上的轮换安排，包括白班、夜班与节假日值班，支持临时调班与加班审批",
+      "icon": "CalendarDays",
+      "iconColor": "#f97316",
+      "properties": [],
+      "parentClassId": "ff-document"
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-foodproduct",
+      "ontologyId": "food-factory",
+      "name": "FoodProduct",
+      "label": "食品产品",
+      "description": "食品产品，定义了最终成品的名称、规格、保质期与存储条件，关联配方与生产工单，是供应链追溯的核心节点",
+      "icon": "Utensils",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-document",
+      "ontologyId": "food-factory",
+      "name": "Document",
+      "label": "单据",
+      "description": "工厂单据的抽象基类，定义所有单据共有的属性，如编号、创建时间、审批状态、归档标记等",
+      "icon": "FileText",
+      "iconColor": "#eab308",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-recipe",
+      "ontologyId": "food-factory",
+      "name": "Recipe",
+      "label": "配方",
+      "description": "产品配方，定义了食品的原料配比、工艺参数与工序流程，是生产执行与质量控制的基准文件",
+      "icon": "ClipboardList",
+      "iconColor": "#22c55e",
+      "properties": [],
+      "parentClassId": "ff-document"
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-recipeitem",
+      "ontologyId": "food-factory",
+      "name": "RecipeItem",
+      "label": "配方明细",
+      "description": "配方明细条目，记录每种原料的名称、用量、品牌规格与供应商来源，支持批次追溯与成本核算",
+      "icon": "FileText",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-prodorder",
+      "ontologyId": "food-factory",
+      "name": "ProductionOrder",
+      "label": "生产工单",
+      "description": "生产工单，下达给流水线的生产指令，包含产品、数量、批次号与交付截止日期，是生产执行与质检的关联纽带",
+      "icon": "FileText",
+      "iconColor": "#eab308",
+      "properties": [],
+      "parentClassId": "ff-document"
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-faultrecord",
+      "ontologyId": "food-factory",
+      "name": "FaultRecord",
+      "label": "故障记录",
+      "description": "设备故障记录，登记流水线发生故障的时间、现象、原因分析与维修措施，用于设备可靠性分析与预防性维护计划",
+      "icon": "AlertTriangle",
+      "iconColor": "#ef4444",
+      "properties": [],
+      "parentClassId": "ff-document"
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ff-quality",
+      "ontologyId": "food-factory",
+      "name": "QualityInspection",
+      "label": "质检记录",
+      "description": "质量检验记录，对生产过程中的半成品或成品进行抽样检测，记录检测项目、结果与判定结论，不合格品需触发召回流程",
+      "icon": "Search",
+      "iconColor": "#ef4444",
+      "properties": [],
+      "parentClassId": "ff-document"
+    }
+  ],
+  "relations": [
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-warehouse",
+          "targetClassId": "ff-factory"
+        }
+      ],
+      "id": "ff-rel-1",
+      "ontologyId": "food-factory",
+      "name": "belongsToFactory",
+      "description": "仓库属于厂房",
+      "properties": [
+        "Functional"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-factory",
+          "targetClassId": "ff-prodline"
+        }
+      ],
+      "id": "ff-rel-2",
+      "ontologyId": "food-factory",
+      "name": "hasProductionLine",
+      "description": "厂房拥有流水线",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-factory",
+          "targetClassId": "ff-prodline"
+        }
+      ],
+      "id": "ff-rel-2b",
+      "ontologyId": "food-factory",
+      "name": "managesLine",
+      "description": "厂房管理流水线",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-factory",
+          "targetClassId": "ff-prodline"
+        }
+      ],
+      "id": "ff-rel-2c",
+      "ontologyId": "food-factory",
+      "name": "inspectsLine",
+      "description": "厂房巡检流水线",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-prodline",
+          "targetClassId": "ff-workteam"
+        }
+      ],
+      "id": "ff-rel-3",
+      "ontologyId": "food-factory",
+      "name": "assignedTeam",
+      "description": "流水线分配班组",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-workteam",
+          "targetClassId": "ff-worker"
+        }
+      ],
+      "id": "ff-rel-4",
+      "ontologyId": "food-factory",
+      "name": "hasMember",
+      "description": "班组包含工人",
+      "properties": []
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-workteam",
+          "targetClassId": "ff-worker"
+        }
+      ],
+      "id": "ff-rel-4b",
+      "ontologyId": "food-factory",
+      "name": "supervisedBy",
+      "description": "工人受组长监管",
+      "properties": [
+        "Functional"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-workteam",
+          "targetClassId": "ff-shiftschedule"
+        }
+      ],
+      "id": "ff-rel-5",
+      "ontologyId": "food-factory",
+      "name": "hasSchedule",
+      "description": "班组排班计划",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-prodline",
+          "targetClassId": "ff-prodorder"
+        }
+      ],
+      "id": "ff-rel-6",
+      "ontologyId": "food-factory",
+      "name": "executesOrder",
+      "description": "流水线执行生产工单",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-prodline",
+          "targetClassId": "ff-prodorder"
+        }
+      ],
+      "id": "ff-rel-6b",
+      "ontologyId": "food-factory",
+      "name": "reportsProgress",
+      "description": "流水线报工进度",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-foodproduct",
+          "targetClassId": "ff-recipe"
+        }
+      ],
+      "id": "ff-rel-7",
+      "ontologyId": "food-factory",
+      "name": "hasRecipe",
+      "description": "食品包含配方",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-recipe",
+          "targetClassId": "ff-recipeitem"
+        }
+      ],
+      "id": "ff-rel-8",
+      "ontologyId": "food-factory",
+      "name": "hasRecipeItem",
+      "description": "配方包含配方明细",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-prodline",
+          "targetClassId": "ff-faultrecord"
+        }
+      ],
+      "id": "ff-rel-9",
+      "ontologyId": "food-factory",
+      "name": "hasFaultRecord",
+      "description": "流水线故障记录",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-quality",
+          "targetClassId": "ff-prodorder"
+        }
+      ],
+      "id": "ff-rel-10",
+      "ontologyId": "food-factory",
+      "name": "inspectedOrder",
+      "description": "质检记录对应的生产工单",
+      "properties": [
+        "Functional"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-prodorder",
+          "targetClassId": "ff-quality"
+        }
+      ],
+      "id": "ff-rel-10b",
+      "ontologyId": "food-factory",
+      "name": "requiresInspection",
+      "description": "生产工单需要质检",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-worker",
+          "targetClassId": "ff-worker"
+        }
+      ],
+      "id": "ff-rel-11",
+      "ontologyId": "food-factory",
+      "name": "reportsTo",
+      "description": "工人汇报给上级",
+      "properties": [
+        "Functional"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-factory",
+          "targetClassId": "ff-warehouse"
+        }
+      ],
+      "id": "ff-rel-12",
+      "ontologyId": "food-factory",
+      "name": "managesWarehouse",
+      "description": "厂房管理仓库",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ff-foodproduct",
+          "targetClassId": "ff-prodorder"
+        }
+      ],
+      "id": "ff-rel-13",
+      "ontologyId": "food-factory",
+      "name": "producedBy",
+      "description": "产品由工单生产",
+      "properties": [
+        "InvFunc"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "ff-prop-1",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-factory",
+          "required": true
+        }
+      ],
+      "name": "factoryName",
+      "description": "厂房名称",
+      "dataType": "text"
+    },
+    {
+      "id": "ff-prop-2",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-factory",
+          "required": true
+        }
+      ],
+      "name": "factoryAddress",
+      "description": "厂房地址",
+      "dataType": "text"
+    },
+    {
+      "id": "ff-prop-3",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-warehouse",
+          "required": false
+        }
+      ],
+      "name": "currentLoad",
+      "description": "当前存储量",
+      "dataType": "decimal"
+    },
+    {
+      "id": "ff-prop-4",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-worker",
+          "required": false
+        }
+      ],
+      "name": "contactPerson",
+      "description": "联系人",
+      "dataType": "text"
+    },
+    {
+      "id": "ff-prop-5",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-worker",
+          "required": false
+        }
+      ],
+      "name": "contactPhone",
+      "description": "联系电话",
+      "dataType": "text"
+    },
+    {
+      "id": "ff-prop-6",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-prodorder",
+          "required": true
+        }
+      ],
+      "name": "deadline",
+      "description": "交付截止日期",
+      "dataType": "date"
+    },
+    {
+      "id": "ff-prop-7",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-prodorder",
+          "required": true
+        }
+      ],
+      "name": "batchNumber",
+      "description": "批次号",
+      "dataType": "integer"
+    },
+    {
+      "id": "ff-prop-8",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-recipeitem",
+          "required": false
+        }
+      ],
+      "name": "expiryDate",
+      "description": "原料过期日期",
+      "dataType": "date"
+    },
+    {
+      "id": "ff-prop-9",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-prodline",
+          "required": false
+        }
+      ],
+      "name": "isActive",
+      "description": "是否激活",
+      "dataType": "boolean"
+    },
+    {
+      "id": "ff-prop-10",
+      "ontologyId": "food-factory",
+      "bindings": [
+        {
+          "classId": "ff-worker",
+          "required": false
+        }
+      ],
+      "name": "deliveryLeadTime",
+      "description": "供应商交货前置时间",
+      "dataType": "text"
+    }
+  ],
+  "instances": [
+    {
+      "id": "ff-inst-factory-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-factory",
+      "name": "一号厂房",
+      "description": "主要生产车间，占地 5000m²，配备饼干、面包两条产线",
+      "properties": {
+        "factoryName": "一号厂房",
+        "factoryAddress": "工业园区A区1号"
+      },
+      "relations": [],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-factory-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-factory",
+      "name": "二号厂房",
+      "description": "扩建车间，占地 3000m²，配备蛋糕、膨化食品两条产线",
+      "properties": {
+        "factoryName": "二号厂房",
+        "factoryAddress": "工业园区A区3号"
+      },
+      "relations": [],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-wh-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-warehouse",
+      "name": "原料仓A",
+      "description": "面粉、糖类干货原料存储，恒温 25°C，湿度 ≤60%",
+      "properties": {
+        "currentLoad": 85.5
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-1",
+          "targetInstanceId": "ff-inst-factory-1"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-wh-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-warehouse",
+      "name": "成品仓B",
+      "description": "成品暂存区，支持先进先出批次管理，最大容量 5000 箱",
+      "properties": {
+        "currentLoad": 42
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-1",
+          "targetInstanceId": "ff-inst-factory-1"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-10"
+    },
+    {
+      "id": "ff-inst-wh-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-warehouse",
+      "name": "冷库C",
+      "description": "黄油、奶油等冷藏原料，恒温 4°C，24 小时温控监控",
+      "properties": {
+        "currentLoad": 60.2
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-1",
+          "targetInstanceId": "ff-inst-factory-2"
+        }
+      ],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-pl-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-prodline",
+      "name": "饼干生产线",
+      "description": "苏打饼干专用产线，产能 2000 袋/小时，含和面→压片→成型→烘烤→包装五工段",
+      "properties": {
+        "isActive": true
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-2",
+          "targetInstanceId": "ff-inst-factory-1"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-10"
+    },
+    {
+      "id": "ff-inst-pl-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-prodline",
+      "name": "面包生产线",
+      "description": "牛奶面包产线，产能 1500 个/小时，含和面→发酵→成型→烘烤→冷却→包装六工段",
+      "properties": {
+        "isActive": true
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-2",
+          "targetInstanceId": "ff-inst-factory-1"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-pl-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-prodline",
+      "name": "蛋糕生产线",
+      "description": "抹茶蛋糕产线，产能 800 个/小时，含打发→拌粉→注模→烘烤→冷却→包装六工段",
+      "properties": {
+        "isActive": true
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-2",
+          "targetInstanceId": "ff-inst-factory-2"
+        }
+      ],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-pl-4",
+      "ontologyId": "food-factory",
+      "classId": "ff-prodline",
+      "name": "膨化食品生产线",
+      "description": "虾片产线，产能 1200 袋/小时，含拌料→挤压→膨化→烘干→调味→包装六工段",
+      "properties": {
+        "isActive": false
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-2",
+          "targetInstanceId": "ff-inst-factory-2"
+        }
+      ],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-06-01"
+    },
+    {
+      "id": "ff-inst-worker-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-worker",
+      "name": "张三",
+      "description": "饼干线和面工段操作工，从业 5 年",
+      "properties": {
+        "contactPerson": "张三",
+        "contactPhone": "13800001111"
+      },
+      "relations": [],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-worker-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-worker",
+      "name": "李四",
+      "description": "饼干线烘烤工段操作工，从业 3 年",
+      "properties": {
+        "contactPerson": "李四",
+        "contactPhone": "13800002222"
+      },
+      "relations": [],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-worker-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-worker",
+      "name": "王五",
+      "description": "面包线发酵工段操作工，从业 8 年",
+      "properties": {
+        "contactPerson": "王五",
+        "contactPhone": "13800003333"
+      },
+      "relations": [],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-worker-4",
+      "ontologyId": "food-factory",
+      "classId": "ff-worker",
+      "name": "赵六",
+      "description": "蛋糕线包装工段操作工，从业 2 年",
+      "properties": {
+        "contactPerson": "赵六",
+        "contactPhone": "13800004444"
+      },
+      "relations": [],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-worker-5",
+      "ontologyId": "food-factory",
+      "classId": "ff-worker",
+      "name": "钱七",
+      "description": "膨化食品线工段长，负责产线日常调度与质量巡检",
+      "properties": {
+        "contactPerson": "钱七",
+        "contactPhone": "13800005555"
+      },
+      "relations": [],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-team-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-workteam",
+      "name": "甲班",
+      "description": "白班生产班组，负责饼干线和面包线 8:00-16:00",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-3",
+          "targetInstanceId": "ff-inst-pl-1"
+        },
+        {
+          "relationId": "ff-rel-4",
+          "targetInstanceId": "ff-inst-worker-1"
+        },
+        {
+          "relationId": "ff-rel-4",
+          "targetInstanceId": "ff-inst-worker-3"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-team-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-workteam",
+      "name": "乙班",
+      "description": "夜班生产班组，负责饼干线和面包线 16:00-24:00",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-3",
+          "targetInstanceId": "ff-inst-pl-1"
+        },
+        {
+          "relationId": "ff-rel-4",
+          "targetInstanceId": "ff-inst-worker-2"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-team-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-workteam",
+      "name": "丙班",
+      "description": "白班生产班组，负责蛋糕线和膨化食品线 8:00-16:00",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-3",
+          "targetInstanceId": "ff-inst-pl-3"
+        },
+        {
+          "relationId": "ff-rel-4",
+          "targetInstanceId": "ff-inst-worker-4"
+        },
+        {
+          "relationId": "ff-rel-4",
+          "targetInstanceId": "ff-inst-worker-5"
+        }
+      ],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-sched-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-shiftschedule",
+      "name": "甲班-2026W26",
+      "description": "2026年第26周排班，甲班周一至周五白班",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-5",
+          "targetInstanceId": "ff-inst-team-1"
+        }
+      ],
+      "createdAt": "2026-06-20",
+      "updatedAt": "2026-06-20"
+    },
+    {
+      "id": "ff-inst-sched-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-shiftschedule",
+      "name": "乙班-2026W26",
+      "description": "2026年第26周排班，乙班周一至周五夜班",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-5",
+          "targetInstanceId": "ff-inst-team-2"
+        }
+      ],
+      "createdAt": "2026-06-20",
+      "updatedAt": "2026-06-20"
+    },
+    {
+      "id": "ff-inst-prod-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-foodproduct",
+      "name": "苏打饼干",
+      "description": "经典咸味苏打饼干，净含量 200g/袋，保质期 12 个月",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-prod-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-foodproduct",
+      "name": "牛奶面包",
+      "description": "软式牛奶面包，净含量 150g/个，保质期 7 天",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-prod-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-foodproduct",
+      "name": "抹茶蛋糕",
+      "description": "日式抹茶蛋糕，净含量 100g/个，保质期 5 天",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-prod-4",
+      "ontologyId": "food-factory",
+      "classId": "ff-foodproduct",
+      "name": "虾片",
+      "description": "鲜虾膨化虾片，净含量 80g/袋，保质期 9 个月",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-recipe-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipe",
+      "name": "苏打饼干配方",
+      "description": "标准苏打饼干配方，含 8 种原料，烘烤温度 180°C，时间 12 分钟",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-7",
+          "targetInstanceId": "ff-inst-prod-1"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-recipe-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipe",
+      "name": "牛奶面包配方",
+      "description": "牛奶面包配方，含 6 种原料，发酵 60 分钟，烘烤温度 170°C，时间 25 分钟",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-7",
+          "targetInstanceId": "ff-inst-prod-2"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-recipe-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipe",
+      "name": "抹茶蛋糕配方",
+      "description": "抹茶蛋糕配方，含 7 种原料，烘烤温度 160°C，时间 35 分钟",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-7",
+          "targetInstanceId": "ff-inst-prod-3"
+        }
+      ],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-ri-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipeitem",
+      "name": "面粉-苏打饼干",
+      "description": "中筋面粉，用量 500g/批",
+      "properties": {
+        "expiryDate": "2026-12-31"
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-8",
+          "targetInstanceId": "ff-inst-recipe-1"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-ri-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipeitem",
+      "name": "酵母-苏打饼干",
+      "description": "高活性干酵母，用量 5g/批",
+      "properties": {
+        "expiryDate": "2026-08-15"
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-8",
+          "targetInstanceId": "ff-inst-recipe-1"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-ri-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipeitem",
+      "name": "面粉-牛奶面包",
+      "description": "高筋面粉，用量 600g/批",
+      "properties": {
+        "expiryDate": "2026-12-31"
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-8",
+          "targetInstanceId": "ff-inst-recipe-2"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-ri-4",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipeitem",
+      "name": "黄油-牛奶面包",
+      "description": "无盐黄油，用量 80g/批",
+      "properties": {
+        "expiryDate": "2026-07-20"
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-8",
+          "targetInstanceId": "ff-inst-recipe-2"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-ri-5",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipeitem",
+      "name": "面粉-抹茶蛋糕",
+      "description": "低筋面粉，用量 300g/批",
+      "properties": {
+        "expiryDate": "2026-12-31"
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-8",
+          "targetInstanceId": "ff-inst-recipe-3"
+        }
+      ],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-ri-6",
+      "ontologyId": "food-factory",
+      "classId": "ff-recipeitem",
+      "name": "抹茶粉-抹茶蛋糕",
+      "description": "日本宇治抹茶粉，用量 15g/批",
+      "properties": {
+        "expiryDate": "2026-09-30"
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-8",
+          "targetInstanceId": "ff-inst-recipe-3"
+        }
+      ],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "ff-inst-po-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-prodorder",
+      "name": "PO-2026-001",
+      "description": "2026年春节备货工单，苏打饼干 5000 袋",
+      "properties": {
+        "deadline": "2026-01-15",
+        "batchNumber": 2026001
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-6",
+          "targetInstanceId": "ff-inst-pl-1"
+        }
+      ],
+      "createdAt": "2026-01-01",
+      "updatedAt": "2026-01-15"
+    },
+    {
+      "id": "ff-inst-po-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-prodorder",
+      "name": "PO-2026-002",
+      "description": "2026年端午节备货工单，牛奶面包 3000 个",
+      "properties": {
+        "deadline": "2026-06-10",
+        "batchNumber": 2026002
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-6",
+          "targetInstanceId": "ff-inst-pl-2"
+        }
+      ],
+      "createdAt": "2026-06-01",
+      "updatedAt": "2026-06-10"
+    },
+    {
+      "id": "ff-inst-po-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-prodorder",
+      "name": "PO-2026-003",
+      "description": "2026年中秋节备货工单，抹茶蛋糕 2000 个",
+      "properties": {
+        "deadline": "2026-09-15",
+        "batchNumber": 2026003
+      },
+      "relations": [
+        {
+          "relationId": "ff-rel-6",
+          "targetInstanceId": "ff-inst-pl-3"
+        }
+      ],
+      "createdAt": "2026-09-01",
+      "updatedAt": "2026-09-15"
+    },
+    {
+      "id": "ff-inst-fault-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-faultrecord",
+      "name": "饼干线烤箱故障-20260615",
+      "description": "烘烤工段烤箱温度失控，实际温度 220°C（设定 180°C），导致 200 袋饼干过焦报废",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-9",
+          "targetInstanceId": "ff-inst-pl-1"
+        }
+      ],
+      "createdAt": "2026-06-15",
+      "updatedAt": "2026-06-15"
+    },
+    {
+      "id": "ff-inst-fault-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-faultrecord",
+      "name": "面包线和面机故障-20260618",
+      "description": "和面机电机过载停机，维修耗时 4 小时，更换电机轴承后恢复正常",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-9",
+          "targetInstanceId": "ff-inst-pl-2"
+        }
+      ],
+      "createdAt": "2026-06-18",
+      "updatedAt": "2026-06-18"
+    },
+    {
+      "id": "ff-inst-qc-1",
+      "ontologyId": "food-factory",
+      "classId": "ff-quality",
+      "name": "苏打饼干抽检-20260620",
+      "description": "批次 2026001 抽检 10 袋，检测项目：水分含量、碱度、感官指标，全部合格",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-10",
+          "targetInstanceId": "ff-inst-po-1"
+        }
+      ],
+      "createdAt": "2026-06-20",
+      "updatedAt": "2026-06-20"
+    },
+    {
+      "id": "ff-inst-qc-2",
+      "ontologyId": "food-factory",
+      "classId": "ff-quality",
+      "name": "牛奶面包抽检-20260621",
+      "description": "批次 2026002 抽检 8 个，检测项目：比容、酸度、微生物指标，全部合格",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-10",
+          "targetInstanceId": "ff-inst-po-2"
+        }
+      ],
+      "createdAt": "2026-06-21",
+      "updatedAt": "2026-06-21"
+    },
+    {
+      "id": "ff-inst-qc-3",
+      "ontologyId": "food-factory",
+      "classId": "ff-quality",
+      "name": "虾片抽检-20260622",
+      "description": "虾片抽检 5 袋，检测项目：膨化度、含油率、过氧化值，含油率超标 0.5%，判定不合格",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "ff-rel-10",
+          "targetInstanceId": "ff-inst-po-3"
+        }
+      ],
+      "createdAt": "2026-06-22",
+      "updatedAt": "2026-06-22"
+    }
+  ],
+  "inferenceRules": [],
+  "actionTypes": []
+}

@@ -8,6 +8,8 @@ import PropertiesPage from '@/pages/PropertiesPage'
 import InstancesPage from '@/pages/InstancesPage'
 import ActionTypesPage from '@/pages/ActionTypesPage'
 import InferenceRulesPage from '@/pages/InferenceRulesPage'
+import SparqlPage from '@/pages/SparqlPage'
+import ReasoningPage from '@/pages/ReasoningPage'
 
 export default function App() {
   return (
@@ -23,6 +25,8 @@ export default function App() {
           <Route path="/ontologies/:id/instances" element={<InstancesPage />} />
           <Route path="/ontologies/:id/action-types" element={<ActionTypesPage />} />
           <Route path="/ontologies/:id/inference-rules" element={<InferenceRulesPage />} />
+          <Route path="/ontologies/:id/sparql" element={<SparqlPage />} />
+          <Route path="/ontologies/:id/reasoning" element={<ReasoningPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

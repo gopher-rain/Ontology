@@ -42,7 +42,7 @@ const DEFAULT_FORM = {
 
 export default function RelationsPage() {
   const { id } = useParams<{ id: string }>()
-  const selectOntology = useOntologyStore((s) => s.selectOntology)
+  const selectOntologyFromApi = useOntologyStore((s) => s.selectOntologyFromApi)
   const relations = useOntologyStore((s) => s.relations)
   const classes = useOntologyStore((s) => s.classes)
   const relationSearchQuery = useOntologyStore((s) => s.relationSearchQuery)
@@ -97,17 +97,17 @@ export default function RelationsPage() {
     }))
   }
 
-  useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
+  useEffect(() => { if (id) selectOntologyFromApi(id) }, [id, selectOntologyFromApi])
   useEffect(() => { if (relationCreateDialogOpen) { openCreate(); setRelationCreateDialogOpen(false) } }, [relationCreateDialogOpen])
   const isEdit = !!editingId
 
-  const filtered = relations.filter((r) => {
+  const filtered = (relations || []).filter((r) => {
     if (!relationSearchQuery) return true
     const q = relationSearchQuery.toLowerCase()
     return r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q)
   }).filter((r) => {
     if (relationClassFilter === 'all') return true
-    return r.endpoints.some((ep) => ep.sourceClassId === relationClassFilter || ep.targetClassId === relationClassFilter)
+    return (r.endpoints || []).some((ep) => ep.sourceClassId === relationClassFilter || ep.targetClassId === relationClassFilter)
   })
   const getClassName = (clsId: string) => classes.find((c) => c.id === clsId)?.label || classes.find((c) => c.id === clsId)?.name || clsId
 
@@ -124,7 +124,7 @@ export default function RelationsPage() {
     return roots.map(build)
   })()
   const relationCountByClass: Record<string, number> = {}
-  relations.forEach((r) => { r.endpoints.forEach((ep) => { relationCountByClass[ep.sourceClassId] = (relationCountByClass[ep.sourceClassId] || 0) + 1; relationCountByClass[ep.targetClassId] = (relationCountByClass[ep.targetClassId] || 0) + 1 }) })
+  ;(relations || []).forEach((r) => { r.endpoints?.forEach((ep) => { relationCountByClass[ep.sourceClassId] = (relationCountByClass[ep.sourceClassId] || 0) + 1; relationCountByClass[ep.targetClassId] = (relationCountByClass[ep.targetClassId] || 0) + 1 }) })
   const renderClassTree = (nodes: any[], depth: number = 0): React.ReactNode[] => {
     return nodes.flatMap((cls) => {
       const IconComp = getIconComponentByName(cls.icon) || Box
@@ -168,11 +168,11 @@ export default function RelationsPage() {
   const openCreate = () => { resetForm(); setDialogOpen(true) }
   const openEdit = (rel: Relation) => {
     setEditingId(rel.id); setName(rel.name); setDescription(rel.description)
-    setEndpoints(rel.endpoints.length > 0 ? rel.endpoints.map((ep) => ({ ...ep })) : [{ sourceClassId: '', targetClassId: '' }])
+    setEndpoints((rel.endpoints || []).length > 0 ? (rel.endpoints || []).map((ep) => ({ ...ep })) : [{ sourceClassId: '', targetClassId: '' }])
     setProperties(rel.properties); setInverseRelationId(rel.inverseRelationId || '')
     // 加载端点约束
     const rMap: Record<number, TempRestriction[]> = {}
-    rel.endpoints.forEach((ep, i) => {
+    ;(rel.endpoints || []).forEach((ep, i) => {
       if (ep.restrictions && ep.restrictions.length > 0) {
         rMap[i] = ep.restrictions.map((r) => ({ key: r.id, type: r.type, cardinality: r.cardinality?.toString() || '', value: r.value || '' }))
       }
@@ -263,14 +263,14 @@ export default function RelationsPage() {
                 <TableCell className="text-sm text-text-secondary max-w-[260px] truncate">{r.description || '—'}</TableCell>
                 <TableCell>
                   <div className="flex flex-col gap-1">
-                    {r.endpoints.map((ep, i) => (
+                    {(r.endpoints || []).map((ep, i) => (
                       <Badge key={i} variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-secondary">{getClassName(ep.sourceClassId)} → {getClassName(ep.targetClassId)}</Badge>
                     ))}
                   </div>
                 </TableCell>
                 <TableCell>
-                  {r.properties.length > 0 ? (
-                    <div className="flex flex-wrap gap-1">{r.properties.map((p) => (<Badge key={p} variant="outline" className="border-accent-cyan/30 bg-accent-cyan/10 text-[10px] text-accent-cyan">{p}</Badge>))}</div>
+                  {r.properties?.length > 0 ? (
+                    <div className="flex flex-wrap gap-1">{(r.properties || []).map((p) => (<Badge key={p} variant="outline" className="border-accent-cyan/30 bg-accent-cyan/10 text-[10px] text-accent-cyan">{p}</Badge>))}</div>
                   ) : <span className="text-text-muted text-xs">—</span>}
                 </TableCell>
                 <TableCell>

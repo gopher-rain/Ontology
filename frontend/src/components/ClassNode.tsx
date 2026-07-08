@@ -22,6 +22,7 @@ function ClassNode({ data, selected }: NodeProps) {
   const IconComp = getIconComponentByName(data.icon || 'Box')
   const color = data.color || '#a78bfa'
   const isDeprecated = data.isDeprecated
+  const highlighted = data.highlighted as boolean | undefined
 
   return (
     <div
@@ -32,9 +33,9 @@ function ClassNode({ data, selected }: NodeProps) {
         width: 120,
         minHeight: 50,
         gap: '5px',
-        backgroundColor: '#1a1a24',
-        borderColor: color,
-        borderStyle: data.borderStyle || 'solid',
+        backgroundColor: highlighted ? `${color}33` : '#1a1a24',
+        borderColor: highlighted ? `${color}cc` : color,
+        borderStyle: highlighted ? 'solid' : (data.borderStyle || 'solid'),
         boxShadow: selected
           ? `0 0 30px ${color}66, 0 8px 24px rgba(0,0,0,0.4)`
           : `0 0 15px ${color}33, 0 4px 12px rgba(0,0,0,0.3)`,

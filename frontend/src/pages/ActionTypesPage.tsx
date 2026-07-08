@@ -127,7 +127,7 @@ function ActionTypeDialog({ open, onOpenChange, actionTypeId }: { open: boolean;
 
 export default function ActionTypesPage() {
   const { id } = useParams<{ id: string }>()
-  const selectOntology = useOntologyStore((s) => s.selectOntology)
+  const selectOntologyFromApi = useOntologyStore((s) => s.selectOntologyFromApi)
   const classes = useOntologyStore((s) => s.classes)
   const actionTypes = useOntologyStore((s) => s.actionTypes)
   const actionTypeCreateDialogOpen = useOntologyStore((s) => s.actionTypeCreateDialogOpen)
@@ -139,7 +139,7 @@ export default function ActionTypesPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [viewId, setViewId] = useState<string | null>(null)
 
-  useEffect(() => { if (id) selectOntology(id) }, [id, selectOntology])
+  useEffect(() => { if (id) selectOntologyFromApi(id) }, [id, selectOntologyFromApi])
   useEffect(() => { if (actionTypeCreateDialogOpen) { handleCreate(); setActionTypeCreateDialogOpen(false) } }, [actionTypeCreateDialogOpen])
 
   const getClassName = (classId: string) => { const cls = classes.find((c) => c.id === classId); return cls?.label || cls?.name || classId }

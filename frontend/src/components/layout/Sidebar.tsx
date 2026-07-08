@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Sidebar,
   SidebarContent,
@@ -57,9 +57,17 @@ export function AppSidebar() {
   const navigate = useNavigate()
   const location = useLocation()
   const ontologies = useOntologyStore((s) => s.ontologies)
+  const loadOntologies = useOntologyStore((s) => s.loadOntologies)
   const currentOntology = useOntologyStore((s) =>
     s.ontologies.find((o) => o.id === id)
   )
+
+  // 确保本体列表已加载（非首页直接访问时）
+  useEffect(() => {
+    if (ontologies.length === 0 || (id && !currentOntology)) {
+      loadOntologies()
+    }
+  }, [])
 
   const ontologySections: NavSection[] = [
     {
@@ -77,8 +85,8 @@ export function AppSidebar() {
       title: 'Tools',
       items: [
         { title: 'Global Search', url: '#', icon: Search, disabled: true },
-        { title: 'SPARQL Query', url: '#', icon: Search, disabled: true },
-        { title: 'Reasoning', url: '#', icon: Brain, disabled: true },
+        { title: 'SPARQL Query', url: `/ontologies/${id}/sparql`, icon: Search },
+        { title: 'Reasoning', url: `/ontologies/${id}/reasoning`, icon: Brain },
         { title: 'Reasoning Graph', url: '#', icon: Layers, disabled: true },
         { title: 'Validation', url: '#', icon: CheckCircle, disabled: true },
         { title: 'Version History', url: '#', icon: List, disabled: true },

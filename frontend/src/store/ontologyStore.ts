@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { Ontology, OntologyClass, Relation, Property, Instance, InstanceFilter, GraphState, InferenceRule, ActionType } from '@/types'
 import { mockOntologies, getMockClasses, getMockRelations, getMockProperties, getMockInstances, getMockInferenceRules, getMockActionTypes } from '@/lib/mock-data'
+import * as api from '@/lib/api'
 
 const GRAPH_STATE_KEY = 'ontology-graph-state'
 const USER_DATA_KEY = 'ontology-user-data'
@@ -97,6 +98,19 @@ interface OntologyStore {
   pendingLabelOffsets: Record<string, number> | null
   isDirty: boolean
   setDirty: (dirty: boolean) => void
+
+  // 推理状态
+  reasoningReasoner: string
+  setReasoningReasoner: (reasoner: string) => void
+  reasoningTrigger: number
+  triggerReasoning: () => void
+  reasoningRunning: boolean
+  setReasoningRunning: (running: boolean) => void
+
+  // API 操作
+  loadOntologies: () => Promise<void>
+  selectOntologyFromApi: (slug: string) => Promise<void>
+  syncToAPI: () => Promise<void>
 
   // Actions
   selectOntology: (id: string) => void
@@ -201,6 +215,123 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   isDirty: false,
   setDirty: (dirty) => set({ isDirty: dirty }),
 
+  reasoningReasoner: 'HermiT',
+  setReasoningReasoner: (reasoner) => set({ reasoningReasoner: reasoner }),
+  reasoningTrigger: 0,
+  triggerReasoning: () => set((s) => ({ reasoningTrigger: s.reasoningTrigger + 1 })),
+  reasoningRunning: false,
+  setReasoningRunning: (running) => set({ reasoningRunning: running }),
+
+  // 从 API 加载本体列表
+  loadOntologies: async () => {
+    try {
+      const list = await api.fetchOntologies()
+      if (list.length > 0) {
+        const ontologies: Ontology[] = list.map((o) => ({
+          id: o.id,
+          name: o.name,
+          version: o.version,
+          description: o.description,
+          status: o.status as 'draft' | 'published' | 'archived',
+          icon: o.icon ?? undefined,
+          color: o.color ?? undefined,
+          guide: '',
+          categories: (o.definition as any)?.categories ?? [],
+          classCount: ((o.definition as any)?.classes ?? []).length,
+          relationCount: ((o.definition as any)?.relations ?? []).length,
+          propertyCount: ((o.definition as any)?.properties ?? []).length,
+          createdAt: o.created_at,
+          updatedAt: o.updated_at,
+        }))
+        set({ ontologies })
+      }
+    } catch {
+      // API 不可用时使用 mock 数据
+    }
+  },
+
+  // 从 API 加载本体完整数据
+  selectOntologyFromApi: async (id: string) => {
+    try {
+      const [ontoResp, instResp] = await Promise.all([
+        api.fetchOntology(id),
+        api.fetchInstances(id),
+      ])
+
+      const def = ontoResp.definition as any
+
+      // 规范化 relations，确保所有字段都有默认值
+      const normRelations = ((def.relations ?? []) as any[]).map((r: any) => ({
+        ...r,
+        endpoints: r.endpoints || [],
+        properties: r.properties || [],
+        domainClassIds: r.domainClassIds || [],
+        rangeClassIds: r.rangeClassIds || [],
+      }))
+
+      const instances: Instance[] = instResp.map((i) => ({
+        id: i.id,
+        ontologyId: id,
+        classId: i.class_id,
+        name: i.name,
+        description: (i.data as any)?.description ?? '',
+        properties: i.data,
+        relations: (i.data as any)?._relations ?? [],
+        createdAt: i.created_at,
+        updatedAt: i.updated_at,
+      }))
+
+      const graphStateFromApi = def.graphState as GraphState | null
+      const currentGS = get().graphState[id]
+      const mergedGS = currentGS || graphStateFromApi
+
+      set({
+        currentOntologyId: id,
+        classes: (def.classes ?? []) as OntologyClass[],
+        relations: normRelations as Relation[],
+        properties: (def.properties ?? []) as Property[],
+        inferenceRules: (def.inferenceRules ?? []) as InferenceRule[],
+        actionTypes: (def.actionTypes ?? []) as ActionType[],
+        instances,
+        graphState: mergedGS ? { ...get().graphState, [id]: mergedGS } : get().graphState,
+        selectedClassId: null,
+        selectedInstanceId: null,
+        instanceFilters: {
+          search: '',
+          classIds: [],
+          status: 'all',
+          labelThreshold: 20,
+          forceLinkDistance: 200,
+          forceRepulsion: -600,
+        },
+      })
+    } catch (err) {
+      console.warn('API 加载失败，回退到本地数据:', err)
+      const state = get()
+      state.selectOntology(id)
+    }
+  },
+
+  syncToAPI: async () => {
+    const state = get()
+    if (!state.currentOntologyId) return
+    const currentGS = state.graphState[state.currentOntologyId]
+    try {
+      await api.updateOntology(state.currentOntologyId, {
+        definition: {
+          classes: state.classes,
+          relations: state.relations,
+          properties: state.properties,
+          inferenceRules: state.inferenceRules,
+          actionTypes: state.actionTypes,
+          graphState: currentGS ?? null,
+        },
+      })
+    } catch (err) {
+      console.warn('[syncToAPI] 同步到 API 失败:', err)
+    }
+  },
+
   selectOntology: (id: string) => {
     const saved = loadUserData()[id]
     // 迁移旧数据：没有 endpoints 的 Relation 转换为新格式
@@ -303,45 +434,56 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
     const id = `${state.currentOntologyId}-class-${Date.now()}`
     const now = new Date().toISOString().split('T')[0]
     set({ classes: [...state.classes, { ...data, id, createdAt: now, updatedAt: now }], isDirty: true })
+    get().syncToAPI()
   },
 
   addRelation: (data: Omit<Relation, 'id'>) => {
     const state = get()
     const id = `${state.currentOntologyId}-rel-${Date.now()}`
     set({ relations: [...state.relations, { ...data, id }], isDirty: true })
+    get().syncToAPI()
     return id
   },
 
-  updateRelation: (id: string, data: Partial<Omit<Relation, 'id'>>) =>
+  updateRelation: (id: string, data: Partial<Omit<Relation, 'id'>>) => {
     set((state) => ({
       relations: state.relations.map((r) => (r.id === id ? { ...r, ...data } : r)),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
-  deleteRelation: (id: string) =>
+  deleteRelation: (id: string) => {
     set((state) => ({
       relations: state.relations.filter((r) => r.id !== id),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
   addInferenceRule: (data) => {
     const state = get()
     const id = `${state.currentOntologyId}-ir-${Date.now()}`
     set({ inferenceRules: [...state.inferenceRules, { ...data, id }], isDirty: true })
+    get().syncToAPI()
     return id
   },
 
-  updateInferenceRule: (id, data) =>
+  updateInferenceRule: (id, data) => {
     set((state) => ({
       inferenceRules: state.inferenceRules.map((r) => (r.id === id ? { ...r, ...data } : r)),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
-  deleteInferenceRule: (id) =>
+  deleteInferenceRule: (id) => {
     set((state) => ({
       inferenceRules: state.inferenceRules.filter((r) => r.id !== id),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
   addActionType: (data) => {
     const state = get()
@@ -350,71 +492,106 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
       actionTypes: [...state.actionTypes, { ...data, id, createdAt: new Date().toISOString().split('T')[0], updatedAt: new Date().toISOString().split('T')[0] }],
       isDirty: true,
     })
+    get().syncToAPI()
     return id
   },
 
-  updateActionType: (id, data) =>
+  updateActionType: (id, data) => {
     set((state) => ({
       actionTypes: state.actionTypes.map((a) => (a.id === id ? { ...a, ...data, updatedAt: new Date().toISOString().split('T')[0] } : a)),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
-  deleteActionType: (id) =>
+  deleteActionType: (id) => {
     set((state) => ({
       actionTypes: state.actionTypes.filter((a) => a.id !== id),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
   addInstance: (data) => {
     const state = get()
     const id = `${state.currentOntologyId}-inst-${Date.now()}`
     const now = new Date().toISOString().split('T')[0]
-    set({ instances: [...state.instances, { ...data, id, createdAt: now, updatedAt: now }], isDirty: true })
+    const instance = { ...data, id, createdAt: now, updatedAt: now }
+    set({ instances: [...state.instances, instance], isDirty: true })
+    // 同步到 API（实例有独立表）
+    api.createInstance(state.currentOntologyId!, {
+      class_id: data.classId,
+      name: data.name,
+      data: { ...(data.properties ?? {}), _relations: data.relations || [] },
+    }).catch(() => {})
     return id
   },
 
-  updateInstance: (id, data) =>
+  updateInstance: (id, data) => {
     set((state) => ({
       instances: state.instances.map((i) => (i.id === id ? { ...i, ...data, updatedAt: new Date().toISOString().split('T')[0] } : i)),
       isDirty: true,
-    })),
+    }))
+    // 同步到 API
+    if (data.properties || data.relations || data.name || data.classId) {
+      const inst = get().instances.find((i) => i.id === id)
+      if (inst) {
+        api.updateInstance(id, {
+          class_id: inst.classId,
+          name: inst.name,
+          data: { ...(inst.properties ?? {}), _relations: inst.relations || [] },
+        }).catch(() => {})
+      }
+    }
+  },
 
-  deleteInstance: (id) =>
+  deleteInstance: (id) => {
     set((state) => ({
       instances: state.instances.filter((i) => i.id !== id),
       isDirty: true,
-    })),
+    }))
+    api.deleteInstance(id).catch(() => {})
+  },
 
-  updateClass: (id, data) =>
+  updateClass: (id, data) => {
     set((state) => ({
       classes: state.classes.map((c) => (c.id === id ? { ...c, ...data, updatedAt: new Date().toISOString().split('T')[0] } : c)),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
-  deleteClass: (id) =>
+  deleteClass: (id) => {
     set((state) => ({
       classes: state.classes.filter((c) => c.id !== id),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
   addProperty: (data: Omit<Property, 'id'>) => {
     const state = get()
     const id = `${state.currentOntologyId}-prop-${Date.now()}`
     set({ properties: [...state.properties, { ...data, id }], isDirty: true })
+    get().syncToAPI()
     return id
   },
 
-  updateProperty: (id: string, data: Partial<Omit<Property, 'id'>>) =>
+  updateProperty: (id: string, data: Partial<Omit<Property, 'id'>>) => {
     set((state) => ({
       properties: state.properties.map((p) => (p.id === id ? { ...p, ...data } : p)),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
-  deleteProperty: (id: string) =>
+  deleteProperty: (id: string) => {
     set((state) => ({
       properties: state.properties.filter((p) => p.id !== id),
       isDirty: true,
-    })),
+    }))
+    get().syncToAPI()
+  },
 
   updateGraphState: (ontologyId: string, partial: Partial<GraphState>) =>
     set((state) => {
@@ -457,10 +634,10 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
     }
 
     if (!pendingPos && !pendingHandles && !pendingLabels) {
-      // 仅保存视图设置（无布局变更）
       const next = { ...state.graphState, [ontologyId]: updates }
       saveGraphState(next)
       set({ graphState: next, isDirty: false })
+      get().syncToAPI()
       return
     }
     if (pendingPos) {
@@ -476,6 +653,8 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
     const next = { ...state.graphState, [ontologyId]: updates }
     saveGraphState(next)
     set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null, pendingLabelOffsets: null, isDirty: false })
+    // 同步到 API
+    get().syncToAPI()
   },
 
   saveOntology: (ontologyId: string) => {
@@ -513,6 +692,8 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
     }
     saveGraphState(next)
     set({ graphState: next, pendingNodePositions: null, pendingEdgeHandles: null, pendingLabelOffsets: null, isDirty: false })
+    // 同步到 API
+    get().syncToAPI()
   },
 }))
 

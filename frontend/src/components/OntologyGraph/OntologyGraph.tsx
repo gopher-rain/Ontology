@@ -131,17 +131,23 @@ const GraphCanvas = memo(function GraphCanvas({
     })
   }, [nodes, draggedPositions, positionPersistence])
 
+  const prevLayout = useRef(layout)
+  const prevLayoutTrigger = useRef(layoutTrigger)
+
   // 布局计算
   useEffect(() => {
     if (nodes.length === 0) return
 
-    // 首次挂载时如果所有节点都有已保存的位置，跳过重新布局以保留用户调整
+    // 仅当 layout/layoutTrigger 未变化（即初始加载）时，才检查是否跳过
+    const layoutChanged = prevLayout.current !== layout || prevLayoutTrigger.current !== layoutTrigger
+    prevLayout.current = layout
+    prevLayoutTrigger.current = layoutTrigger
+
     const hasAllSavedPositions = positionPersistence?.saved && nodes.every((n) => positionPersistence.saved?.[n.id])
-    if (!didInitialLayout.current && hasAllSavedPositions) {
-      didInitialLayout.current = true
+
+    if (!layoutChanged && hasAllSavedPositions) {
       return
     }
-    didInitialLayout.current = true
 
     const options: LayoutEngineOptions = {
       nodeWidth: nodeDimensions.width,

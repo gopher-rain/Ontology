@@ -1,0 +1,2005 @@
+{
+  "slug": "ai-coding",
+  "name": "AI Coding",
+  "version": "1.0.0",
+  "description": "Spec-Driven Development 全生命周期本体，覆盖需求、计划、任务、测试、实现全链路。",
+  "status": "published",
+  "icon": "code",
+  "color": "#3b82f6",
+  "categories": [
+    {
+      "name": "business",
+      "label": "业务产出",
+      "color": "#f97316"
+    },
+    {
+      "name": "plan",
+      "label": "规划产物",
+      "color": "#22c55e"
+    },
+    {
+      "name": "technical",
+      "label": "技术资产",
+      "color": "#3b82f6"
+    },
+    {
+      "name": "steering",
+      "label": "方向控制",
+      "color": "#eab308"
+    },
+    {
+      "name": "reflection",
+      "label": "反思沉淀",
+      "color": "#a855f7"
+    },
+    {
+      "name": "compliance",
+      "label": "合规/异常",
+      "color": "#ef4444"
+    },
+    {
+      "name": "template",
+      "label": "工具模板",
+      "color": "#6b7280"
+    }
+  ],
+  "classes": [
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-project",
+      "ontologyId": "ai-coding",
+      "name": "Project",
+      "label": "项目",
+      "description": "软件项目的顶层实体，承载所有业务产出、技术资产与规划产物的根节点，贯穿需求到交付的全生命周期",
+      "icon": "Folder",
+      "iconColor": "#a78bfa",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-idea",
+      "ontologyId": "ai-coding",
+      "name": "Idea",
+      "label": "创意",
+      "description": "未成形的创意或灵感，可来源于用户反馈、竞品分析或头脑风暴，需经过评审后才能转化为正式的 Feature 或 Spec",
+      "icon": "Lightbulb",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-feature",
+      "ontologyId": "ai-coding",
+      "name": "Feature",
+      "label": "功能特性",
+      "description": "产品功能特性，定义了用户可见的系统行为能力，通常关联多个 Spec 并以 Epic 级别进行规划与追踪",
+      "icon": "Sparkles",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-spec",
+      "ontologyId": "ai-coding",
+      "name": "Spec",
+      "label": "规格说明",
+      "description": "规格说明文档，是 AI Coding 工作流的核心枢纽，承载需求分析、执行计划、度量定义与门禁检查的全链路信息",
+      "icon": "FileText",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-analysis",
+      "ontologyId": "ai-coding",
+      "name": "AnalysisReport",
+      "label": "分析报告",
+      "description": "需求分析报告，对 Spec 进行结构化拆解，识别模糊点、矛盾点与缺失依赖，并输出澄清问题与用户故事",
+      "icon": "TrendingUp",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-clarify",
+      "ontologyId": "ai-coding",
+      "name": "ClarifyQuestion",
+      "label": "澄清问题",
+      "description": "澄清问题，在分析过程中标记需求中不明确的地方，需要产品方或利益相关者回答后方可继续推进",
+      "icon": "HelpCircle",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-userstory",
+      "ontologyId": "ai-coding",
+      "name": "UserStory",
+      "label": "用户故事",
+      "description": "用户故事，以\"作为...我希望...以便...\"的格式描述用户价值，是敏捷开发中最小的可交付价值单元",
+      "icon": "User",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-acceptance",
+      "ontologyId": "ai-coding",
+      "name": "AcceptanceScenario",
+      "label": "验收场景",
+      "description": "验收场景，采用 Given-When-Then 模式描述用户故事的具体验收条件，是测试用例生成的直接来源",
+      "icon": "Check",
+      "iconColor": "#f97316",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-plan",
+      "ontologyId": "ai-coding",
+      "name": "Plan",
+      "label": "执行计划",
+      "description": "执行计划，将 Spec 分解为可执行的任务集合，包含技术方案、接口契约、数据模型与架构决策",
+      "icon": "Calendar",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-task",
+      "ontologyId": "ai-coding",
+      "name": "Task",
+      "label": "任务",
+      "description": "最小可执行工作单元，包含标题、优先级、截止日期与完成状态，可关联检查项、缺陷与测试用例",
+      "icon": "ClipboardList",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-contract",
+      "ontologyId": "ai-coding",
+      "name": "Contract",
+      "label": "接口契约",
+      "description": "接口契约，定义 API 端点、请求方法、参数结构与响应格式，是前后端协作与自动化测试的可靠依据",
+      "icon": "ScrollText",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-datamodel",
+      "ontologyId": "ai-coding",
+      "name": "DataModel",
+      "label": "数据模型",
+      "description": "数据模型，描述实体关系、字段约束与索引策略，是数据库设计与 ORM 映射的基础蓝图",
+      "icon": "Database",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-adr",
+      "ontologyId": "ai-coding",
+      "name": "ADR",
+      "label": "架构决策",
+      "description": "架构决策记录，以结构化模板记录技术选型的背景、方案对比、最终决策与预期后果，支持未来回溯与审计",
+      "icon": "Landmark",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-measurement",
+      "ontologyId": "ai-coding",
+      "name": "Measurement",
+      "label": "度量",
+      "description": "度量实体，存储某次度量的数值与单位，关联指标与维度以支持多维数据分析与趋势追踪",
+      "icon": "BarChart3",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-metric",
+      "ontologyId": "ai-coding",
+      "name": "Metric",
+      "label": "指标",
+      "description": "指标定义，描述可量化的业务或技术指标，如代码覆盖率、部署频率、缺陷率等，是数据驱动决策的基础",
+      "icon": "LineChart",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-dimension",
+      "ontologyId": "ai-coding",
+      "name": "Dimension",
+      "label": "维度",
+      "description": "分析维度，为指标提供切片视角，如按时间、按模块、按团队进行下钻分析，支持多维度交叉聚合",
+      "icon": "Layers",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-testsuite",
+      "ontologyId": "ai-coding",
+      "name": "TestSuite",
+      "label": "测试套件",
+      "description": "测试套件，按功能模块或测试类型组织测试用例的容器，是执行测试与生成报告的最小调度单元",
+      "icon": "Microscope",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-testcase",
+      "ontologyId": "ai-coding",
+      "name": "TestCase",
+      "label": "测试用例",
+      "description": "测试用例，包含前置条件、操作步骤与预期结果，是自动化测试脚本与手动测试执行的标准模板",
+      "icon": "Microscope",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-testrun",
+      "ontologyId": "ai-coding",
+      "name": "TestRun",
+      "label": "测试运行",
+      "description": "测试运行记录，关联具体的测试用例与执行环境，记录运行状态、耗时与失败原因，支持回归分析",
+      "icon": "Play",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-checklist",
+      "ontologyId": "ai-coding",
+      "name": "Checklist",
+      "label": "检查清单",
+      "description": "检查清单，用于任务完成前的质量把关，列出必须验证的关键项，确保交付物符合团队规范与质量标准",
+      "icon": "List",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-checkitem",
+      "ontologyId": "ai-coding",
+      "name": "ChecklistItem",
+      "label": "检查项",
+      "description": "检查项，检查清单中的单个条目，可标记完成状态，支持添加备注与关联证据链接",
+      "icon": "Square",
+      "iconColor": "#22c55e",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-bug",
+      "ontologyId": "ai-coding",
+      "name": "Bug",
+      "label": "缺陷",
+      "description": "软件缺陷，记录系统中不符合预期的行为，包含严重程度、复现步骤与影响范围，需关联测试用例以建立完整追溯链",
+      "icon": "Bug",
+      "iconColor": "#ef4444",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-compliance",
+      "ontologyId": "ai-coding",
+      "name": "ComplianceViolation",
+      "label": "合规违规",
+      "description": "合规违规记录，标记分析过程中发现的规范违反项，如命名不规范、缺少必要注释或架构约束被破坏",
+      "icon": "AlertTriangle",
+      "iconColor": "#ef4444",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-steering",
+      "ontologyId": "ai-coding",
+      "name": "Steering",
+      "label": "方向控制",
+      "description": "方向控制决策，记录项目关键节点的方向性选择，如技术栈切换、架构调整或范围变更，需附理由与影响评估",
+      "icon": "Target",
+      "iconColor": "#eab308",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-reflection",
+      "ontologyId": "ai-coding",
+      "name": "Reflection",
+      "label": "反思",
+      "description": "阶段反思记录，对已完成的工作进行结构化复盘，总结做得好的、做得不好的与改进建议，驱动团队持续成长",
+      "icon": "BookOpen",
+      "iconColor": "#a855f7",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-jenkinsjob",
+      "ontologyId": "ai-coding",
+      "name": "JenkinsJob",
+      "label": "Jenkins任务",
+      "description": "Jenkins 持续集成任务定义，包含构建触发条件、执行脚本与后置操作，是 CI/CD 流水线的基础配置单元",
+      "icon": "Wrench",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-jenkinsbuild",
+      "ontologyId": "ai-coding",
+      "name": "JenkinsBuild",
+      "label": "Jenkins构建",
+      "description": "Jenkins 构建执行记录，记录每次构建的触发原因、构建编号、各阶段耗时与最终结果，支持历史追溯与趋势分析",
+      "icon": "Hammer",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-jenkinsbuildlog",
+      "ontologyId": "ai-coding",
+      "name": "JenkinsBuildLog",
+      "label": "构建日志",
+      "description": "Jenkins 构建日志详情，包含控制台输出、错误堆栈与警告信息，是排查构建失败问题的第一手资料",
+      "icon": "File",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-servicelog",
+      "ontologyId": "ai-coding",
+      "name": "ServiceLog",
+      "label": "服务日志",
+      "description": "服务运行日志，记录应用服务的运行时信息，包括请求处理、错误告警与性能指标，支持实时监控与故障定位",
+      "icon": "BarChart3",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-antd",
+      "ontologyId": "ai-coding",
+      "name": "AntdComponent",
+      "label": "Antd组件",
+      "description": "Ant Design 组件资源，项目中使用的 UI 组件库实例，包含组件名称、版本、使用位置与定制化配置信息",
+      "icon": "Puzzle",
+      "iconColor": "#3b82f6",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-command",
+      "ontologyId": "ai-coding",
+      "name": "Command",
+      "label": "命令",
+      "description": "可执行命令，封装了具体的自动化操作逻辑，如部署、测试、归档等，是 AI Coding 工作流中任务执行的实际载体",
+      "icon": "Terminal",
+      "iconColor": "#6b7280",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-template",
+      "ontologyId": "ai-coding",
+      "name": "Template",
+      "label": "模板",
+      "description": "文档模板，为各类产出物提供标准化的结构框架，确保团队输出一致、减少重复配置工作",
+      "icon": "Clipboard",
+      "iconColor": "#6b7280",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-execution",
+      "ontologyId": "ai-coding",
+      "name": "ExecutionLog",
+      "label": "执行日志",
+      "description": "命令执行日志，记录每条命令的运行时间、参数、输出与异常信息，是实现全链路追踪与审计的关键数据",
+      "icon": "Play",
+      "iconColor": "#6b7280",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-gatecheck",
+      "ontologyId": "ai-coding",
+      "name": "GateCheck",
+      "label": "门禁检查",
+      "description": "门禁检查节点，在 Spec 生命周期的关键节点设置质量关卡，未通过检查则无法流转到下一阶段",
+      "icon": "Lock",
+      "iconColor": "#eab308",
+      "properties": []
+    },
+    {
+      "isDeprecated": false,
+      "disjointClassIds": [],
+      "equivalentClassIds": [],
+      "disjointUnionOf": [],
+      "hasKey": [],
+      "createdAt": "2025-01-15",
+      "updatedAt": "2026-04-20",
+      "id": "ac-archive",
+      "ontologyId": "ai-coding",
+      "name": "ArchiveReport",
+      "label": "归档报告",
+      "description": "归档报告，在项目或阶段结束时生成，汇总所有产出物、度量数据与经验教训，作为项目关闭的正式交付物",
+      "icon": "Archive",
+      "iconColor": "#6b7280",
+      "properties": []
+    }
+  ],
+  "relations": [
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-project",
+          "targetClassId": "ac-idea"
+        }
+      ],
+      "id": "rel-1",
+      "ontologyId": "ai-coding",
+      "name": "hasIdea",
+      "description": "项目包含创意",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-project",
+          "targetClassId": "ac-feature"
+        }
+      ],
+      "id": "rel-2",
+      "ontologyId": "ai-coding",
+      "name": "hasFeature",
+      "description": "项目包含功能",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-project",
+          "targetClassId": "ac-jenkinsjob"
+        }
+      ],
+      "id": "rel-3",
+      "ontologyId": "ai-coding",
+      "name": "hasJenkinsJob",
+      "description": "项目有 Jenkins 任务",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-idea",
+          "targetClassId": "ac-spec"
+        }
+      ],
+      "id": "rel-4",
+      "ontologyId": "ai-coding",
+      "name": "generatesSpec",
+      "description": "Idea 生成 Spec",
+      "properties": [
+        "Functional"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-feature",
+          "targetClassId": "ac-spec"
+        }
+      ],
+      "id": "rel-5",
+      "ontologyId": "ai-coding",
+      "name": "generatesSpec",
+      "description": "Feature 生成 Spec",
+      "properties": [
+        "Functional"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-spec",
+          "targetClassId": "ac-analysis"
+        }
+      ],
+      "id": "rel-6",
+      "ontologyId": "ai-coding",
+      "name": "hasAnalysis",
+      "description": "Spec 的分析报告",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-spec",
+          "targetClassId": "ac-clarify"
+        }
+      ],
+      "id": "rel-7",
+      "ontologyId": "ai-coding",
+      "name": "hasClarification",
+      "description": "Spec 的澄清问题",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-spec",
+          "targetClassId": "ac-plan"
+        }
+      ],
+      "id": "rel-8",
+      "ontologyId": "ai-coding",
+      "name": "hasPlan",
+      "description": "Spec 的执行计划",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-plan",
+          "targetClassId": "ac-task"
+        }
+      ],
+      "id": "rel-9",
+      "ontologyId": "ai-coding",
+      "name": "hasTask",
+      "description": "Plan 包含任务",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-plan",
+          "targetClassId": "ac-contract"
+        }
+      ],
+      "id": "rel-10",
+      "ontologyId": "ai-coding",
+      "name": "hasContract",
+      "description": "Plan 的接口契约",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-plan",
+          "targetClassId": "ac-datamodel"
+        }
+      ],
+      "id": "rel-11",
+      "ontologyId": "ai-coding",
+      "name": "hasDataModel",
+      "description": "Plan 的数据模型",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-plan",
+          "targetClassId": "ac-adr"
+        }
+      ],
+      "id": "rel-12",
+      "ontologyId": "ai-coding",
+      "name": "hasADR",
+      "description": "Plan 的架构决策",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-analysis",
+          "targetClassId": "ac-userstory"
+        }
+      ],
+      "id": "rel-13",
+      "ontologyId": "ai-coding",
+      "name": "hasUserStory",
+      "description": "Analysis 生成用户故事",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-clarify",
+          "targetClassId": "ac-userstory"
+        }
+      ],
+      "id": "rel-14",
+      "ontologyId": "ai-coding",
+      "name": "hasUserStory",
+      "description": "Clarify 生成用户故事",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-userstory",
+          "targetClassId": "ac-acceptance"
+        }
+      ],
+      "id": "rel-15",
+      "ontologyId": "ai-coding",
+      "name": "hasAcceptance",
+      "description": "UserStory 的验收场景",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-userstory",
+          "targetClassId": "ac-testsuite"
+        }
+      ],
+      "id": "rel-16",
+      "ontologyId": "ai-coding",
+      "name": "hasTestSuite",
+      "description": "UserStory 的测试套件",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-plan",
+          "targetClassId": "ac-testsuite"
+        }
+      ],
+      "id": "rel-17",
+      "ontologyId": "ai-coding",
+      "name": "hasTestSuite",
+      "description": "Plan 的测试套件",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-testsuite",
+          "targetClassId": "ac-testcase"
+        }
+      ],
+      "id": "rel-18",
+      "ontologyId": "ai-coding",
+      "name": "hasTestCase",
+      "description": "TestSuite 的测试用例",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-acceptance",
+          "targetClassId": "ac-testcase"
+        }
+      ],
+      "id": "rel-19",
+      "ontologyId": "ai-coding",
+      "name": "hasTestCase",
+      "description": "Acceptance 生成测试用例",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-testcase",
+          "targetClassId": "ac-testrun"
+        }
+      ],
+      "id": "rel-20",
+      "ontologyId": "ai-coding",
+      "name": "hasTestRun",
+      "description": "TestCase 的测试运行",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-plan",
+          "targetClassId": "ac-checklist"
+        }
+      ],
+      "id": "rel-21",
+      "ontologyId": "ai-coding",
+      "name": "hasChecklist",
+      "description": "Plan 的检查清单",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-checklist",
+          "targetClassId": "ac-checkitem"
+        }
+      ],
+      "id": "rel-22",
+      "ontologyId": "ai-coding",
+      "name": "hasCheckItem",
+      "description": "Checklist 的检查项",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-task",
+          "targetClassId": "ac-checkitem"
+        }
+      ],
+      "id": "rel-23",
+      "ontologyId": "ai-coding",
+      "name": "hasCheckItem",
+      "description": "Task 的检查项",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-task",
+          "targetClassId": "ac-bug"
+        }
+      ],
+      "id": "rel-24",
+      "ontologyId": "ai-coding",
+      "name": "hasBug",
+      "description": "Task 的缺陷",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-jenkinsjob",
+          "targetClassId": "ac-jenkinsbuild"
+        }
+      ],
+      "id": "rel-25",
+      "ontologyId": "ai-coding",
+      "name": "hasBuild",
+      "description": "JenkinsJob 触发构建",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-measurement",
+          "targetClassId": "ac-metric"
+        }
+      ],
+      "id": "rel-26",
+      "ontologyId": "ai-coding",
+      "name": "hasMetric",
+      "description": "Measurement 的指标",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-metric",
+          "targetClassId": "ac-dimension"
+        }
+      ],
+      "id": "rel-27",
+      "ontologyId": "ai-coding",
+      "name": "hasDimension",
+      "description": "Metric 的维度",
+      "properties": [
+        "InvFunc"
+      ]
+    },
+    {
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        {
+          "sourceClassId": "ac-analysis",
+          "targetClassId": "ac-compliance"
+        }
+      ],
+      "id": "rel-28",
+      "ontologyId": "ai-coding",
+      "name": "hasCompliance",
+      "description": "Analysis 的合规违规",
+      "properties": [
+        "InvFunc"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "prop-1",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-project",
+          "required": true
+        }
+      ],
+      "name": "name",
+      "description": "项目名称",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-2",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-project",
+          "required": false
+        }
+      ],
+      "name": "description",
+      "description": "项目描述",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-3",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-spec",
+          "required": true
+        }
+      ],
+      "name": "title",
+      "description": "规格标题",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-4",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-spec",
+          "required": true
+        }
+      ],
+      "name": "status",
+      "description": "规格状态",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-5",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-task",
+          "required": true
+        }
+      ],
+      "name": "title",
+      "description": "任务标题",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-6",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-task",
+          "required": false
+        }
+      ],
+      "name": "priority",
+      "description": "优先级",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-7",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-task",
+          "required": false
+        }
+      ],
+      "name": "deadline",
+      "description": "截止日期",
+      "dataType": "date"
+    },
+    {
+      "id": "prop-8",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-bug",
+          "required": true
+        }
+      ],
+      "name": "severity",
+      "description": "严重程度",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-9",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-bug",
+          "required": false
+        }
+      ],
+      "name": "reproducible",
+      "description": "是否可复现",
+      "dataType": "boolean"
+    },
+    {
+      "id": "prop-10",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-testcase",
+          "required": true
+        }
+      ],
+      "name": "expectedResult",
+      "description": "预期结果",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-11",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-measurement",
+          "required": true
+        }
+      ],
+      "name": "value",
+      "description": "度量值",
+      "dataType": "decimal"
+    },
+    {
+      "id": "prop-12",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-measurement",
+          "required": false
+        }
+      ],
+      "name": "unit",
+      "description": "单位",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-13",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-contract",
+          "required": true
+        }
+      ],
+      "name": "endpoint",
+      "description": "接口地址",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-14",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-contract",
+          "required": true
+        }
+      ],
+      "name": "method",
+      "description": "请求方法",
+      "dataType": "text"
+    },
+    {
+      "id": "prop-15",
+      "ontologyId": "ai-coding",
+      "bindings": [
+        {
+          "classId": "ac-datamodel",
+          "required": true
+        }
+      ],
+      "name": "schema",
+      "description": "数据模式",
+      "dataType": "text"
+    }
+  ],
+  "instances": [
+    {
+      "id": "inst-proj-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-project",
+      "name": "Ontology Platform",
+      "description": "本体编辑器平台项目",
+      "properties": {
+        "name": "Ontology Platform",
+        "description": "本体编辑器平台项目"
+      },
+      "relations": [
+        {
+          "relationId": "rel-1",
+          "targetInstanceId": "inst-idea-1"
+        },
+        {
+          "relationId": "rel-2",
+          "targetInstanceId": "inst-feat-1"
+        },
+        {
+          "relationId": "rel-3",
+          "targetInstanceId": "inst-jenkins-1"
+        }
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-idea-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-idea",
+      "name": "图可视化实例探索",
+      "description": "在图视图中选中实例后高亮关联节点",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "rel-4",
+          "targetInstanceId": "inst-spec-1"
+        }
+      ],
+      "createdAt": "2025-06-15",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-feat-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-feature",
+      "name": "实例感知拓扑图",
+      "description": "实例列表页支持拓扑图视图，可按实例筛选",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "rel-5",
+          "targetInstanceId": "inst-spec-2"
+        }
+      ],
+      "createdAt": "2025-07-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-spec-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-spec",
+      "name": "InstancesPage Graph Refactor",
+      "description": "重构实例页图视图，复用 Class 图并叠加实例聚焦",
+      "properties": {
+        "title": "InstancesPage Graph Refactor",
+        "status": "in-progress"
+      },
+      "relations": [
+        {
+          "relationId": "rel-8",
+          "targetInstanceId": "inst-plan-1"
+        }
+      ],
+      "createdAt": "2025-08-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-spec-2",
+      "ontologyId": "ai-coding",
+      "classId": "ac-spec",
+      "name": "Instance-aware Graph View",
+      "description": "拓扑图支持实例维度的筛选与高亮",
+      "properties": {
+        "title": "Instance-aware Graph View",
+        "status": "draft"
+      },
+      "relations": [],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-plan-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-plan",
+      "name": "Q3 执行计划",
+      "description": "第三季度迭代计划",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "rel-9",
+          "targetInstanceId": "inst-task-1"
+        },
+        {
+          "relationId": "rel-9",
+          "targetInstanceId": "inst-task-2"
+        },
+        {
+          "relationId": "rel-9",
+          "targetInstanceId": "inst-task-3"
+        },
+        {
+          "relationId": "rel-10",
+          "targetInstanceId": "inst-contract-1"
+        },
+        {
+          "relationId": "rel-11",
+          "targetInstanceId": "inst-datamodel-1"
+        }
+      ],
+      "createdAt": "2025-10-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-task-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-task",
+      "name": "添加跨类实例数据",
+      "description": "在 mock-data 中补充 ai-coding 的跨类实例",
+      "properties": {
+        "title": "添加跨类实例数据",
+        "priority": "high",
+        "deadline": "2026-07-15"
+      },
+      "relations": [],
+      "createdAt": "2025-10-15",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-task-2",
+      "ontologyId": "ai-coding",
+      "classId": "ac-task",
+      "name": "实现实例选中逻辑",
+      "description": "TopBar 搜索选中实例时联动图视图",
+      "properties": {
+        "title": "实现实例选中逻辑",
+        "priority": "high",
+        "deadline": "2026-07-20"
+      },
+      "relations": [],
+      "createdAt": "2025-11-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-task-3",
+      "ontologyId": "ai-coding",
+      "classId": "ac-task",
+      "name": "实现高亮/变暗效果",
+      "description": "选中实例后高亮关联节点，变暗无关节点",
+      "properties": {
+        "title": "实现高亮/变暗效果",
+        "priority": "medium",
+        "deadline": "2026-07-25"
+      },
+      "relations": [],
+      "createdAt": "2025-11-15",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-contract-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-contract",
+      "name": "GET /api/instances/:id/graph",
+      "description": "获取实例关联图数据接口",
+      "properties": {
+        "endpoint": "/api/instances/:id/graph",
+        "method": "GET"
+      },
+      "relations": [],
+      "createdAt": "2025-12-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-datamodel-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-datamodel",
+      "name": "InstanceGraphCache",
+      "description": "实例图缓存数据模型",
+      "properties": {
+        "schema": "InstanceGraphCache { id, focusInstanceId, relatedNodes[] }"
+      },
+      "relations": [],
+      "createdAt": "2025-12-15",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-jenkins-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-jenkinsjob",
+      "name": "ontology-platform-ci",
+      "description": "CI 构建任务",
+      "properties": {},
+      "relations": [
+        {
+          "relationId": "rel-25",
+          "targetInstanceId": "inst-build-1"
+        }
+      ],
+      "createdAt": "2026-01-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-build-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-jenkinsbuild",
+      "name": "Build #142",
+      "description": "最新一次成功构建",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-01-15",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "tasks",
+      "description": "任务分解命令",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-2",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "implement",
+      "description": "实现命令",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-3",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "deploy",
+      "description": "部署命令：触发 Jenkins 构建并部署指定服务到目标环境",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-07-01",
+      "updatedAt": "2026-04-15"
+    },
+    {
+      "id": "inst-4",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "archive",
+      "description": "归档命令：检查代码与制品一致性，把代码源移交给归档",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-08-01",
+      "updatedAt": "2026-03-01"
+    },
+    {
+      "id": "inst-5",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "extract-standards",
+      "description": "从现有项目代码中逆向提取编码规范、架构规范、UI 规范",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-09-01",
+      "updatedAt": "2026-02-01"
+    },
+    {
+      "id": "inst-6",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "prioritize",
+      "description": "优先级排序命令：使用 MoSCoW 分类和 RICE 评分对 Spec 进行优先级排序",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-10-01",
+      "updatedAt": "2026-05-01"
+    },
+    {
+      "id": "inst-7",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "reverse",
+      "description": "逆向工程命令：从现有代码库提取需求，创建 Ontology 实体",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-11-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-8",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "propagate",
+      "description": "变更传播命令：当发生技术选型、需求或设计变更时，沿依赖链传播更新",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2025-12-01",
+      "updatedAt": "2026-03-15"
+    },
+    {
+      "id": "inst-9",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "bug",
+      "description": "录入 Bug 并建立完整测试链关系（TestCase → TestRun → Bug）",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-01-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-10",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "checklist",
+      "description": "管理检查清单",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-01-15",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-11",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "taskstoissues",
+      "description": "将 Task 同步为 GitHub Issues",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-02-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-12",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "constitution",
+      "description": "管理项目宪法规则",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-02-15",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-13",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "status",
+      "description": "只读命令：检查 Spec 全链路工作流完成状态，覆盖实现、测试、部署各阶段",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-03-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-14",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "reflect",
+      "description": "阶段反思命令：对任意阶段产出进行结构化反思，生成 Reflection 记录",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-03-15",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "inst-15",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "testcase",
+      "description": "从 AcceptanceScenario 生成具体 TestCase 实例",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-04-01",
+      "updatedAt": "2026-04-15"
+    },
+    {
+      "id": "inst-16",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "analyze",
+      "description": "分析命令",
+      "properties": {},
+      "relations": [],
+      "createdAt": "2026-04-01",
+      "updatedAt": "2026-04-01"
+    }
+  ],
+  "inferenceRules": [
+    {
+      "id": "ir-1",
+      "ontologyId": "ai-coding",
+      "name": "高价值需求判定",
+      "description": "成本低、周期短、收益高的需求为高价值",
+      "classId": "ac-spec",
+      "variables": [
+        {
+          "id": "v-ac-spec",
+          "name": "spec",
+          "classId": "ac-spec"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "irc-1",
+          "variableId": "v-ac-spec",
+          "propertyId": "prop-3",
+          "operator": "eq",
+          "value": "高"
+        }
+      ],
+      "relationConditions": [],
+      "conclusions": [
+        {
+          "id": "ire-1",
+          "variableId": "v-ac-spec",
+          "type": "classify",
+          "targetClassId": "ac-feature",
+          "value": "高价值"
+        }
+      ]
+    },
+    {
+      "id": "ir-2",
+      "ontologyId": "ai-coding",
+      "name": "紧急任务标记",
+      "description": "优先级为高的任务自动标记为紧急",
+      "classId": "ac-task",
+      "variables": [
+        {
+          "id": "v-ac-task",
+          "name": "task",
+          "classId": "ac-task"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "irc-2",
+          "variableId": "v-ac-task",
+          "propertyId": "prop-6",
+          "operator": "eq",
+          "value": "high"
+        }
+      ],
+      "relationConditions": [],
+      "conclusions": [
+        {
+          "id": "ire-2",
+          "variableId": "v-ac-task",
+          "type": "setProperty",
+          "propertyId": "prop-5",
+          "value": "URGENT"
+        }
+      ]
+    },
+    {
+      "id": "ir-3",
+      "ontologyId": "ai-coding",
+      "name": "严重缺陷分类",
+      "description": "严重程度为 critical 的可复现缺陷归类为阻塞性问题",
+      "classId": "ac-bug",
+      "variables": [
+        {
+          "id": "v-ac-bug",
+          "name": "bug",
+          "classId": "ac-bug"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "irc-3",
+          "variableId": "v-ac-bug",
+          "propertyId": "prop-8",
+          "operator": "eq",
+          "value": "critical"
+        },
+        {
+          "id": "irc-4",
+          "variableId": "v-ac-bug",
+          "propertyId": "prop-9",
+          "operator": "eq",
+          "value": "true"
+        }
+      ],
+      "relationConditions": [],
+      "conclusions": [
+        {
+          "id": "ire-3",
+          "variableId": "v-ac-bug",
+          "type": "classify",
+          "targetClassId": "ac-compliance",
+          "value": "阻塞"
+        }
+      ]
+    },
+    {
+      "id": "ir-4",
+      "ontologyId": "ai-coding",
+      "name": "跨类关联推理",
+      "description": "当 Spec 关联的 Project 名称为空时，标记为缺失项目",
+      "classId": "ac-spec",
+      "variables": [
+        {
+          "id": "v-ac-spec",
+          "name": "spec",
+          "classId": "ac-spec"
+        },
+        {
+          "id": "v-ac-project",
+          "name": "project",
+          "classId": "ac-project"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "irc-5",
+          "variableId": "v-ac-project",
+          "propertyId": "prop-1",
+          "operator": "eq",
+          "value": ""
+        }
+      ],
+      "relationConditions": [
+        {
+          "id": "rrc-1",
+          "sourceVariableId": "v-ac-project",
+          "targetVariableId": "v-ac-spec",
+          "relationId": "rel-1"
+        }
+      ],
+      "conclusions": [
+        {
+          "id": "ire-4",
+          "variableId": "v-ac-spec",
+          "type": "setProperty",
+          "propertyId": "prop-4",
+          "value": "缺失项目"
+        }
+      ]
+    }
+  ],
+  "actionTypes": [
+    {
+      "id": "at-1",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "analyze",
+      "description": "分析命令：对 Spec 进行结构化需求分析，生成 AnalysisReport 与 UserStory",
+      "params": [
+        {
+          "name": "specId",
+          "type": "text",
+          "required": true,
+          "description": "目标 Spec 的 ID"
+        },
+        {
+          "name": "depth",
+          "type": "text",
+          "required": false,
+          "description": "分析深度：quick / full",
+          "defaultValue": "full"
+        }
+      ],
+      "scriptBody": "execute analyze --spec-id=${specId} --depth=${depth}",
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "at-2",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "plan",
+      "description": "计划命令：根据 Spec 与 AnalysisReport 生成执行计划，分解 Task 并定义 Contract",
+      "params": [
+        {
+          "name": "specId",
+          "type": "text",
+          "required": true,
+          "description": "目标 Spec 的 ID"
+        },
+        {
+          "name": "strategy",
+          "type": "text",
+          "required": false,
+          "description": "计划策略：agile / waterfall",
+          "defaultValue": "agile"
+        }
+      ],
+      "scriptBody": "execute plan --spec-id=${specId} --strategy=${strategy}",
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "at-3",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "implement",
+      "description": "实现命令：根据 Task 与 Contract 执行代码实现，生成源码与测试",
+      "params": [
+        {
+          "name": "taskId",
+          "type": "text",
+          "required": true,
+          "description": "目标 Task 的 ID"
+        },
+        {
+          "name": "autoTest",
+          "type": "boolean",
+          "required": false,
+          "description": "是否自动生成测试用例",
+          "defaultValue": true
+        }
+      ],
+      "scriptBody": "execute implement --task-id=${taskId} --auto-test=${autoTest}",
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-04-01"
+    },
+    {
+      "id": "at-4",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "deploy",
+      "description": "部署命令：触发 Jenkins 构建并部署指定服务到目标环境",
+      "params": [
+        {
+          "name": "serviceId",
+          "type": "text",
+          "required": true,
+          "description": "目标服务 ID"
+        },
+        {
+          "name": "environment",
+          "type": "text",
+          "required": true,
+          "description": "目标环境：dev / staging / prod"
+        },
+        {
+          "name": "version",
+          "type": "text",
+          "required": false,
+          "description": "部署版本号",
+          "defaultValue": "latest"
+        }
+      ],
+      "scriptBody": "execute deploy --service-id=${serviceId} --environment=${environment} --version=${version}",
+      "createdAt": "2025-07-01",
+      "updatedAt": "2026-04-15"
+    },
+    {
+      "id": "at-5",
+      "ontologyId": "ai-coding",
+      "classId": "ac-command",
+      "name": "archive",
+      "description": "归档命令：检查代码与制品一致性，将代码源移交归档",
+      "params": [
+        {
+          "name": "projectId",
+          "type": "text",
+          "required": true,
+          "description": "目标 Project 的 ID"
+        },
+        {
+          "name": "includeArtifacts",
+          "type": "boolean",
+          "required": false,
+          "description": "是否包含制品归档",
+          "defaultValue": true
+        }
+      ],
+      "scriptBody": "execute archive --project-id=${projectId} --include-artifacts=${includeArtifacts}",
+      "createdAt": "2025-08-01",
+      "updatedAt": "2026-03-01"
+    }
+  ]
+}

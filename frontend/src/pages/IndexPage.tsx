@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom'
 import { useOntologyStore } from '@/store/ontologyStore'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Dialog,
   DialogContent,
@@ -10,12 +12,25 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { IconPicker } from '@/components/IconPicker'
+import { ColorPicker } from '@/components/ColorPicker'
 import { toast } from 'sonner'
-import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
 import { getOntologyIcon } from '@/lib/utils'
+import * as api from '@/lib/api'
+import { Upload } from 'lucide-react'
 
-function OntologyCard({ ontology, index }: { ontology: ReturnType<typeof useOntologyStore.getState>['ontologies'][0]; index: number }) {
+function OntologyCard({ ontology, index, onDelete }: { ontology: ReturnType<typeof useOntologyStore.getState>['ontologies'][0]; index: number; onDelete: (id: string) => void }) {
   const navigate = useNavigate()
   const color = ontology.color ?? '#3b82f6'
   const Icon = getOntologyIcon(ontology.icon)
@@ -53,22 +68,18 @@ function OntologyCard({ ontology, index }: { ontology: ReturnType<typeof useOnto
       <p className="mb-4 line-clamp-3 min-h-[60px] text-[13px] leading-relaxed text-[#9ca3af]">
         {ontology.description}
       </p>
-      <div className="mb-4 grid grid-cols-4 gap-3">
+      <div className="mb-4 grid grid-cols-3 gap-3">
         <div className="text-center">
-          <div className="text-xl font-semibold text-white">{ontology.categories.length}</div>
-          <div className="mt-0.5 text-[11px] text-[#6b7280]">Categories</div>
-        </div>
-        <div className="text-center">
-          <div className="text-xl font-semibold text-white">—</div>
+          <div className="text-xl font-semibold text-white">{ontology.classCount ?? '—'}</div>
           <div className="mt-0.5 text-[11px] text-[#6b7280]">Classes</div>
         </div>
         <div className="text-center">
-          <div className="text-xl font-semibold text-white">—</div>
+          <div className="text-xl font-semibold text-white">{ontology.relationCount ?? '—'}</div>
           <div className="mt-0.5 text-[11px] text-[#6b7280]">Relations</div>
         </div>
         <div className="text-center">
-          <div className="text-xl font-semibold text-white">—</div>
-          <div className="mt-0.5 text-[11px] text-[#6b7280]">Instances</div>
+          <div className="text-xl font-semibold text-white">{ontology.propertyCount ?? '—'}</div>
+          <div className="mt-0.5 text-[11px] text-[#6b7280]">Properties</div>
         </div>
       </div>
       <div className="flex items-center justify-between border-t border-[#1f1f24] pt-3">
@@ -77,16 +88,15 @@ function OntologyCard({ ontology, index }: { ontology: ReturnType<typeof useOnto
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 gap-1 text-xs text-[#9ca3af] hover:bg-[#1a1a1f] hover:text-white"
+            className="h-8 text-xs text-[#6b7280] opacity-0 transition-opacity hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100"
             onClick={(e) => {
               e.stopPropagation()
+              onDelete(ontology.id)
             }}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-              <circle cx="12" cy="12" r="3"/>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
             </svg>
-            Details
           </Button>
           <Button
             size="sm"
@@ -105,10 +115,99 @@ function OntologyCard({ ontology, index }: { ontology: ReturnType<typeof useOnto
   )
 }
 
+const defaultNewOntology = {
+  name: '',
+  description: '',
+  version: '1.0.0',
+  icon: 'Folder',
+  color: '#a855f7',
+}
+
 export default function IndexPage() {
   const ontologies = useOntologyStore((s) => s.ontologies)
+  const loadOntologies = useOntologyStore((s) => s.loadOntologies)
+
+  useEffect(() => {
+    loadOntologies()
+  }, [loadOntologies])
   const navigate = useNavigate()
-  const [detailOntology, setDetailOntology] = useState<ReturnType<typeof useOntologyStore.getState>['ontologies'][0] | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [form, setForm] = useState({ ...defaultNewOntology })
+  const [creating, setCreating] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      await api.deleteOntology(deleteTarget)
+      toast.success('本体已删除')
+      useOntologyStore.setState((s) => ({
+        ontologies: s.ontologies.filter((o) => o.id !== deleteTarget),
+      }))
+    } catch {
+      toast.error('删除失败')
+    } finally {
+      setDeleting(false)
+      setDeleteTarget(null)
+    }
+  }
+
+  const handleCreate = async () => {
+    if (!form.name.trim()) return
+    setCreating(true)
+    try {
+      const created = await api.createOntology({
+        name: form.name.trim(),
+        version: form.version.trim() || '1.0.0',
+        description: form.description.trim(),
+        icon: form.icon,
+        color: form.color,
+        definition: {
+          classes: [],
+          relations: [],
+          properties: [],
+          inferenceRules: [],
+          actionTypes: [],
+          graphState: null,
+        },
+      })
+      toast.success('本体已创建')
+      setCreateOpen(false)
+      setForm({ ...defaultNewOntology })
+      // 刷新列表并导航到新本体
+      await loadOntologies()
+      navigate(`/ontologies/${created.id}/classes`)
+    } catch {
+      toast.error('创建失败')
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setImporting(true)
+    try {
+      await api.importOntology(file)
+      toast.success('导入成功')
+      await loadOntologies()
+    } catch (err: any) {
+      toast.error(err.message || '导入失败')
+    } finally {
+      setImporting(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  const handleOpenCreate = () => {
+    setForm({ ...defaultNewOntology })
+    setCreateOpen(true)
+  }
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-12 pb-20">
@@ -146,72 +245,140 @@ export default function IndexPage() {
       </div>
 
       {/* New Button */}
-      <div className="mb-10 text-center" style={{ animation: 'fadeInUp 0.6s ease 0.1s forwards', opacity: 0 }}>
+      <div className="mb-10 flex items-center justify-center gap-3" style={{ animation: 'fadeInUp 0.6s ease 0.1s forwards', opacity: 0 }}>
         <Button
           className="relative gap-1.5 overflow-hidden bg-[#a855f7] font-medium text-white hover:bg-[#9333ea] hover:shadow-[0_8px_24px_rgba(168,85,247,0.3)]"
           style={{ transition: 'all 0.2s ease' }}
-          onClick={() => toast.info('New Ontology creation wizard coming soon!')}
+          onClick={handleOpenCreate}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M12 5v14M5 12h14"/>
           </svg>
           New Ontology
         </Button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".ttl,.owl"
+          onChange={handleImport}
+          className="hidden"
+        />
+        <Button
+          variant="outline"
+          disabled={importing}
+          className="gap-1.5 border-[#27272a] bg-transparent text-sm text-[#9ca3af] hover:bg-[#1a1a1f] hover:text-white"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Upload className="h-4 w-4" />
+          {importing ? '导入中...' : 'Import'}
+        </Button>
       </div>
 
       {/* Cards Grid */}
       <div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
         {ontologies.map((ontology, index) => (
-          <OntologyCard key={ontology.id} ontology={ontology} index={index} />
+          <OntologyCard key={ontology.id} ontology={ontology} index={index} onDelete={(id) => setDeleteTarget(id)} />
         ))}
       </div>
 
-      {/* Details Dialog */}
-      <Dialog open={!!detailOntology} onOpenChange={() => setDetailOntology(null)}>
-        <DialogContent className="border-[#1f1f24] bg-[#141418] sm:max-w-[500px]">
+      {/* New Ontology Dialog */}
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="border-[#1f1f24] bg-[#141418] sm:max-w-[460px]">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold text-white">{detailOntology?.name}</DialogTitle>
-            <DialogDescription className="text-sm leading-relaxed text-[#9ca3af]">
-              {detailOntology?.description}
+            <DialogTitle className="text-white">创建新本体</DialogTitle>
+            <DialogDescription className="text-sm text-[#9ca3af]">
+              创建一个空的本体，之后再添加类、关系和属性。
             </DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-4 gap-4 rounded-lg bg-[#1a1a1f] p-4">
-            <div className="text-center">
-              <div className="text-2xl font-semibold text-[#a855f7]">{detailOntology?.categories.length ?? 0}</div>
-              <div className="mt-1 text-xs text-[#6b7280]">Categories</div>
+          <div className="space-y-4">
+            {/* 名称 */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-[#9ca3af]">名称</label>
+              <Input
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="输入本体名称"
+                className="border-[#27272a] bg-[#1a1a1f] text-sm text-white placeholder:text-[#6b7280]"
+              />
             </div>
-            <div className="text-center">
-              <div className="text-2xl font-semibold text-[#a855f7]">—</div>
-              <div className="mt-1 text-xs text-[#6b7280]">Classes</div>
+            {/* 描述 */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-[#9ca3af]">描述</label>
+              <Textarea
+                value={form.description}
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                placeholder="简要描述本体的用途"
+                rows={3}
+                className="border-[#27272a] bg-[#1a1a1f] text-sm text-white placeholder:text-[#6b7280] resize-none"
+              />
             </div>
-            <div className="text-center">
-              <div className="text-2xl font-semibold text-[#a855f7]">—</div>
-              <div className="mt-1 text-xs text-[#6b7280]">Relations</div>
+            {/* 版本 */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-[#9ca3af]">版本</label>
+              <Input
+                value={form.version}
+                onChange={(e) => setForm((f) => ({ ...f, version: e.target.value }))}
+                className="w-32 border-[#27272a] bg-[#1a1a1f] text-sm text-white"
+              />
             </div>
-            <div className="text-center">
-              <div className="text-2xl font-semibold text-[#a855f7]">—</div>
-              <div className="mt-1 text-xs text-[#6b7280]">Instances</div>
+            {/* 图标 & 颜色 */}
+            <div className="flex items-center gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-[#9ca3af]">图标</label>
+                <div className="flex h-9 w-9 items-center justify-center rounded bg-[#1a1a1f] border border-[#27272a]">
+                  <IconPicker value={form.icon} color={form.color} onChange={(icon) => setForm((f) => ({ ...f, icon }))} />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-[#9ca3af]">颜色</label>
+                <div className="flex h-9 w-9 items-center justify-center rounded bg-[#1a1a1f] border border-[#27272a]">
+                  <ColorPicker value={form.color} onChange={(c) => setForm((f) => ({ ...f, color: c }))} />
+                </div>
+              </div>
             </div>
           </div>
-          <p className="text-sm leading-relaxed text-[#6b7280]">{detailOntology?.guide}</p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDetailOntology(null)}>
-              Close
+            <Button
+              variant="outline"
+              onClick={() => setCreateOpen(false)}
+              className="border-[#27272a] bg-transparent text-[#9ca3af] hover:bg-[#1a1a1f] hover:text-white"
+            >
+              取消
             </Button>
             <Button
-              className="bg-[#a855f7] hover:bg-[#9333ea]"
-              onClick={() => {
-                if (detailOntology) {
-                  navigate(`/ontologies/${detailOntology.id}/classes`)
-                  setDetailOntology(null)
-                }
-              }}
+              className="bg-[#a855f7] text-white hover:bg-[#9333ea]"
+              onClick={handleCreate}
+              disabled={!form.name.trim() || creating}
             >
-              Select
+              {creating ? '创建中...' : '创建'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
+        <AlertDialogContent className="border-[#1f1f24] bg-[#141418]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">确认删除</AlertDialogTitle>
+            <AlertDialogDescription className="text-[#9ca3af]">
+              删除本体将同时删除其下所有实例数据，此操作不可撤销。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-[#27272a] bg-transparent text-[#9ca3af] hover:bg-[#1a1a1f] hover:text-white">
+              取消
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-500 text-white hover:bg-red-600"
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              {deleting ? '删除中...' : '确认删除'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
