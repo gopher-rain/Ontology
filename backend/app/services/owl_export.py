@@ -92,16 +92,32 @@ def export_turtle(ontology: Ontology, instances: list[Instance] | None = None) -
         g.add((uri, RDFS.label, Literal(r["name"])))
         if r.get("description"):
             g.add((uri, RDFS.comment, Literal(r["description"])))
-        # 端点 → domain/range
+        # 端点 → domain/range（多 domain 用 unionOf 避免交集语义）
+        source_ids = []
+        target_ids = []
         if r.get("endpoints"):
             for ep in r["endpoints"]:
                 if ep.get("sourceClassId"):
-                    g.add((uri, RDFS.domain, _cls_uri(ep["sourceClassId"])))
+                    source_ids.append(ep["sourceClassId"])
                 if ep.get("targetClassId"):
-                    g.add((uri, RDFS.range, _cls_uri(ep["targetClassId"])))
+                    target_ids.append(ep["targetClassId"])
                 # 端点约束
                 for rst in ep.get("restrictions", []):
                     _add_restriction(g, uri, ep, rst)
+        if len(source_ids) == 1:
+            g.add((uri, RDFS.domain, _cls_uri(source_ids[0])))
+        elif len(source_ids) > 1:
+            union = BNode()
+            g.add((union, RDF.type, OWL.Class))
+            g.add((union, OWL.unionOf, _make_rdf_list(g, [_cls_uri(sid) for sid in source_ids])))
+            g.add((uri, RDFS.domain, union))
+        if len(target_ids) == 1:
+            g.add((uri, RDFS.range, _cls_uri(target_ids[0])))
+        elif len(target_ids) > 1:
+            union = BNode()
+            g.add((union, RDF.type, OWL.Class))
+            g.add((union, OWL.unionOf, _make_rdf_list(g, [_cls_uri(tid) for tid in target_ids])))
+            g.add((uri, RDFS.range, union))
         # 关系特性
         props = r.get("properties", [])
         if "Functional" in props:
@@ -132,9 +148,15 @@ def export_turtle(ontology: Ontology, instances: list[Instance] | None = None) -
         dt = DATA_TYPE_MAP.get(p.get("dataType", "text"), XSD.string)
         g.add((uri, RDFS.range, dt))
         # 绑定的 class → domain + 约束
+        class_ids = [b["classId"] for b in p.get("bindings", []) if b.get("classId")]
+        if len(class_ids) == 1:
+            g.add((uri, RDFS.domain, _cls_uri(class_ids[0])))
+        elif len(class_ids) > 1:
+            union = BNode()
+            g.add((union, RDF.type, OWL.Class))
+            g.add((union, OWL.unionOf, _make_rdf_list(g, [_cls_uri(cid) for cid in class_ids])))
+            g.add((uri, RDFS.domain, union))
         for b in p.get("bindings", []):
-            if b.get("classId"):
-                g.add((uri, RDFS.domain, _cls_uri(b["classId"])))
             # 导出属性约束到 TTL
             constraints = b.get("constraints", {}) or {}
             if constraints:

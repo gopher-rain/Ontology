@@ -7107,7 +7107,6 @@
           "value": "5000"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-1",
@@ -7140,7 +7139,6 @@
           "value": "大"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-2",
@@ -7178,14 +7176,6 @@
           "value": "违约"
         }
       ],
-      "relationConditions": [
-        {
-          "id": "ng-rrc-1",
-          "sourceVariableId": "v-ng-contract",
-          "targetVariableId": "v-ng-customer",
-          "relationId": "ng-rel-4"
-        }
-      ],
       "conclusions": [
         {
           "id": "ng-ire-3",
@@ -7218,7 +7208,6 @@
           "value": "120"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-4",
@@ -7258,7 +7247,6 @@
           "value": "2026-07-03"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-5",
@@ -7291,7 +7279,6 @@
           "value": "16"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-6",
@@ -7324,7 +7311,6 @@
           "value": "2026-07-03"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-7",
@@ -7357,7 +7343,6 @@
           "value": "调度"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-8",
@@ -7390,7 +7375,6 @@
           "value": "30"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-9",
@@ -7423,7 +7407,6 @@
           "value": "5"
         }
       ],
-      "relationConditions": [],
       "conclusions": [
         {
           "id": "ng-ire-10",
@@ -7431,6 +7414,129 @@
           "type": "setProperty",
           "propertyId": "ng-prop-140",
           "value": "需专项整改"
+        }
+      ]
+    },
+    {
+      "id": "ng-ir-11",
+      "ontologyId": "natural-gas",
+      "name": "结算金额异常预警",
+      "description": "结算单总金额超过5万元时，自动标记关联合同为需关注（链式关系：结算单→合同）",
+      "classId": "ng-settlement",
+      "variables": [
+        {
+          "id": "v-ng-settlement",
+          "name": "settlement",
+          "classId": "ng-settlement"
+        },
+        {
+          "id": "v-ng-contract",
+          "name": "contract",
+          "classId": "ng-sales-contract"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "ng-irc-12",
+          "variableId": "v-ng-settlement",
+          "propertyId": "ng-prop-31",
+          "operator": "gt",
+          "value": "50000"
+        }
+      ],
+      "conclusions": [
+        {
+          "id": "ng-ire-11",
+          "variableId": "v-ng-contract",
+          "type": "setProperty",
+          "propertyId": "ng-prop-28",
+          "value": "需关注"
+        }
+      ]
+    },
+    {
+      "id": "ng-ir-12",
+      "ontologyId": "natural-gas",
+      "name": "重大隐患关联站场升级",
+      "description": "隐患等级为重大时，自动标记关联站场为需专项检查（关系条件：隐患→站场）",
+      "classId": "ng-safety-hazard",
+      "variables": [
+        {
+          "id": "v-ng-hazard-station",
+          "name": "hazard",
+          "classId": "ng-safety-hazard"
+        },
+        {
+          "id": "v-ng-station",
+          "name": "station",
+          "classId": "ng-station"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "ng-irc-13",
+          "variableId": "v-ng-hazard-station",
+          "propertyId": "ng-prop-81",
+          "operator": "eq",
+          "value": "重大"
+        }
+      ],
+      "conclusions": [
+        {
+          "id": "ng-ire-12",
+          "variableId": "v-ng-station",
+          "type": "setProperty",
+          "propertyId": "ng-prop-4",
+          "value": "需专项检查"
+        }
+      ]
+    },
+    {
+      "id": "ng-ir-13",
+      "ontologyId": "natural-gas",
+      "name": "大额结算关联审核",
+      "description": "结算单总金额超过10万元时，关联的订单和合同均需标记审核（多关系：结算单→订单 + 结算单→合同）",
+      "classId": "ng-settlement",
+      "variables": [
+        {
+          "id": "v-ng-settlement-big",
+          "name": "settlement",
+          "classId": "ng-settlement"
+        },
+        {
+          "id": "v-ng-order",
+          "name": "order",
+          "classId": "ng-sales-order"
+        },
+        {
+          "id": "v-ng-contract-big",
+          "name": "contract",
+          "classId": "ng-sales-contract"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "ng-irc-14",
+          "variableId": "v-ng-settlement-big",
+          "propertyId": "ng-prop-31",
+          "operator": "gt",
+          "value": "100000"
+        }
+      ],
+      "conclusions": [
+        {
+          "id": "ng-ire-13",
+          "variableId": "v-ng-order",
+          "type": "setProperty",
+          "propertyId": "ng-prop-4",
+          "value": "需审核"
+        },
+        {
+          "id": "ng-ire-14",
+          "variableId": "v-ng-contract-big",
+          "type": "setProperty",
+          "propertyId": "ng-prop-28",
+          "value": "需关注"
         }
       ]
     }

@@ -190,10 +190,10 @@ def _parse_swrl_rule(g: Graph, rule_node: URIRef) -> dict | None:
     }
 
 
-def import_turtle(turtle_data: str) -> dict:
-    """解析 Turtle 字符串，返回导入结果"""
+def import_turtle(turtle_data: str, fmt: str = "turtle") -> dict:
+    """解析 Turtle/OWL 字符串，返回导入结果"""
     g = Graph()
-    g.parse(data=turtle_data, format="turtle")
+    g.parse(data=turtle_data, format=fmt)
 
     result = {
         "name": "",

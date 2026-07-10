@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { useOntologyStore } from '@/store/ontologyStore'
 import type { DataType, PropertyConstraint, PropertyClassBinding } from '@/types'
@@ -58,6 +58,8 @@ export default function PropertiesPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [classSearch, setClassSearch] = useState('')
   const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
+  const [leftPanelWidth, setLeftPanelWidth] = useState(224)
+  const [resizing, setResizing] = useState(false)
   const [name, setName] = useState(DEFAULT_FORM.name)
   const [description, setDescription] = useState(DEFAULT_FORM.description)
   const [dataType, setDataType] = useState<DataType>(DEFAULT_FORM.dataType)
@@ -100,9 +102,9 @@ export default function PropertiesPage() {
           style={{ paddingLeft: `${12 + depth * 16}px` }}
         >
           {hasChildren ? (
-            <button onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0">
+            <span onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0 cursor-pointer">
               {isCollapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </button>
+            </span>
           ) : <div className="w-4 shrink-0" />}
           <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${isSelected ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}>
             <IconComp className="h-3.5 w-3.5" style={{ color: cls.iconColor }} />
@@ -143,18 +145,29 @@ export default function PropertiesPage() {
     </div>
   )
 
+  const resizeRef = useRef({ startX: 0, startWidth: 0 })
+  const handleResizeStart = (e: React.MouseEvent) => { e.preventDefault(); resizeRef.current = { startX: e.clientX, startWidth: leftPanelWidth }; setResizing(true) }
+  useEffect(() => {
+    if (!resizing) return
+    const onMove = (e: MouseEvent) => setLeftPanelWidth(Math.max(160, Math.min(500, resizeRef.current.startWidth + (e.clientX - resizeRef.current.startX))))
+    const onUp = () => setResizing(false)
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', onUp)
+    return () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp) }
+  }, [resizing])
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-1 min-h-0">
         {/* 左侧：类树 */}
-        <div className="w-56 shrink-0 border-r border-border bg-bg-secondary flex flex-col">
+        <div style={{ width: leftPanelWidth }} className="shrink-0 border-r border-border bg-bg-secondary flex flex-col min-h-0">
           <div className="px-3 py-2">
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
               <Input placeholder="筛选类..." value={classSearch} onChange={(e) => setClassSearch(e.target.value)} className="h-7 border-border bg-bg-tertiary pl-7 text-xs" />
             </div>
           </div>
-          <ScrollArea className="flex-1">
+          <ScrollArea className="flex-1 overflow-hidden">
             <div className="p-2 space-y-0.5">
               <button onClick={() => setPropertyClassFilter('all')} className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${propertyClassFilter === 'all' ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}>
                 <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${propertyClassFilter === 'all' ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}><Box className="h-3.5 w-3.5" /></div>
@@ -165,9 +178,10 @@ export default function PropertiesPage() {
             </div>
           </ScrollArea>
         </div>
+        <div onMouseDown={handleResizeStart} className={`w-px cursor-col-resize shrink-0 transition-colors ${resizing ? 'bg-accent-blue' : 'hover:bg-accent-blue/40'}`} />
 
         {/* 右侧：属性表格 */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 flex flex-col min-h-0">
           <div className="flex-1 overflow-auto rounded-r-lg border border-border bg-bg-secondary">
         <Table>
           <TableHeader><TableRow className="border-border hover:bg-transparent"><TableHead className="text-xs text-text-muted">属性</TableHead><TableHead className="text-xs text-text-muted">描述</TableHead><TableHead className="text-xs text-text-muted">类型</TableHead><TableHead className="text-xs text-text-muted">适用主体 / 约束</TableHead><TableHead className="text-right text-xs text-text-muted w-[80px]">操作</TableHead></TableRow></TableHeader>

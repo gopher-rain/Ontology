@@ -67,6 +67,9 @@ export default function InstancesPage() {
   const [classSearch, setClassSearch] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [leftPanelWidth, setLeftPanelWidth] = useState(256)
+  const [resizing, setResizing] = useState(false)
+  const resizeRef = useRef({ startX: 0, startWidth: 0 })
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [viewId, setViewId] = useState<string | null>(null)
   const viewInst = viewId ? instances.find((i) => i.id === viewId) : null
@@ -426,7 +429,7 @@ export default function InstancesPage() {
       const classPropCount = properties.filter((p) => p.bindings.some((b: any) => b.classId === cls.id)).length
       // 关联节点有实例时，显示该实例已填写的属性数
       const inst = instances.find((i) => i.classId === tooltip.nodeId && i.id !== selectedInstance?.id)
-      const instPropCount = inst ? Object.keys(inst.properties).length : null
+      const instPropCount = inst ? Object.keys(inst.properties).filter(k => !k.startsWith('_')).length : null
       return {
         type: 'node' as const,
         name: cls.name,
@@ -434,7 +437,7 @@ export default function InstancesPage() {
         instanceLabel: tooltip.nodeId === selectedInstance?.classId ? selectedInstance?.name : inst?.name,
         classPropCount,
         instPropCount,
-        instanceFilledCount: tooltip.nodeId === selectedInstance?.classId && selectedInstance ? Object.keys(selectedInstance.properties).length : null,
+        instanceFilledCount: tooltip.nodeId === selectedInstance?.classId && selectedInstance ? Object.keys(selectedInstance.properties).filter(k => !k.startsWith('_')).length : null,
       }
     }
     if (tooltip.edgeId) {
@@ -631,7 +634,7 @@ export default function InstancesPage() {
     setName(inst.name)
     setDescription(inst.description)
     setClassId(inst.classId)
-    setPropValues(inst.properties || {})
+    setPropValues(Object.fromEntries(Object.entries(inst.properties || {}).filter(([k]) => !k.startsWith('_'))))
     setTempRelations((inst.relations || []).map((r) => ({ key: r.relationId + r.targetInstanceId, relationId: r.relationId, targetInstanceId: r.targetInstanceId })))
     setDialogOpen(true)
   }
@@ -738,19 +741,29 @@ export default function InstancesPage() {
 
   // ==================== 渲染 ====================
 
+  const handleResizeStart = (e: React.MouseEvent) => { e.preventDefault(); resizeRef.current = { startX: e.clientX, startWidth: leftPanelWidth }; setResizing(true) }
+  useEffect(() => {
+    if (!resizing) return
+    const onMove = (e: MouseEvent) => setLeftPanelWidth(Math.max(180, Math.min(500, resizeRef.current.startWidth + (e.clientX - resizeRef.current.startX))))
+    const onUp = () => setResizing(false)
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', onUp)
+    return () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp) }
+  }, [resizing])
+
   return (
     <div className="flex h-full">
       {instanceViewMode === 'list' ? (
         <>
           {/* 左侧：类树 */}
-          <div className="w-64 shrink-0 border-r border-border bg-bg-secondary flex flex-col">
+          <div style={{ width: leftPanelWidth }} className="shrink-0 border-r border-border bg-bg-secondary flex flex-col min-h-0">
             <div className="px-3 py-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
                 <Input placeholder="筛选类..." value={classSearch} onChange={(e) => setClassSearch(e.target.value)} className="h-7 border-border bg-bg-tertiary pl-7 text-xs" />
               </div>
             </div>
-            <ScrollArea className="flex-1">
+            <ScrollArea className="flex-1 overflow-hidden">
               <div className="p-2 space-y-0.5">
                 <button
                   onClick={() => handleClassFilterChange('all')}
@@ -768,6 +781,7 @@ export default function InstancesPage() {
               </div>
             </ScrollArea>
           </div>
+          <div onMouseDown={handleResizeStart} className={`w-px cursor-col-resize shrink-0 transition-colors ${resizing ? 'bg-accent-blue' : 'hover:bg-accent-blue/40'}`} />
 
           {/* 右侧：实例表格 */}
           <div className="flex-1 flex flex-col min-w-0">
@@ -784,7 +798,7 @@ export default function InstancesPage() {
                 </TableHeader>
                 <TableBody>
                   {filteredInstances.map((inst) => {
-                    const propEntries = Object.entries(inst.properties).slice(0, 2)
+                    const propEntries = Object.entries(inst.properties).filter(([key]) => !key.startsWith('_')).slice(0, 2)
                     const relCount = inst.relations.length
                     const cls = classes.find((c) => c.id === inst.classId)
                     const IconComp = cls?.icon ? (getIconComponentByName(cls.icon) || Box) : Box
@@ -870,14 +884,14 @@ export default function InstancesPage() {
       ) : (
         <>
           {/* 图视图：左侧类树 */}
-          <div className="w-64 shrink-0 border-r border-border bg-bg-secondary flex flex-col">
+          <div style={{ width: leftPanelWidth }} className="shrink-0 border-r border-border bg-bg-secondary flex flex-col min-h-0">
             <div className="px-3 py-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
                 <Input placeholder="筛选类..." value={classSearch} onChange={(e) => setClassSearch(e.target.value)} className="h-7 border-border bg-bg-tertiary pl-7 text-xs" />
               </div>
             </div>
-            <ScrollArea className="flex-1">
+            <ScrollArea className="flex-1 overflow-hidden">
               <div className="p-2 space-y-0.5">
                 <button
                   onClick={() => handleClassFilterChange('all')}
@@ -895,6 +909,7 @@ export default function InstancesPage() {
               </div>
             </ScrollArea>
           </div>
+          <div onMouseDown={handleResizeStart} className={`w-px cursor-col-resize shrink-0 transition-colors ${resizing ? 'bg-accent-blue' : 'hover:bg-accent-blue/40'}`} />
 
           {/* 图区域 */}
           <div className="relative flex-1">

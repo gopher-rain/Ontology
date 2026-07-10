@@ -1,4 +1,4 @@
-import { useEffect, useState, Fragment } from 'react'
+import { useEffect, useState, useRef, Fragment } from 'react'
 import { useParams } from 'react-router-dom'
 import { useOntologyStore } from '@/store/ontologyStore'
 import type { Relation, RelationProperty, RelationEndpoint, RestrictionType, EndpointRestriction } from '@/types'
@@ -61,6 +61,8 @@ export default function RelationsPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [classSearch, setClassSearch] = useState('')
   const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
+  const [leftPanelWidth, setLeftPanelWidth] = useState(224)
+  const [resizing, setResizing] = useState(false)
 
   const [name, setName] = useState(DEFAULT_FORM.name)
   const [description, setDescription] = useState(DEFAULT_FORM.description)
@@ -212,18 +214,29 @@ export default function RelationsPage() {
   const handleOpenChange = (open: boolean) => { if (!open) resetForm(); setDialogOpen(open) }
   const toggleProperty = (prop: RelationProperty) => setProperties((prev) => prev.includes(prop) ? prev.filter((p) => p !== prop) : [...prev, prop])
 
+  const resizeRef = useRef({ startX: 0, startWidth: 0 })
+  const handleResizeStart = (e: React.MouseEvent) => { e.preventDefault(); resizeRef.current = { startX: e.clientX, startWidth: leftPanelWidth }; setResizing(true) }
+  useEffect(() => {
+    if (!resizing) return
+    const onMove = (e: MouseEvent) => setLeftPanelWidth(Math.max(160, Math.min(500, resizeRef.current.startWidth + (e.clientX - resizeRef.current.startX))))
+    const onUp = () => setResizing(false)
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', onUp)
+    return () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp) }
+  }, [resizing])
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-1 min-h-0 gap-0">
         {/* 左侧：类树 */}
-        <div className="w-56 shrink-0 border-r border-border bg-bg-secondary flex flex-col rounded-l-lg">
+        <div style={{ width: leftPanelWidth }} className="shrink-0 border-r border-border bg-bg-secondary flex flex-col rounded-l-lg min-h-0">
           <div className="px-3 py-2">
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
               <Input placeholder="筛选类..." value={classSearch} onChange={(e) => setClassSearch(e.target.value)} className="h-7 border-border bg-bg-tertiary pl-7 text-xs" />
             </div>
           </div>
-          <ScrollArea className="flex-1">
+          <ScrollArea className="flex-1 overflow-hidden">
             <div className="p-2 space-y-0.5">
               <button onClick={() => setRelationClassFilter('all')}
                 className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${relationClassFilter === 'all' ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
@@ -236,9 +249,10 @@ export default function RelationsPage() {
             </div>
           </ScrollArea>
         </div>
+        <div onMouseDown={handleResizeStart} className={`w-px cursor-col-resize shrink-0 transition-colors ${resizing ? 'bg-accent-blue' : 'hover:bg-accent-blue/40'}`} />
 
         {/* 右侧：关系表格 */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 flex flex-col min-h-0">
           <div className="flex-1 overflow-auto rounded-r-lg border border-border bg-bg-secondary">
         <Table>
           <TableHeader>

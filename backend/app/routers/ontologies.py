@@ -46,7 +46,9 @@ async def import_ontology(file: UploadFile = File(...), db: AsyncSession = Depen
 
     content = await file.read()
     try:
-        data = import_turtle(content.decode("utf-8"))
+        # 根据文件扩展名选择解析格式
+        fmt = "xml" if file.filename and file.filename.endswith(".owl") else "turtle"
+        data = import_turtle(content.decode("utf-8"), fmt)
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"文件解析失败: {str(e)}")
 

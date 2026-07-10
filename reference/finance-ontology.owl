@@ -34,34 +34,77 @@
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本中心归属利润中心</rdfs:label>
 </owl:ObjectProperty>
 
+<owl:ObjectProperty rdf:about="#hasCostCenterFunctionalArea">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#CostCenter"/>
+  <rdfs:range rdf:resource="#FunctionalArea"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本中心的功能范围</rdfs:label>
+</owl:ObjectProperty>
+
 <owl:ObjectProperty rdf:about="#hasProjectInfo">
   <rdfs:domain rdf:resource="#WBS"/>
   <rdfs:range rdf:resource="#ProjectInfo"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS关联项目信息</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">usecode</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">pspid</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">取WBS编码前10位后匹配ProjectInfo.pspid</joinTransform>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasRequestingCostCenter">
   <rdfs:domain rdf:resource="#WBS"/>
   <rdfs:range rdf:resource="#CostCenter"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS的请求成本中心</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">requestingcostcenter</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasWBSProfitCenter">
   <rdfs:domain rdf:resource="#WBS"/>
   <rdfs:range rdf:resource="#ProfitCenter"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS的受益利润中心</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">profitcenter</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasFunctionalArea">
   <rdfs:domain rdf:resource="#WBS"/>
   <rdfs:range rdf:resource="#FunctionalArea"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联功能范围</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">functionalarea</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasResponsiblePerson">
   <rdfs:domain rdf:resource="#WBS"/>
   <rdfs:range rdf:resource="#ResponsiblePerson"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS的责任人</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ResponsiblePersonNo</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">通过ZTCOF001表(VERNR→ZZCBZX)映射到责任成本中心</joinTransform>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasMarketClassification">
+  <rdfs:domain rdf:resource="#ProjectInfo"/>
+  <rdfs:range rdf:resource="#MarketClassification"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目市场分类</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">scfl</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</dimensionJoinField>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasBusinessClassification">
+  <rdfs:domain rdf:resource="#ProjectInfo"/>
+  <rdfs:range rdf:resource="#BusinessClassification"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目业务分类</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ywfl</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</dimensionJoinField>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasProjectGroup">
+  <rdfs:domain rdf:resource="#ProjectInfo"/>
+  <rdfs:range rdf:resource="#ProjectGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目分组</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">zzbzwbs</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">psphi</dimensionJoinField>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#derivedFromWBS">
@@ -74,26 +117,26 @@
   <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
   <rdfs:domain rdf:resource="#MeasureType"/>
   <rdfs:range rdf:resource="#DataSource"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">指标数据来源于</rdfs:label>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">度量实体数据来源于</rdfs:label>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasExchangeRateType">
   <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
   <rdfs:domain rdf:resource="#MeasureType"/>
   <rdfs:range rdf:resource="#ExchangeRateType"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">指标使用汇率类型</rdfs:label>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">度量实体使用汇率类型</rdfs:label>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasSubIndicator">
   <rdfs:domain rdf:resource="#CalculatedMeasure"/>
   <rdfs:range rdf:resource="#MeasureType"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">计算指标由子指标组成</rdfs:label>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">计算度量由子度量组成</rdfs:label>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#belongsToCategory">
   <rdfs:domain rdf:resource="#MeasureType"/>
   <rdfs:range rdf:resource="#IndicatorCategory"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">指标归属类别</rdfs:label>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">度量实体归属类别</rdfs:label>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasAffiliatedType">
@@ -101,78 +144,262 @@
   <rdfs:domain rdf:resource="#Customer"/>
   <rdfs:range rdf:resource="#AffiliatedType"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">客户关联类型</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">zzssjtlx</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code=1001/1002为集团内,其余为集团外</joinTransform>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#mapsToCostCenter">
   <rdfs:domain rdf:resource="#ResponsiblePerson"/>
   <rdfs:range rdf:resource="#CostCenter"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">责任人关联成本中心</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">VERNR</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">通过ZTCOF001: VERNR(责任人代码)→ZZCBZX(责任成本中心编码)→CostCenter.code</joinTransform>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasAssetClass">
   <rdfs:domain rdf:resource="#AssetCard"/>
   <rdfs:range rdf:resource="#AssetClass"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产关联资产分类</rdfs:label>
-</owl:ObjectProperty>
-
-<owl:ObjectProperty rdf:about="#hasMarketClassification">
-  <rdfs:domain rdf:resource="#ProjectInfo"/>
-  <rdfs:range rdf:resource="#MarketClassification"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目市场分类</rdfs:label>
-</owl:ObjectProperty>
-
-<owl:ObjectProperty rdf:about="#hasBusinessClassification">
-  <rdfs:domain rdf:resource="#ProjectInfo"/>
-  <rdfs:range rdf:resource="#BusinessClassification"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目业务分类</rdfs:label>
-</owl:ObjectProperty>
-
-<owl:ObjectProperty rdf:about="#hasProjectGroup">
-  <rdfs:domain rdf:resource="#WBS"/>
-  <rdfs:range rdf:resource="#ProjectGroup"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目分组</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">assetsclassid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">直接在聚合中过滤ac2.code值区分资产类型</joinTransform>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#usesAccount">
   <rdfs:domain rdf:resource="#VoucherDetail"/>
   <rdfs:range rdf:resource="#Account"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">使用科目</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">accountid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#usesCostElement">
   <rdfs:domain rdf:resource="#VoucherDetail"/>
   <rdfs:range rdf:resource="#CostElement"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">使用成本要素</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">costelementid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasWBS">
   <rdfs:domain rdf:resource="#VoucherDetail"/>
   <rdfs:range rdf:resource="#WBS"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联WBS</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wbselementcode</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">usecode</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">取WBS编码前10位后匹配</joinTransform>
+  <costTotalJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wbselementid</costTotalJoinField>
+  <costTotalDimField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</costTotalDimField>
+  <costTotalTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">优先取成本汇总行的WBS内部标识；不存在时通过objectnumber尾号匹配作业活动表的code字段获取wbselement</costTotalTransform>
+  <assetCardJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eart.WBSElementID</assetCardJoinField>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasCustomer">
   <rdfs:domain rdf:resource="#VoucherDetail"/>
   <rdfs:range rdf:resource="#Customer"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联客户</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">extra01</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">优先取extra01,不存在则取customercode</joinTransform>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasTradingPartner">
   <rdfs:domain rdf:resource="#VoucherDetail"/>
   <rdfs:range rdf:resource="#TradingPartner"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联交易伙伴</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">tradepartnerid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasVendor">
   <rdfs:domain rdf:resource="#VoucherDetail"/>
   <rdfs:range rdf:resource="#Vendor"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联供应商</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">vendorid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
 </owl:ObjectProperty>
 
-<owl:DatatypeProperty rdf:about="#accountCodes">
-  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
-  <rdfs:domain rdf:resource="#Revenue"/>
+<owl:ObjectProperty rdf:about="#hasCompany">
+  <rdfs:domain rdf:resource="#VoucherDetail"/>
+  <rdfs:range rdf:resource="#Company"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联公司</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">newcompanycodeid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">直接匹配（COALESCE链兜底级）</joinTransform>
+  <costTotalJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">companycodeid</costTotalJoinField>
+  <assetCardJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eac.CompanyCodeID</assetCardJoinField>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasCostCenterRelation">
+  <rdfs:domain rdf:resource="#VoucherDetail"/>
+  <rdfs:range rdf:resource="#CostCenter"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联成本中心</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">costcenterid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">优先取WBS的请求成本中心，不存在则用凭证行项目成本中心</joinTransform>
+  <costTotalJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">costcenterid</costTotalJoinField>
+  <costTotalTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">优先取WBS请求成本中心，不存在则用成本汇总行成本中心，再不存在则通过订单头获取</costTotalTransform>
+  <assetCardJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eart.CostCenterID</assetCardJoinField>
+  <assetCardTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">优先取WBS请求成本中心，不存在则用资产卡片的成本中心</assetCardTransform>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasProfitCenterRelation">
+  <rdfs:domain rdf:resource="#VoucherDetail"/>
+  <rdfs:range rdf:resource="#ProfitCenter"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联利润中心</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">profitcenterid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">优先取WBS受益利润中心，其次取成本中心归属利润中心，最后取凭证行项目利润中心</joinTransform>
+  <costTotalTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">无独立字段。优先取WBS受益利润中心→成本中心归属利润中心→订单头利润中心</costTotalTransform>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasFunctionalAreaRelation">
+  <rdfs:domain rdf:resource="#VoucherDetail"/>
+  <rdfs:range rdf:resource="#FunctionalArea"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联功能范围</rdfs:label>
+  <factJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">functionalareaid</factJoinField>
+  <dimensionJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</dimensionJoinField>
+  <joinTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">优先取WBS功能范围，其次取成本中心功能范围，最后取凭证行项目功能范围</joinTransform>
+  <costTotalJoinField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">functionareaid</costTotalJoinField>
+  <costTotalTransform rdf:datatype="http://www.w3.org/2001/XMLSchema#string">直接匹配（无COALESCE回退）</costTotalTransform>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="#code">
+  <rdfs:domain rdf:resource="#BusinessPartner"/>
+  <rdfs:domain rdf:resource="#VoucherDetail"/>
+  <rdfs:domain rdf:resource="#BalanceMeasure"/>
   <rdfs:domain rdf:resource="#Asset"/>
+  <rdfs:domain rdf:resource="#WBSResponsible"/>
+  <rdfs:domain rdf:resource="#InventoryGroup"/>
+  <rdfs:domain rdf:resource="#ProjectInfo"/>
+  <rdfs:domain rdf:resource="#ReceivablesGroup"/>
+  <rdfs:domain rdf:resource="#WBS"/>
+  <rdfs:domain rdf:resource="#DepreciationCost"/>
+  <rdfs:domain rdf:resource="#ManagementCost"/>
+  <rdfs:domain rdf:resource="#CostTotalInternal"/>
+  <rdfs:domain rdf:resource="#Company"/>
+  <rdfs:domain rdf:resource="#LongTermAssetGroup"/>
+  <rdfs:domain rdf:resource="#Activity"/>
+  <rdfs:domain rdf:resource="#AssetCard"/>
+  <rdfs:domain rdf:resource="#CustomerRevenue"/>
+  <rdfs:domain rdf:resource="#Currency"/>
+  <rdfs:domain rdf:resource="#Revenue"/>
+  <rdfs:domain rdf:resource="#Account"/>
+  <rdfs:domain rdf:resource="#ExchangeRateType"/>
+  <rdfs:domain rdf:resource="#BusinessClassification"/>
+  <rdfs:domain rdf:resource="#TechnologyRevenue"/>
+  <rdfs:domain rdf:resource="#CostExpense"/>
+  <rdfs:domain rdf:resource="#LaborCost"/>
+  <rdfs:domain rdf:resource="#Vendor"/>
+  <rdfs:domain rdf:resource="#MeasureType"/>
+  <rdfs:domain rdf:resource="#TradingPartner"/>
+  <rdfs:domain rdf:resource="#MarketClassification"/>
+  <rdfs:domain rdf:resource="#OutsourcingCost"/>
+  <rdfs:domain rdf:resource="#AssetClass"/>
+  <rdfs:domain rdf:resource="#CalculatedMeasure"/>
+  <rdfs:domain rdf:resource="#OrganizationUnit"/>
+  <rdfs:domain rdf:resource="#FlowMeasure"/>
+  <rdfs:domain rdf:resource="#Customer"/>
+  <rdfs:domain rdf:resource="#BalanceSheet"/>
+  <rdfs:domain rdf:resource="#PayablesGroup"/>
+  <rdfs:domain rdf:resource="#ManufacturingOverhead"/>
+  <rdfs:domain rdf:resource="#CostAccounting"/>
+  <rdfs:domain rdf:resource="#PENDExchangeRate"/>
+  <rdfs:domain rdf:resource="#ProfitCenter"/>
+  <rdfs:domain rdf:resource="#CostTotalExternal"/>
+  <rdfs:domain rdf:resource="#CostCenter"/>
+  <rdfs:domain rdf:resource="#ResponsiblePerson"/>
+  <rdfs:domain rdf:resource="#ProjectGroup"/>
+  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
+  <rdfs:domain rdf:resource="#DataSource"/>
+  <rdfs:domain rdf:resource="#CostElement"/>
+  <rdfs:domain rdf:resource="#ContractBalancesGroup"/>
+  <rdfs:domain rdf:resource="#FunctionalArea"/>
+  <rdfs:domain rdf:resource="#IndicatorCategory"/>
+  <rdfs:domain rdf:resource="#AffiliatedType"/>
+  <rdfs:domain rdf:resource="#MaintenanceOrderHead"/>
+  <rdfs:domain rdf:resource="#ProjectStructure"/>
+  <rdfs:domain rdf:resource="#MaterialCost"/>
+  <rdfs:domain rdf:resource="#WBS1Level"/>
+  <rdfs:domain rdf:resource="#AVGExchangeRate"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">业务编码</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#name">
+  <rdfs:domain rdf:resource="#BusinessPartner"/>
+  <rdfs:domain rdf:resource="#VoucherDetail"/>
+  <rdfs:domain rdf:resource="#BalanceMeasure"/>
+  <rdfs:domain rdf:resource="#Asset"/>
+  <rdfs:domain rdf:resource="#WBSResponsible"/>
+  <rdfs:domain rdf:resource="#InventoryGroup"/>
+  <rdfs:domain rdf:resource="#ProjectInfo"/>
+  <rdfs:domain rdf:resource="#ReceivablesGroup"/>
+  <rdfs:domain rdf:resource="#WBS"/>
+  <rdfs:domain rdf:resource="#DepreciationCost"/>
+  <rdfs:domain rdf:resource="#ManagementCost"/>
+  <rdfs:domain rdf:resource="#CostTotalInternal"/>
+  <rdfs:domain rdf:resource="#Company"/>
+  <rdfs:domain rdf:resource="#LongTermAssetGroup"/>
+  <rdfs:domain rdf:resource="#Activity"/>
+  <rdfs:domain rdf:resource="#AssetCard"/>
+  <rdfs:domain rdf:resource="#CustomerRevenue"/>
+  <rdfs:domain rdf:resource="#Currency"/>
+  <rdfs:domain rdf:resource="#Revenue"/>
+  <rdfs:domain rdf:resource="#Account"/>
+  <rdfs:domain rdf:resource="#ExchangeRateType"/>
+  <rdfs:domain rdf:resource="#BusinessClassification"/>
+  <rdfs:domain rdf:resource="#TechnologyRevenue"/>
+  <rdfs:domain rdf:resource="#CostExpense"/>
+  <rdfs:domain rdf:resource="#LaborCost"/>
+  <rdfs:domain rdf:resource="#Vendor"/>
+  <rdfs:domain rdf:resource="#MeasureType"/>
+  <rdfs:domain rdf:resource="#TradingPartner"/>
+  <rdfs:domain rdf:resource="#MarketClassification"/>
+  <rdfs:domain rdf:resource="#OutsourcingCost"/>
+  <rdfs:domain rdf:resource="#AssetClass"/>
+  <rdfs:domain rdf:resource="#CalculatedMeasure"/>
+  <rdfs:domain rdf:resource="#OrganizationUnit"/>
+  <rdfs:domain rdf:resource="#FlowMeasure"/>
+  <rdfs:domain rdf:resource="#Customer"/>
+  <rdfs:domain rdf:resource="#BalanceSheet"/>
+  <rdfs:domain rdf:resource="#PayablesGroup"/>
+  <rdfs:domain rdf:resource="#ManufacturingOverhead"/>
+  <rdfs:domain rdf:resource="#CostAccounting"/>
+  <rdfs:domain rdf:resource="#PENDExchangeRate"/>
+  <rdfs:domain rdf:resource="#ProfitCenter"/>
+  <rdfs:domain rdf:resource="#CostTotalExternal"/>
+  <rdfs:domain rdf:resource="#CostCenter"/>
+  <rdfs:domain rdf:resource="#ResponsiblePerson"/>
+  <rdfs:domain rdf:resource="#ProjectGroup"/>
+  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
+  <rdfs:domain rdf:resource="#DataSource"/>
+  <rdfs:domain rdf:resource="#CostElement"/>
+  <rdfs:domain rdf:resource="#ContractBalancesGroup"/>
+  <rdfs:domain rdf:resource="#FunctionalArea"/>
+  <rdfs:domain rdf:resource="#IndicatorCategory"/>
+  <rdfs:domain rdf:resource="#AffiliatedType"/>
+  <rdfs:domain rdf:resource="#MaintenanceOrderHead"/>
+  <rdfs:domain rdf:resource="#ProjectStructure"/>
+  <rdfs:domain rdf:resource="#MaterialCost"/>
+  <rdfs:domain rdf:resource="#WBS1Level"/>
+  <rdfs:domain rdf:resource="#AVGExchangeRate"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">业务名称</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#hasLevel">
+  <rdfs:domain rdf:resource="#WBS"/>
+  <rdfs:domain rdf:resource="#WBSResponsible"/>
+  <rdfs:domain rdf:resource="#Account"/>
+  <rdfs:domain rdf:resource="#WBS1Level"/>
+  <rdfs:domain rdf:resource="#CostElement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">层级</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#accountCodes">
+  <rdfs:domain rdf:resource="#Revenue"/>
+  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
   <rdfs:domain rdf:resource="#BalanceSheet"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">使用科目代码</rdfs:label>
 </owl:DatatypeProperty>
@@ -183,15 +410,14 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#measureField">
-  <rdfs:domain rdf:resource="#FlowMeasure"/>
   <rdfs:domain rdf:resource="#BalanceMeasure"/>
+  <rdfs:domain rdf:resource="#FlowMeasure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">度量字段名</rdfs:label>
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#direction">
-  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
   <rdfs:domain rdf:resource="#Revenue"/>
-  <rdfs:domain rdf:resource="#Asset"/>
+  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
   <rdfs:domain rdf:resource="#BalanceSheet"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">借贷方向</rdfs:label>
 </owl:DatatypeProperty>
@@ -201,25 +427,40 @@
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">借贷标识</rdfs:label>
 </owl:DatatypeProperty>
 
-<owl:DatatypeProperty rdf:about="#filterCondition">
-  <rdfs:domain rdf:resource="#Asset"/>
-  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
-  <rdfs:domain rdf:resource="#CostExpense"/>
-  <rdfs:domain rdf:resource="#Revenue"/>
-  <rdfs:domain rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">取数条件</rdfs:label>
-</owl:DatatypeProperty>
-
 <owl:DatatypeProperty rdf:about="#periodFilterType">
-  <rdfs:domain rdf:resource="#FlowMeasure"/>
   <rdfs:domain rdf:resource="#BalanceMeasure"/>
+  <rdfs:domain rdf:resource="#FlowMeasure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">期间筛选方式</rdfs:label>
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#orgAssociationPath">
-  <rdfs:domain rdf:resource="#FlowMeasure"/>
   <rdfs:domain rdf:resource="#BalanceMeasure"/>
+  <rdfs:domain rdf:resource="#FlowMeasure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">组织关联路径</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#customerScope">
+  <rdfs:domain rdf:resource="#Revenue"/>
+  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
+  <rdfs:domain rdf:resource="#BalanceSheet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">客户范围</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#isOverdue">
+  <rdfs:domain rdf:resource="#Revenue"/>
+  <rdfs:domain rdf:resource="#ProfitAndLoss"/>
+  <rdfs:domain rdf:resource="#BalanceSheet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">是否逾期</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#assetClassCode">
+  <rdfs:domain rdf:resource="#BalanceSheet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类代码</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#costSourceFilter">
+  <rdfs:domain rdf:resource="#CostExpense"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本来源对象</rdfs:label>
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#formula">
@@ -227,69 +468,9 @@
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">计算公式</rdfs:label>
 </owl:DatatypeProperty>
 
-<owl:DatatypeProperty rdf:about="#rateExceptionNote">
-  <rdfs:domain rdf:resource="#FlowMeasure"/>
-  <rdfs:domain rdf:resource="#BalanceMeasure"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率例外说明</rdfs:label>
-</owl:DatatypeProperty>
-
-<owl:DatatypeProperty rdf:about="#code">
-  <rdfs:domain rdf:resource="#MarketClassification"/>
-  <rdfs:domain rdf:resource="#FunctionalArea"/>
-  <rdfs:domain rdf:resource="#Vendor"/>
-  <rdfs:domain rdf:resource="#ProjectInfo"/>
-  <rdfs:domain rdf:resource="#AssetClass"/>
-  <rdfs:domain rdf:resource="#ProjectGroup"/>
-  <rdfs:domain rdf:resource="#AffiliatedType"/>
-  <rdfs:domain rdf:resource="#Currency"/>
-  <rdfs:domain rdf:resource="#Activity"/>
-  <rdfs:domain rdf:resource="#WBS"/>
-  <rdfs:domain rdf:resource="#Customer"/>
-  <rdfs:domain rdf:resource="#WBSResponsible"/>
-  <rdfs:domain rdf:resource="#CostCenter"/>
-  <rdfs:domain rdf:resource="#ProfitCenter"/>
-  <rdfs:domain rdf:resource="#CostElement"/>
-  <rdfs:domain rdf:resource="#WBS1Level"/>
-  <rdfs:domain rdf:resource="#TradingPartner"/>
-  <rdfs:domain rdf:resource="#BusinessClassification"/>
-  <rdfs:domain rdf:resource="#Company"/>
-  <rdfs:domain rdf:resource="#MaintenanceOrderHead"/>
-  <rdfs:domain rdf:resource="#Account"/>
-  <rdfs:domain rdf:resource="#ResponsiblePerson"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">编码（业务唯一标识）</rdfs:label>
-</owl:DatatypeProperty>
-
-<owl:DatatypeProperty rdf:about="#hasName">
-  <rdfs:domain rdf:resource="#MarketClassification"/>
-  <rdfs:domain rdf:resource="#FunctionalArea"/>
-  <rdfs:domain rdf:resource="#Vendor"/>
-  <rdfs:domain rdf:resource="#ProjectInfo"/>
-  <rdfs:domain rdf:resource="#AssetClass"/>
-  <rdfs:domain rdf:resource="#ProjectGroup"/>
-  <rdfs:domain rdf:resource="#AffiliatedType"/>
-  <rdfs:domain rdf:resource="#Currency"/>
-  <rdfs:domain rdf:resource="#WBS"/>
-  <rdfs:domain rdf:resource="#Customer"/>
-  <rdfs:domain rdf:resource="#WBSResponsible"/>
-  <rdfs:domain rdf:resource="#CostCenter"/>
-  <rdfs:domain rdf:resource="#ProfitCenter"/>
-  <rdfs:domain rdf:resource="#CostElement"/>
-  <rdfs:domain rdf:resource="#WBS1Level"/>
-  <rdfs:domain rdf:resource="#TradingPartner"/>
-  <rdfs:domain rdf:resource="#BusinessClassification"/>
-  <rdfs:domain rdf:resource="#Company"/>
-  <rdfs:domain rdf:resource="#Account"/>
-  <rdfs:domain rdf:resource="#ResponsiblePerson"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">名称（业务名称）</rdfs:label>
-</owl:DatatypeProperty>
-
-<owl:DatatypeProperty rdf:about="#hasLevel">
-  <rdfs:domain rdf:resource="#WBSResponsible"/>
-  <rdfs:domain rdf:resource="#WBS"/>
-  <rdfs:domain rdf:resource="#Account"/>
-  <rdfs:domain rdf:resource="#CostElement"/>
-  <rdfs:domain rdf:resource="#WBS1Level"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">层级（编码体系层次）</rdfs:label>
+<owl:DatatypeProperty rdf:about="#isPlaceholder">
+  <rdfs:domain rdf:resource="#CalculatedMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">占位指标</rdfs:label>
 </owl:DatatypeProperty>
 
 <owl:AnnotationProperty rdf:about="#physicalTable">
@@ -309,7 +490,7 @@
 </owl:AnnotationProperty>
 
 <owl:AnnotationProperty rdf:about="#physicalOidField">
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">物理OID列名（维度表主键，用于关联）</rdfs:label>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">物理OID列名</rdfs:label>
 </owl:AnnotationProperty>
 
 <owl:AnnotationProperty rdf:about="#physicalCodeField">
@@ -320,24 +501,16 @@
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">物理名称字段名</rdfs:label>
 </owl:AnnotationProperty>
 
-<owl:AnnotationProperty rdf:about="#factJoinColumn">
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">事实表关联列名</rdfs:label>
+<owl:AnnotationProperty rdf:about="#factJoinField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">事实表关联字段</rdfs:label>
 </owl:AnnotationProperty>
 
-<owl:AnnotationProperty rdf:about="#dimensionJoinColumn">
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">维度表关联列名（oid或code或usecode）</rdfs:label>
+<owl:AnnotationProperty rdf:about="#dimensionJoinField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">维度表关联字段</rdfs:label>
 </owl:AnnotationProperty>
 
-<owl:AnnotationProperty rdf:about="#factJoinTransform">
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">事实表关联列转换表达式</rdfs:label>
-</owl:AnnotationProperty>
-
-<owl:AnnotationProperty rdf:about="#joinMapping">
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">数据源关联映射（管道分隔：维度|事实列|维度列|转换）</rdfs:label>
-</owl:AnnotationProperty>
-
-<owl:AnnotationProperty rdf:about="#applicableCategories">
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">适用指标类别</rdfs:label>
+<owl:AnnotationProperty rdf:about="#joinTransform">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联转换方式（业务语言）</rdfs:label>
 </owl:AnnotationProperty>
 
 <owl:AnnotationProperty rdf:about="#wbs1LevelRule">
@@ -356,8 +529,92 @@
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">目标货币代码</rdfs:label>
 </owl:AnnotationProperty>
 
-<owl:Class rdf:about="#Company">
+<owl:AnnotationProperty rdf:about="#applicableCategories">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">适用指标类别</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#rateExceptionNote">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率例外说明</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#costTotalJoinField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostTotal数据源端关联字段</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#costTotalDimField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostTotal维度表端关联字段</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#costTotalTransform">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostTotal关联转换方式</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#assetCardJoinField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">AssetCard数据源端关联字段</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#assetCardTransform">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">AssetCard关联转换方式</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#directionField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">方向字段列名（VoucherDetail.direction）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#dueDateField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">到期日列名（VoucherDetail.duedate）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#dcIndicatorField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">借贷标识列名（CostTotal.dcindicator）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#srcObjectNumberField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">来源对象编号列名（CostTotal.srcobjectnumber）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#rateCompanyField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率表公司代码列（companycode）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#rateTypeField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率表类型列（exchangeratetype）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#rateValueField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率表汇率值列（rate）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#rateCurrencyField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率表目标货币列（tocurrencycode）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:AnnotationProperty rdf:about="#rateDateField">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率表生效日期列（validfrom）</rdfs:label>
+</owl:AnnotationProperty>
+
+<owl:Class rdf:about="#OrganizationUnit">
   <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">组织单位</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#ProjectStructure">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目结构</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#BusinessPartner">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">交易伙伴</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#CostAccounting">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本核算</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Company">
+  <rdfs:subClassOf rdf:resource="#OrganizationUnit"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">公司</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.d1_companycode</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
@@ -367,49 +624,39 @@
 </owl:Class>
 
 <owl:Class rdf:about="#ProfitCenter">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#OrganizationUnit"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">利润中心</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.d1_profitcenter</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">企业内部的利润核算单元，归属公司管理。用于衡量利润贡献的最小组织单元</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">企业内部的利润核算单元，归属公司管理，用于衡量利润贡献的最小组织单元</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#CostCenter">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#OrganizationUnit"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本中心</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.d1_costcenter</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">企业内部的成本归集和分配单元，归属利润中心。是成本核算的基本组织单元</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">企业内部的成本归集和分配单元，归属利润中心，是成本核算的基本组织单元</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#WBS">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#ProjectStructure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS项目</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eps_wbselement</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">usecode</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
   <wbs1LevelRule rdf:datatype="http://www.w3.org/2001/XMLSchema#string">取WBS编码前10位</wbs1LevelRule>
-  <wbsRespRule rdf:datatype="http://www.w3.org/2001/XMLSchema#string">取WBS编码前N位，N由项目分类(xmfl)和层级(level)在ud_map_wbscoderule表中查询</wbsRespRule>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">工作分解结构（Work Breakdown Structure），SAP 中的项目标识。关联到项目信息、请求成本中心、受益利润中心、责任人等维度</rdfs:comment>
-</owl:Class>
-
-<owl:Class rdf:about="#ProjectInfo">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目信息</rdfs:label>
-  <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eps_mdg_zp0psaif0001</physicalTable>
-  <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
-  <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">pspid</physicalCodeField>
-  <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">post1</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目定义信息，描述项目的基本属性（分类、市场、业务归属），是一级WBS的上级管理视图</rdfs:comment>
+  <wbsRespRule rdf:datatype="http://www.w3.org/2001/XMLSchema#string">按项目分类(xmfl)和层级(level)在编码规则表(ud_map_wbscoderule)中查询截取长度后取编码前N位</wbsRespRule>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">工作分解结构（WBS），SAP中的项目标识。是组织维度解析的核心节点——WBS记录携带公司、功能范围、请求成本中心、受益利润中心、责任人维度引用。WBS编码截取派生一级WBS和责任WBS后，作为全部组织维度解析的起点</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#WBS1Level">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#ProjectStructure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">一级WBS</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eps_wbselement</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
@@ -419,7 +666,7 @@
 </owl:Class>
 
 <owl:Class rdf:about="#WBSResponsible">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#ProjectStructure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">责任WBS</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eps_wbselement</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
@@ -428,8 +675,18 @@
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">责任WBS，由项目分类和层级决定截取长度，从WBS编码中动态截取，是组织维度解析的关键环节</rdfs:comment>
 </owl:Class>
 
+<owl:Class rdf:about="#ProjectInfo">
+  <rdfs:subClassOf rdf:resource="#ProjectStructure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目信息</rdfs:label>
+  <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eps_mdg_zp0psaif0001</physicalTable>
+  <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
+  <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">pspidw</physicalCodeField>
+  <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">post1</physicalNameField>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目定义信息，描述项目的基本属性（分类、市场、业务归属），是一级WBS的上级管理视图</rdfs:comment>
+</owl:Class>
+
 <owl:Class rdf:about="#Customer">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#BusinessPartner"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">客户</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.d1_customer</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
@@ -439,7 +696,7 @@
 </owl:Class>
 
 <owl:Class rdf:about="#Vendor">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#BusinessPartner"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">供应商</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.d1_vendor</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
@@ -449,7 +706,7 @@
 </owl:Class>
 
 <owl:Class rdf:about="#TradingPartner">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#BusinessPartner"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">交易伙伴</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.efi_company</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
@@ -459,7 +716,7 @@
 </owl:Class>
 
 <owl:Class rdf:about="#AffiliatedType">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#BusinessPartner"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">关联类型</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.esd_group_affiliatedcotype</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
@@ -475,33 +732,32 @@
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">usecode</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">总账科目，如收入科目、应收科目等。按科目编码体系组织，科目代码有层级含义</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">总账科目，按科目编码体系统组织</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#CostElement">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#CostAccounting"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本要素</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eco_costelement</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">usecode</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本核算要素，按成本要素编码体系组织。如材料费、人工成本等具体成本项目</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本核算要素，按成本要素编码体系组织</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#FunctionalArea">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#CostAccounting"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">功能范围</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.d1_functionalarea</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">功能范围，标识成本的功能归属类别，如制造费用、基本生产成本等</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">功能范围，标识成本的功能归属类别，如制造费用、基本生产成本、合同履约成本等</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#IndicatorCategory">
   <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">指标类别</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">指标类别的抽象超类，按业务性质将度量实体分为收入、损益、成本费用、资产负债等类别</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#Revenue">
@@ -513,19 +769,17 @@
 <owl:Class rdf:about="#CustomerRevenue">
   <rdfs:subClassOf rdf:resource="#Revenue"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">按客户收入</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">按客户分类的收入指标，区分集团内收入与集团外收入</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#TechnologyRevenue">
   <rdfs:subClassOf rdf:resource="#Revenue"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">科技成果转化收入</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">科技成果转化类收入指标，科技收入及其细分</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#ProfitAndLoss">
   <rdfs:subClassOf rdf:resource="#IndicatorCategory"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益类</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益类指标，包括税金及附加、财务费用、投资收益、资产处置损益等各类损益项目</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益类指标，包括税金及附加、财务费用、投资收益、资产处置损益等</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#CostExpense">
@@ -537,37 +791,31 @@
 <owl:Class rdf:about="#MaterialCost">
   <rdfs:subClassOf rdf:resource="#CostExpense"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">材料费</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">材料费类成本指标，包括主要材料、辅助材料、动力费、其他材料费等</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#LaborCost">
   <rdfs:subClassOf rdf:resource="#CostExpense"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">人工成本</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">人工成本类指标，包括工资、福利费等与人员直接相关的成本</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#OutsourcingCost">
   <rdfs:subClassOf rdf:resource="#CostExpense"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">外包支出</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">外包支出类成本指标，包括外协费、技术服务费、劳务外包、工程分包等</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#DepreciationCost">
   <rdfs:subClassOf rdf:resource="#CostExpense"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">折旧及摊销费</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">折旧及摊销费类指标，包括固定资产折旧、软件摊销、使用权资产折旧、长期待摊费用摊销</rdfs:comment>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">折旧及摊销</rdfs:label>
 </owl:Class>
 
 <owl:Class rdf:about="#ManagementCost">
   <rdfs:subClassOf rdf:resource="#CostExpense"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">五项管理性费用</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">五项管理性费用指标，包括差旅、办公、会议、招待、出国人员经费</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#ManufacturingOverhead">
   <rdfs:subClassOf rdf:resource="#CostExpense"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">制造费用分摊</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">制造费用分摊类指标，包括采购中心、事业部公共、部门公共的分摊成本</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#BalanceSheet">
@@ -579,37 +827,31 @@
 <owl:Class rdf:about="#ReceivablesGroup">
   <rdfs:subClassOf rdf:resource="#BalanceSheet"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">应收类</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">应收类指标，包括应收账款及其变体（集团外部、逾期、坏账准备）、合同资产及其变体、其他应收及其坏账准备</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#PayablesGroup">
   <rdfs:subClassOf rdf:resource="#BalanceSheet"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">应付类</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">应付类指标，包括应付账款、暂估应付、预付账款、其他应付款</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#ContractBalancesGroup">
   <rdfs:subClassOf rdf:resource="#BalanceSheet"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">合同履约类</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">合同履约类指标，包括合同履约成本余额/发生额、合同负债</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#InventoryGroup">
   <rdfs:subClassOf rdf:resource="#BalanceSheet"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">存货类</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">存货类指标，包括原材料、库存商品、发出商品、低值易耗品</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#LongTermAssetGroup">
   <rdfs:subClassOf rdf:resource="#BalanceSheet"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">长期资产类</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">长期资产类指标，包括固定资产、无形资产、长期待摊费用、使用权资产的三种度量（原值、累计折旧/摊销、净值）</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#Asset">
   <rdfs:subClassOf rdf:resource="#IndicatorCategory"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产类</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产类指标（当前为空，所有原资产指标已归入资产负债类的长期资产类）</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#MeasureType">
@@ -621,25 +863,25 @@
 <owl:Class rdf:about="#BalanceMeasure">
   <rdfs:subClassOf rdf:resource="#MeasureType"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">余额度量</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">余额度量：某一时点的存量指标，使用期末汇率（PEND），期间筛选为截止至期末</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">余额度量：某一时点的存量指标，使用期末汇率(PEND)，期间筛选为截止至期末</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#FlowMeasure">
   <rdfs:subClassOf rdf:resource="#MeasureType"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">发生额度量</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">发生额度量：某一期间的流量指标，使用平均汇率（AVG），期间筛选为期初至期末</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">发生额度量：某一期间流量指标，使用平均汇率(AVG)，期间筛选为期初至期末</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#CalculatedMeasure">
   <rdfs:subClassOf rdf:resource="#MeasureType"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">计算指标</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">计算指标：由其他度量实体通过公式计算得出，如收入合计由各收入项目加总</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">计算指标：由其他度量实体通过公式计算推导</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#DataSource">
   <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">数据来源</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">数据来源的抽象超类，包括凭证明细、内部成本汇总、外部成本汇总、资产卡片四个数据源</rdfs:comment>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">数据来源的抽象超类，包括凭证明细、内部成本汇总、外部成本汇总、资产卡片</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#VoucherDetail">
@@ -649,15 +891,9 @@
   <tableAlias rdf:datatype="http://www.w3.org/2001/XMLSchema#string">dtl</tableAlias>
   <envFilter rdf:datatype="http://www.w3.org/2001/XMLSchema#string">env_code='5002' AND kldw_is_delete=0</envFilter>
   <periodField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">itemcustomperiod</periodField>
+  <directionField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</directionField>
+  <dueDateField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">duedate</dueDateField>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">记账凭证明细数据源，记录每笔业务分录的科目、金额、借贷方向、客户、WBS等明细信息</rdfs:comment>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Company|newcompanycodeid|oid|</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Account|accountid|oid|</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostElement|costelementid|oid|</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostCenter|costcenterid|oid|优先取WBS的请求成本中心，不存在则用凭证行项目的成本中心</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ProfitCenter|profitcenterid|oid|优先取WBS的受益利润中心，其次取成本中心归属的利润中心，最后取凭证行项目的利润中心</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS|wbselementcode|usecode|取WBS编码前10位后匹配</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Customer|extra01|code|优先取extra01，不存在则取customercode</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TradingPartner|tradepartnerid|oid|</joinMapping>
 </owl:Class>
 
 <owl:Class rdf:about="#CostTotalInternal">
@@ -667,12 +903,9 @@
   <tableAlias rdf:datatype="http://www.w3.org/2001/XMLSchema#string">cossi</tableAlias>
   <envFilter rdf:datatype="http://www.w3.org/2001/XMLSchema#string">env_code='5002' AND kldw_is_delete=0 AND recordtype=4</envFilter>
   <periodField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fiscalyear, monthperiod</periodField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">内部成本汇总数据源，记录成本中心间费用分摊的内部流转数据，按发送方/接收方方向标识区分流向</rdfs:comment>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Company|companycodeid|oid|</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostElement|costelementid|oid|</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostCenter|costcenterid|oid|优先取WBS的请求成本中心，不存在则用成本汇总行的成本中心，再不存在则通过订单头(documentnumber)获取</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS|wbselementid|oid|优先从成本汇总行取WBS，不存在则通过objectnumber关联作业活动表(eps_activity.code→wbselement)获取</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">FunctionalArea|functionareaid|oid|优先从责任WBS的功能范围获取，不存在则从本行的功能范围获取</joinMapping>
+  <dcIndicatorField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">dcindicator</dcIndicatorField>
+  <srcObjectNumberField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">srcobjectnumber</srcObjectNumberField>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">内部成本汇总数据源，记录成本中心间费用分摊的内部流转数据</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#CostTotalExternal">
@@ -682,31 +915,24 @@
   <tableAlias rdf:datatype="http://www.w3.org/2001/XMLSchema#string">cosse</tableAlias>
   <envFilter rdf:datatype="http://www.w3.org/2001/XMLSchema#string">env_code='5002' AND kldw_is_delete=0 AND recordtype=4</envFilter>
   <periodField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fiscalyear, monthperiod</periodField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">外部成本汇总数据源，记录从外部供应商获取的成本费用，结构与内部汇总类似但无来源对象</rdfs:comment>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Company|companycodeid|oid|</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostElement|costelementid|oid|</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostCenter|costcenterid|oid|优先取WBS的请求成本中心，不存在则用成本汇总行的成本中心，再不存在则通过订单头(documentnumber)获取</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS|wbselementid|oid|优先从成本汇总行取WBS，不存在则通过objectnumber关联作业活动表(eps_activity.code→wbselement)获取</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">FunctionalArea|functionareaid|oid|优先从责任WBS的功能范围获取，不存在则从本行的功能范围获取</joinMapping>
+  <dcIndicatorField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">dcindicator</dcIndicatorField>
+  <srcObjectNumberField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">srcobjectnumber</srcObjectNumberField>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">外部成本汇总数据源，记录从外部供应商获取的成本费用</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#AssetCard">
   <rdfs:subClassOf rdf:resource="#DataSource"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产卡片</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.EAM_YearChange, ods.EAM_AssetsCard, ods.EAM_Changedetail, ods.EAM_DepreciationArea, ods.EAM_AssetsCard_RelateTime, ods.EAM_AssetsCustomGeneralField, ods.eam_assetsclass</physicalTable>
-  <tableAlias rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eyc, eac, eart, ac2, eacg, da, ecd</tableAlias>
+  <tableAlias rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eyc, eac, ecd, da, eart, eacg, ac2</tableAlias>
   <envFilter rdf:datatype="http://www.w3.org/2001/XMLSchema#string">env_code='5002' AND kldw_is_delete=0 AND da.code='10' AND eart.todate=99991231</envFilter>
   <periodField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eyc.FiscalYear</periodField>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">固定资产台账数据源，按资产分类管理资产的原始价值、累计折旧/摊销和净值信息</rdfs:comment>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Company|eac.CompanyCodeID|oid|直接从资产卡片取公司</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CostCenter|eart.CostCenterID|oid|优先从责任WBS的请求成本中心获取，不存在则用资产卡片的成本中心</joinMapping>
-  <joinMapping rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS|eart.WBSElementID|oid|直接从资产卡片关联时间表获取WBS内部标识</joinMapping>
 </owl:Class>
 
 <owl:Class rdf:about="#ExchangeRateType">
   <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率类型</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">汇率类型的抽象超类，分为平均汇率（AVG）和期末汇率（PEND）</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#AVGExchangeRate">
@@ -716,7 +942,12 @@
   <toCurrency rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CNY</toCurrency>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rtm.com_ud_exchangerate</physicalTable>
   <applicableCategories rdf:datatype="http://www.w3.org/2001/XMLSchema#string">收入类,损益类,成本费用类</applicableCategories>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">平均汇率：用于期间发生额指标（FlowMeasure），按期间内汇率均值换算</rdfs:comment>
+  <rateCompanyField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">companycode</rateCompanyField>
+  <rateTypeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">exchangeratetype</rateTypeField>
+  <rateValueField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rate</rateValueField>
+  <rateCurrencyField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">tocurrencycode</rateCurrencyField>
+  <rateDateField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">validfrom</rateDateField>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">平均汇率：用于期间发生额指标(FlowMeasure)，按期间内汇率均值换算</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#PENDExchangeRate">
@@ -726,7 +957,12 @@
   <toCurrency rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CNY</toCurrency>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rtm.com_ud_exchangerate</physicalTable>
   <applicableCategories rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债类</applicableCategories>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">期末汇率：用于时点余额指标（BalanceMeasure），按期间末汇率换算</rdfs:comment>
+  <rateCompanyField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">companycode</rateCompanyField>
+  <rateTypeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">exchangeratetype</rateTypeField>
+  <rateValueField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rate</rateValueField>
+  <rateCurrencyField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">tocurrencycode</rateCurrencyField>
+  <rateDateField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">validfrom</rateDateField>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">期末汇率：用于时点余额指标(BalanceMeasure)，按期间末汇率换算</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#Currency">
@@ -736,37 +972,33 @@
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">货币类型</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#MarketClassification">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#ProjectStructure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">市场分类</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eps_klsz_marketclassification</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目的市场分类属性</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#BusinessClassification">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#ProjectStructure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">业务分类</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eps_klsz_bizclassification</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目的业务分类属性</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#ProjectGroup">
-  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf rdf:resource="#ProjectStructure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目分组</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.eps_group_zp0psadg0002a</physicalTable>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
-  <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
-  <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目分组，按stufe=1层级组织</rdfs:comment>
+  <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">psphi</physicalCodeField>
+  <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">post1</physicalNameField>
 </owl:Class>
 
 <owl:Class rdf:about="#ResponsiblePerson">
@@ -776,7 +1008,6 @@
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">项目责任人，映射到责任成本中心</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#AssetClass">
@@ -786,7 +1017,6 @@
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">oid</physicalOidField>
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类，按固定资产种类（房屋建筑10100、无形资产30100、长期待摊费用40100、使用权资产ROU）</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#Activity">
@@ -796,17 +1026,15 @@
   <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">code</physicalOidField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">作业活动表，CostTotal中当WBS为空时通过objectnumber关联作业活动(code)获取wbselement</rdfs:comment>
 </owl:Class>
 
 <owl:Class rdf:about="#MaintenanceOrderHead">
   <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">维护订单头</rdfs:label>
   <physicalTable rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ods.EPM_MaintenanceOrderHead</physicalTable>
+  <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">documentnumber</physicalCodeField>
   <physicalNameField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">name</physicalNameField>
   <physicalOidField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">documentnumber</physicalOidField>
-  <physicalCodeField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">documentnumber</physicalCodeField>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">维护订单头表，CostTotal中WBS和成本中心都为空时通过objectnumber关联订单(documentnumber)获取成本中心和利润中心</rdfs:comment>
 </owl:Class>
 
 <owl:NamedIndividual rdf:about="#Revenue14">
@@ -814,15 +1042,16 @@
   <rdf:type rdf:resource="#Revenue"/>
   <hasDataSource rdf:resource="#VoucherDetail"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#CustomerRevenue"/>
   <belongsToCategory rdf:resource="#Revenue"/>
+  <rdf:type rdf:resource="#CustomerRevenue"/>
+  <belongsToCategory rdf:resource="#CustomerRevenue"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益-收入-按客户-集团内收入</rdfs:label>
   <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">6001001000</accountCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
   <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1</direction>
   <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">仅集团内客户</filterCondition>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">directProfitCenter</orgAssociationPath>
+  <customerScope rdf:datatype="http://www.w3.org/2001/XMLSchema#string">internal</customerScope>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Revenue15">
@@ -830,35 +1059,16 @@
   <rdf:type rdf:resource="#Revenue"/>
   <hasDataSource rdf:resource="#VoucherDetail"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#CustomerRevenue"/>
   <belongsToCategory rdf:resource="#Revenue"/>
+  <rdf:type rdf:resource="#CustomerRevenue"/>
+  <belongsToCategory rdf:resource="#CustomerRevenue"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益-收入-按客户-集团外收入</rdfs:label>
   <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">6001001000</accountCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
   <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1</direction>
   <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">仅集团外客户</filterCondition>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">directProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Revenue16">
-  <rdf:type rdf:resource="#CalculatedMeasure"/>
-  <rdf:type rdf:resource="#Revenue"/>
-  <rdf:type rdf:resource="#TechnologyRevenue"/>
-  <belongsToCategory rdf:resource="#Revenue"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益-收入-科技成果转化收入-合计</rdfs:label>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">0</direction>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">占位,值恒为0</filterCondition>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Revenue17">
-  <rdf:type rdf:resource="#CalculatedMeasure"/>
-  <rdf:type rdf:resource="#Revenue"/>
-  <rdf:type rdf:resource="#TechnologyRevenue"/>
-  <belongsToCategory rdf:resource="#Revenue"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益-收入-科技成果转化收入-其中：自主产品收入</rdfs:label>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">0</direction>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">占位,值恒为0</filterCondition>
+  <customerScope rdf:datatype="http://www.w3.org/2001/XMLSchema#string">external</customerScope>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#ProfitAndLoss18">
@@ -1001,317 +1211,14 @@
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">directProfitCenter</orgAssociationPath>
 </owl:NamedIndividual>
 
-<owl:NamedIndividual rdf:about="#Balance113">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ContractBalancesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同履约成本余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1112000000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance114">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应收账款余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1122001000,1122999000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance115">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同资产余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1106001000,1106999000,1106003000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance116">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ContractBalancesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同负债余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2204001000,1106002000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance117">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#PayablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应付账款余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2202001000,2202999000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance118">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#PayablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-暂估应付余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2202002000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance119">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#PayablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-预付账款余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1123000000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance120">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-其他应收余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1221%,1185%</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance121">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#PayablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-其他应付余额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2241%</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance122">
-  <rdf:type rdf:resource="#FlowMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ContractBalancesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同履约成本发生额</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1112000000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-  <rateExceptionNote rdf:datatype="http://www.w3.org/2001/XMLSchema#string">参与利润计算，使用AVG而非PEND</rateExceptionNote>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance124">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应收账款-集团外部</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1122001000,1122999000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">仅集团外客户</filterCondition>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance125">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同资产-集团外部</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1106001000,1106999000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">仅集团外客户</filterCondition>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance126">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应收账款-集团外部逾期</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1122001000,1122999000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">仅集团外客户且逾期：到期日≤期间末</filterCondition>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance127">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#InventoryGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-原材料</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1403000000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance128">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#InventoryGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-库存商品</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1405001000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance129">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#InventoryGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-发出商品</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1406000000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance130">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同资产-坏账准备</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1107002000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance131">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应收账款-坏账准备</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1231001%</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance132">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#ReceivablesGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-其他应收-坏账准备</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1231002%</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Balance133">
-  <rdf:type rdf:resource="#BalanceMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#VoucherDetail"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#InventoryGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-低值易耗品</rdfs:label>
-  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1413000000</accountCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
-  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
 <owl:NamedIndividual rdf:about="#Cost31">
   <rdf:type rdf:resource="#FlowMeasure"/>
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#MaterialCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#MaterialCost"/>
+  <belongsToCategory rdf:resource="#MaterialCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-主要材料</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5002000000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1325,8 +1232,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#MaterialCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#MaterialCost"/>
+  <belongsToCategory rdf:resource="#MaterialCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-辅助材料</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5003050098</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1340,9 +1248,10 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#MaterialCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-动力-其中：动力-水</rdfs:label>
+  <rdf:type rdf:resource="#MaterialCost"/>
+  <belongsToCategory rdf:resource="#MaterialCost"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-动力-水</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5007010000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
   <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
@@ -1355,9 +1264,10 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#MaterialCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-动力-其中：动力-电</rdfs:label>
+  <rdf:type rdf:resource="#MaterialCost"/>
+  <belongsToCategory rdf:resource="#MaterialCost"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-动力-电</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5007020000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
   <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
@@ -1370,8 +1280,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#MaterialCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#MaterialCost"/>
+  <belongsToCategory rdf:resource="#MaterialCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-其它材料费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5005030000,5005050000,5006010100,5006020300,5006020500,5006030298</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1385,10 +1296,27 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#LaborCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#LaborCost"/>
+  <belongsToCategory rdf:resource="#LaborCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-人工成本</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5010010100,5010010201,5010010202,5010010203,5010010204,5010010205,5010010206,5010010207,5010010298,5010020100,5010020200,5010020498,5010030100,5010030200,5010030300,5010030400,5010030500,5010030698,5010040000,5010050000,5010060000,5010070000,5010080000,5010090000,5010100000,5010110000,5010120000,5010130000,5010140000,5010150101,5010150102,5010150201,5010150202,5010150203,5010150301,5010150302,5010150303,5010150304,5010150305,5010150306,5010150307,5010150308,5010150498</costElementCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
+  <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Cost125">
+  <rdf:type rdf:resource="#FlowMeasure"/>
+  <rdf:type rdf:resource="#CostExpense"/>
+  <hasDataSource rdf:resource="#CostTotalInternal"/>
+  <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
+  <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#LaborCost"/>
+  <belongsToCategory rdf:resource="#LaborCost"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-人工成本-福利费</rdfs:label>
+  <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5010120000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
   <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
   <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
@@ -1400,8 +1328,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#OutsourcingCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#OutsourcingCost"/>
+  <belongsToCategory rdf:resource="#OutsourcingCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-外包支出-外协费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5021010000,5020010000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1415,8 +1344,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#OutsourcingCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#OutsourcingCost"/>
+  <belongsToCategory rdf:resource="#OutsourcingCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-外包支出-业务外包技术服务费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5020020000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1430,8 +1360,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#OutsourcingCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#OutsourcingCost"/>
+  <belongsToCategory rdf:resource="#OutsourcingCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-外包支出-外包劳务支出</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5043000000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1445,8 +1376,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#OutsourcingCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#OutsourcingCost"/>
+  <belongsToCategory rdf:resource="#OutsourcingCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-外包支出-工程分包成本</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5048170000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1460,10 +1392,27 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#OutsourcingCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#OutsourcingCost"/>
+  <belongsToCategory rdf:resource="#OutsourcingCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-外包支出-其它技术服务费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5020030098</costElementCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
+  <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Cost60">
+  <rdf:type rdf:resource="#FlowMeasure"/>
+  <rdf:type rdf:resource="#CostExpense"/>
+  <hasDataSource rdf:resource="#CostTotalInternal"/>
+  <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
+  <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#OutsourcingCost"/>
+  <belongsToCategory rdf:resource="#OutsourcingCost"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-信息系统维护费</rdfs:label>
+  <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5027010000,5027020000,5027030000,5027040000,5027050098</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
   <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
   <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
@@ -1475,8 +1424,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#DepreciationCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#DepreciationCost"/>
+  <belongsToCategory rdf:resource="#DepreciationCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-折旧及摊销费-固定资产折旧</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5011010000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1490,8 +1440,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#DepreciationCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#DepreciationCost"/>
+  <belongsToCategory rdf:resource="#DepreciationCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-折旧及摊销费-无形资产摊销</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5011020000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1505,8 +1456,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#DepreciationCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#DepreciationCost"/>
+  <belongsToCategory rdf:resource="#DepreciationCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-折旧及摊销费-使用权资产折旧</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5011040000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1520,8 +1472,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#DepreciationCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#DepreciationCost"/>
+  <belongsToCategory rdf:resource="#DepreciationCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-折旧及摊销费-长期待摊费用摊销</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5011070000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1535,8 +1488,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ManagementCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#ManagementCost"/>
+  <belongsToCategory rdf:resource="#ManagementCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-五项管理性费用-差旅费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5042000000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1550,8 +1504,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ManagementCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#ManagementCost"/>
+  <belongsToCategory rdf:resource="#ManagementCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-五项管理性费用-办公费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5023050000,5023030100,5023030200,5023060000,5023010000,5023040000,5023090098,5023070000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1565,8 +1520,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ManagementCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#ManagementCost"/>
+  <belongsToCategory rdf:resource="#ManagementCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-五项管理性费用-会议费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5038000000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1580,8 +1536,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ManagementCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#ManagementCost"/>
+  <belongsToCategory rdf:resource="#ManagementCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-五项管理性费用-业务招待费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5039000000</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1595,8 +1552,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ManagementCost"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#ManagementCost"/>
+  <belongsToCategory rdf:resource="#ManagementCost"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-五项管理性费用-出国人员经费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5022010000,5022020098</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1610,8 +1568,9 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ManufacturingOverhead"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#ManufacturingOverhead"/>
+  <belongsToCategory rdf:resource="#ManufacturingOverhead"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-制造费用分摊-小计</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">9420000001</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
@@ -1625,15 +1584,16 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ManufacturingOverhead"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#ManufacturingOverhead"/>
+  <belongsToCategory rdf:resource="#ManufacturingOverhead"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-制造费用分摊-采购中心</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">9420000001</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
   <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
   <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">来源对象为SZ0018000H</filterCondition>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <costSourceFilter rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SZ0018000H</costSourceFilter>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Cost58">
@@ -1641,15 +1601,16 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <hasDataSource rdf:resource="#CostTotalInternal"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#ManufacturingOverhead"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
+  <rdf:type rdf:resource="#ManufacturingOverhead"/>
+  <belongsToCategory rdf:resource="#ManufacturingOverhead"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-制造费用分摊-部门公共</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">9420000001</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
   <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
   <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">来源对象为责任成本中心</filterCondition>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <costSourceFilter rdf:datatype="http://www.w3.org/2001/XMLSchema#string">dynamic(responsibleCostCenter)</costSourceFilter>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Cost59">
@@ -1660,21 +1621,6 @@
   <belongsToCategory rdf:resource="#CostExpense"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-建筑安装工程费</rdfs:label>
   <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5048060000</costElementCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
-  <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Cost60">
-  <rdf:type rdf:resource="#FlowMeasure"/>
-  <rdf:type rdf:resource="#CostExpense"/>
-  <hasDataSource rdf:resource="#CostTotalInternal"/>
-  <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#OutsourcingCost"/>
-  <belongsToCategory rdf:resource="#CostExpense"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-信息系统维护费</rdfs:label>
-  <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5027010000,5027020000,5027030000,5027040000,5027050098</costElementCodes>
   <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
   <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
   <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
@@ -2423,18 +2369,328 @@
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
 </owl:NamedIndividual>
 
-<owl:NamedIndividual rdf:about="#Cost125">
+<owl:NamedIndividual rdf:about="#Balance113">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ContractBalancesGroup"/>
+  <belongsToCategory rdf:resource="#ContractBalancesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同履约成本余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1112000000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance114">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应收账款余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1122001000,1122999000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance115">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同资产余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1106001000,1106999000,1106003000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance116">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ContractBalancesGroup"/>
+  <belongsToCategory rdf:resource="#ContractBalancesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同负债余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2204001000,1106002000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance117">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#PayablesGroup"/>
+  <belongsToCategory rdf:resource="#PayablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应付账款余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2202001000,2202999000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance118">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#PayablesGroup"/>
+  <belongsToCategory rdf:resource="#PayablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-暂估应付余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2202002000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance119">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#PayablesGroup"/>
+  <belongsToCategory rdf:resource="#PayablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-预付账款余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1123000000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance120">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-其他应收余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1221%,1185%</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance121">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#PayablesGroup"/>
+  <belongsToCategory rdf:resource="#PayablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-其他应付余额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2241%</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance122">
   <rdf:type rdf:resource="#FlowMeasure"/>
-  <rdf:type rdf:resource="#CostExpense"/>
-  <hasDataSource rdf:resource="#CostTotalInternal"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
   <hasExchangeRateType rdf:resource="#AVGExchangeRate"/>
-  <rdf:type rdf:resource="#LaborCost"/>
-  <belongsToCategory rdf:resource="#CostExpense"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-人工成本-福利费</rdfs:label>
-  <costElementCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">5010120000</costElementCodes>
-  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">objectCurrencyTotal</measureField>
-  <dcIndicator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S</dcIndicator>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ContractBalancesGroup"/>
+  <belongsToCategory rdf:resource="#ContractBalancesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同履约成本发生额</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1112000000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
   <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BETWEEN</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <rateExceptionNote rdf:datatype="http://www.w3.org/2001/XMLSchema#string">参与利润计算，使用AVG而非PEND</rateExceptionNote>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance124">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应收账款-集团外部</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1122001000,1122999000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <customerScope rdf:datatype="http://www.w3.org/2001/XMLSchema#string">external</customerScope>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance125">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同资产-集团外部</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1106001000,1106999000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <customerScope rdf:datatype="http://www.w3.org/2001/XMLSchema#string">external</customerScope>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance126">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应收账款-集团外部逾期</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1122001000,1122999000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <customerScope rdf:datatype="http://www.w3.org/2001/XMLSchema#string">external</customerScope>
+  <isOverdue rdf:datatype="http://www.w3.org/2001/XMLSchema#string">True</isOverdue>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance127">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#InventoryGroup"/>
+  <belongsToCategory rdf:resource="#InventoryGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-原材料</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1403000000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance128">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#InventoryGroup"/>
+  <belongsToCategory rdf:resource="#InventoryGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-库存商品</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1405001000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance129">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#InventoryGroup"/>
+  <belongsToCategory rdf:resource="#InventoryGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-发出商品</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1406000000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance130">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同资产-坏账准备</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1107002000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance131">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-应收账款-坏账准备</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1231001%</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance132">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#ReceivablesGroup"/>
+  <belongsToCategory rdf:resource="#ReceivablesGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-其他应收-坏账准备</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1231002%</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">leftLocalMoney1</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
+  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Balance133">
+  <rdf:type rdf:resource="#BalanceMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <hasDataSource rdf:resource="#VoucherDetail"/>
+  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#InventoryGroup"/>
+  <belongsToCategory rdf:resource="#InventoryGroup"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-低值易耗品</rdfs:label>
+  <accountCodes rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1413000000</accountCodes>
+  <measureField rdf:datatype="http://www.w3.org/2001/XMLSchema#string">firstLocalCurrencyMoney</measureField>
+  <direction rdf:datatype="http://www.w3.org/2001/XMLSchema#string">direction</direction>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
 </owl:NamedIndividual>
 
@@ -2443,12 +2699,13 @@
   <rdf:type rdf:resource="#BalanceSheet"/>
   <hasDataSource rdf:resource="#AssetCard"/>
   <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
   <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#LongTermAssetGroup"/>
+  <belongsToCategory rdf:resource="#LongTermAssetGroup"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-固定资产-原值</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=10100</filterCondition>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">YEAR_MATCH</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <assetClassCode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">10100</assetClassCode>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#AccumulateValue_1010">
@@ -2456,25 +2713,13 @@
   <rdf:type rdf:resource="#BalanceSheet"/>
   <hasDataSource rdf:resource="#AssetCard"/>
   <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
   <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#LongTermAssetGroup"/>
+  <belongsToCategory rdf:resource="#LongTermAssetGroup"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-固定资产-累计折旧</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=10100</filterCondition>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">YEAR_MATCH</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#NetValue_1010">
-  <rdf:type rdf:resource="#CalculatedMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#AssetCard"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-固定资产-净值</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=10100</filterCondition>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <assetClassCode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">10100</assetClassCode>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#AssetsOrgValue_3010">
@@ -2482,12 +2727,13 @@
   <rdf:type rdf:resource="#BalanceSheet"/>
   <hasDataSource rdf:resource="#AssetCard"/>
   <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
   <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#LongTermAssetGroup"/>
+  <belongsToCategory rdf:resource="#LongTermAssetGroup"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-无形资产-原值</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=30100</filterCondition>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">YEAR_MATCH</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <assetClassCode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">30100</assetClassCode>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#AccumulateValue_3010">
@@ -2495,25 +2741,13 @@
   <rdf:type rdf:resource="#BalanceSheet"/>
   <hasDataSource rdf:resource="#AssetCard"/>
   <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
   <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#LongTermAssetGroup"/>
+  <belongsToCategory rdf:resource="#LongTermAssetGroup"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-无形资产-累计折旧</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=30100</filterCondition>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">YEAR_MATCH</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#NetValue_3010">
-  <rdf:type rdf:resource="#CalculatedMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#AssetCard"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-无形资产-净值</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=30100</filterCondition>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <assetClassCode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">30100</assetClassCode>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#AssetsOrgValue_4010">
@@ -2521,12 +2755,13 @@
   <rdf:type rdf:resource="#BalanceSheet"/>
   <hasDataSource rdf:resource="#AssetCard"/>
   <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
   <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#LongTermAssetGroup"/>
+  <belongsToCategory rdf:resource="#LongTermAssetGroup"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-长期待摊费用-原值</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=40100</filterCondition>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">YEAR_MATCH</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <assetClassCode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">40100</assetClassCode>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#AccumulateValue_4010">
@@ -2534,25 +2769,13 @@
   <rdf:type rdf:resource="#BalanceSheet"/>
   <hasDataSource rdf:resource="#AssetCard"/>
   <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
   <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#LongTermAssetGroup"/>
+  <belongsToCategory rdf:resource="#LongTermAssetGroup"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-长期待摊费用-累计摊销</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=40100</filterCondition>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">YEAR_MATCH</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#NetValue_4010">
-  <rdf:type rdf:resource="#CalculatedMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#AssetCard"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-长期待摊费用-净值</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=40100</filterCondition>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <assetClassCode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">40100</assetClassCode>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#AssetsOrgValue_ROU">
@@ -2560,12 +2783,13 @@
   <rdf:type rdf:resource="#BalanceSheet"/>
   <hasDataSource rdf:resource="#AssetCard"/>
   <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
   <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#LongTermAssetGroup"/>
+  <belongsToCategory rdf:resource="#LongTermAssetGroup"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-使用权资产-原值</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=使用权资产</filterCondition>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">YEAR_MATCH</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <assetClassCode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ROU</assetClassCode>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#AccumulateValue_ROU">
@@ -2573,25 +2797,13 @@
   <rdf:type rdf:resource="#BalanceSheet"/>
   <hasDataSource rdf:resource="#AssetCard"/>
   <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
   <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdf:type rdf:resource="#LongTermAssetGroup"/>
+  <belongsToCategory rdf:resource="#LongTermAssetGroup"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-使用权资产-累计折旧</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=使用权资产</filterCondition>
+  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">YEAR_MATCH</periodFilterType>
   <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#NetValue_ROU">
-  <rdf:type rdf:resource="#CalculatedMeasure"/>
-  <rdf:type rdf:resource="#BalanceSheet"/>
-  <hasDataSource rdf:resource="#AssetCard"/>
-  <hasExchangeRateType rdf:resource="#PENDExchangeRate"/>
-  <rdf:type rdf:resource="#LongTermAssetGroup"/>
-  <belongsToCategory rdf:resource="#BalanceSheet"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-使用权资产-净值</rdfs:label>
-  <periodFilterType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">LTE</periodFilterType>
-  <filterCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产分类=使用权资产</filterCondition>
-  <orgAssociationPath rdf:datatype="http://www.w3.org/2001/XMLSchema#string">WBS-CostCenter-ProfitCenter</orgAssociationPath>
+  <assetClassCode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ROU</assetClassCode>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Revenue13">
@@ -2609,7 +2821,7 @@
   <rdf:type rdf:resource="#Revenue"/>
   <belongsToCategory rdf:resource="#Revenue"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">收入项目利润</rdfs:label>
-  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Revenue14+Revenue15-ProfitAndLoss18-ProfitAndLoss19+ProfitAndLoss20+ProfitAndLoss21+ProfitAndLoss22-ProfitAndLoss23-ProfitAndLoss24+ProfitAndLoss25-ProfitAndLoss26-ProfitAndLoss27-(Cost31+Cost32+Cost34+Cost35+Cost36+Cost37+Cost39+Cost40+Cost41+Cost42+Cost43+Cost45+Cost46+Cost47+Cost48+Cost50+Cost51+Cost52+Cost53+Cost54+Cost55+Cost59+Cost60+Cost61+Cost62+Cost63+Cost64+Cost65+Cost66+Cost67+Cost68+Cost69+Cost70+Cost71+Cost72+Cost73+Cost74+Cost75+Cost76+Cost77+Cost78+Cost79+Cost80+Cost81+Cost82+Cost83+Cost84+Cost85+Cost86+Cost87+Cost88+Cost89+Cost90+Cost91+Cost92+Cost93+Cost94+Cost95+Cost96+Cost97+Cost98+Cost100+Cost101+Cost102+Cost103+Cost104+Cost105+Cost106+Cost107+Cost108+Cost109+Cost110+Cost111+Cost112+Cost123+Cost124)</formula>
+  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Revenue14+Revenue15-PL18-19+PL20+21+22-PL23-24+PL25-PL26-PL27-(Cost29不含57/99/125)</formula>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Revenue12">
@@ -2622,15 +2834,33 @@
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Revenue11 / Revenue13</formula>
 </owl:NamedIndividual>
 
+<owl:NamedIndividual rdf:about="#Revenue16">
+  <rdf:type rdf:resource="#CalculatedMeasure"/>
+  <rdf:type rdf:resource="#Revenue"/>
+  <belongsToCategory rdf:resource="#Revenue"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益-收入-科技成果转化收入-合计</rdfs:label>
+  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">0</formula>
+  <isPlaceholder rdf:datatype="http://www.w3.org/2001/XMLSchema#string">true</isPlaceholder>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Revenue17">
+  <rdf:type rdf:resource="#CalculatedMeasure"/>
+  <rdf:type rdf:resource="#Revenue"/>
+  <belongsToCategory rdf:resource="#Revenue"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">损益-收入-科技成果转化收入-自主产品收入</rdfs:label>
+  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">0</formula>
+  <isPlaceholder rdf:datatype="http://www.w3.org/2001/XMLSchema#string">true</isPlaceholder>
+</owl:NamedIndividual>
+
 <owl:NamedIndividual rdf:about="#Cost30">
   <rdf:type rdf:resource="#CalculatedMeasure"/>
   <rdf:type rdf:resource="#CostExpense"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
-  <hasSubIndicator rdf:resource="#Cost36"/>
-  <hasSubIndicator rdf:resource="#Cost32"/>
-  <hasSubIndicator rdf:resource="#Cost35"/>
-  <hasSubIndicator rdf:resource="#Cost34"/>
   <hasSubIndicator rdf:resource="#Cost31"/>
+  <hasSubIndicator rdf:resource="#Cost32"/>
+  <hasSubIndicator rdf:resource="#Cost34"/>
+  <hasSubIndicator rdf:resource="#Cost35"/>
+  <hasSubIndicator rdf:resource="#Cost36"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-小计</rdfs:label>
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cost31+Cost32+Cost34+Cost35+Cost36</formula>
 </owl:NamedIndividual>
@@ -2639,8 +2869,8 @@
   <rdf:type rdf:resource="#CalculatedMeasure"/>
   <rdf:type rdf:resource="#CostExpense"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
-  <hasSubIndicator rdf:resource="#Cost35"/>
   <hasSubIndicator rdf:resource="#Cost34"/>
+  <hasSubIndicator rdf:resource="#Cost35"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-材料费-动力-小计</rdfs:label>
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cost34+Cost35</formula>
 </owl:NamedIndividual>
@@ -2649,12 +2879,12 @@
   <rdf:type rdf:resource="#CalculatedMeasure"/>
   <rdf:type rdf:resource="#CostExpense"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
-  <hasSubIndicator rdf:resource="#Cost41"/>
-  <hasSubIndicator rdf:resource="#Cost60"/>
-  <hasSubIndicator rdf:resource="#Cost43"/>
-  <hasSubIndicator rdf:resource="#Cost40"/>
   <hasSubIndicator rdf:resource="#Cost39"/>
+  <hasSubIndicator rdf:resource="#Cost40"/>
+  <hasSubIndicator rdf:resource="#Cost41"/>
   <hasSubIndicator rdf:resource="#Cost42"/>
+  <hasSubIndicator rdf:resource="#Cost43"/>
+  <hasSubIndicator rdf:resource="#Cost60"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-外包支出-小计</rdfs:label>
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cost39+Cost40+Cost41+Cost42+Cost43+Cost60</formula>
 </owl:NamedIndividual>
@@ -2664,8 +2894,8 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
   <hasSubIndicator rdf:resource="#Cost45"/>
-  <hasSubIndicator rdf:resource="#Cost47"/>
   <hasSubIndicator rdf:resource="#Cost46"/>
+  <hasSubIndicator rdf:resource="#Cost47"/>
   <hasSubIndicator rdf:resource="#Cost48"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-折旧及摊销费-小计</rdfs:label>
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cost45+Cost46+Cost47+Cost48</formula>
@@ -2675,11 +2905,11 @@
   <rdf:type rdf:resource="#CalculatedMeasure"/>
   <rdf:type rdf:resource="#CostExpense"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
-  <hasSubIndicator rdf:resource="#Cost54"/>
-  <hasSubIndicator rdf:resource="#Cost53"/>
   <hasSubIndicator rdf:resource="#Cost50"/>
   <hasSubIndicator rdf:resource="#Cost51"/>
   <hasSubIndicator rdf:resource="#Cost52"/>
+  <hasSubIndicator rdf:resource="#Cost53"/>
+  <hasSubIndicator rdf:resource="#Cost54"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-五项管理性费用-小计</rdfs:label>
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cost50+Cost51+Cost52+Cost53+Cost54</formula>
 </owl:NamedIndividual>
@@ -2688,9 +2918,6 @@
   <rdf:type rdf:resource="#CalculatedMeasure"/>
   <rdf:type rdf:resource="#CostExpense"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
-  <hasSubIndicator rdf:resource="#Cost58"/>
-  <hasSubIndicator rdf:resource="#Cost56"/>
-  <hasSubIndicator rdf:resource="#Cost55"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-制造费用分摊-事业部公共</rdfs:label>
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cost55-Cost56-Cost58</formula>
 </owl:NamedIndividual>
@@ -2700,7 +2927,7 @@
   <rdf:type rdf:resource="#CostExpense"/>
   <belongsToCategory rdf:resource="#CostExpense"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-合计</rdfs:label>
-  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cost31+Cost32+Cost34+Cost35+Cost36+Cost37+Cost39+Cost40+Cost41+Cost42+Cost43+Cost45+Cost46+Cost47+Cost48+Cost50+Cost51+Cost52+Cost53+Cost54+Cost55+Cost59+Cost60+Cost61+Cost62+Cost63+Cost64+Cost65+Cost66+Cost67+Cost68+Cost69+Cost70+Cost71+Cost72+Cost73+Cost74+Cost75+Cost76+Cost77+Cost78+Cost79+Cost80+Cost81+Cost82+Cost83+Cost84+Cost85+Cost86+Cost87+Cost88+Cost89+Cost90+Cost91+Cost92+Cost93+Cost94+Cost95+Cost96+Cost97+Cost98+Cost100+Cost101+Cost102+Cost103+Cost104+Cost105+Cost106+Cost107+Cost108+Cost109+Cost110+Cost111+Cost112+Cost123+Cost124</formula>
+  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">全部79基础成本指标不含Cost57/Cost99/Cost125</formula>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Cost99">
@@ -2709,6 +2936,7 @@
   <belongsToCategory rdf:resource="#CostExpense"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">成本费用-有偿解除劳动关系人员费用</rdfs:label>
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">0</formula>
+  <isPlaceholder rdf:datatype="http://www.w3.org/2001/XMLSchema#string">true</isPlaceholder>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Balance123">
@@ -2719,6 +2947,47 @@
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-合同履约成本余额</rdfs:label>
   <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">-Balance122</formula>
 </owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#NetValue_1010">
+  <rdf:type rdf:resource="#CalculatedMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-固定资产-净值</rdfs:label>
+  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">未声明</formula>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#NetValue_3010">
+  <rdf:type rdf:resource="#CalculatedMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-无形资产-净值</rdfs:label>
+  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">未声明</formula>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#NetValue_4010">
+  <rdf:type rdf:resource="#CalculatedMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-长期待摊费用-净值</rdfs:label>
+  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">未声明</formula>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#NetValue_ROU">
+  <rdf:type rdf:resource="#CalculatedMeasure"/>
+  <rdf:type rdf:resource="#BalanceSheet"/>
+  <belongsToCategory rdf:resource="#BalanceSheet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">资产负债-使用权资产-净值</rdfs:label>
+  <formula rdf:datatype="http://www.w3.org/2001/XMLSchema#string">未声明</formula>
+</owl:NamedIndividual>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#OrganizationUnit"/>
+    <rdf:Description rdf:about="#ProjectStructure"/>
+    <rdf:Description rdf:about="#BusinessPartner"/>
+    <rdf:Description rdf:about="#CostAccounting"/>
+  </owl:members>
+</owl:AllDisjointClasses>
 
 <owl:AllDisjointClasses>
   <owl:members rdf:parseType="Collection">

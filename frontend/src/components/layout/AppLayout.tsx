@@ -12,7 +12,7 @@ export function AppLayout() {
           <AppSidebar />
           <div className="flex flex-1 flex-col overflow-hidden">
             <TopBar />
-            <main className="flex-1 overflow-auto">
+            <main className="flex-1 overflow-hidden">
               <Outlet />
             </main>
           </div>

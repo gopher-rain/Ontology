@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { SearchableSelect } from '@/components/ui/searchable-select'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
@@ -35,21 +36,29 @@ interface ReasoningResult {
   inheritanceChains: Array<{ from: string; chain: string[]; chainIris: string[] }>
   inheritedProperties: Array<{ class: string; classIri: string; inherited: Array<{ name: string; from: string; type: string }> }>
   implicitRelationships: Array<{ source: string; via: string; mid: string; via2: string; target: string }>
+  objPropList?: Array<{ iri: string; name: string }>
   issues: Array<{ level: string; type: string; class?: string; message: string }>
 }
 
 interface IndividualResult {
   name: string; iri: string
   directTypes: Array<{ iri: string; label: string }>
-  inferredTypes: Array<{ iri: string; label: string }>
+  inferredTypes: Array<{ iri: string; label: string; chain?: Array<{ type: string; explain: string }> }>
   typeChain: Array<{ iri: string; label: string; depth: number }>
   inheritedProperties: Array<{ name: string; from: string; type: string }>
   objectRelations: Array<{ relation: string; relationIri: string; target: string; targetIri: string }>
   implicitConstraints: string[]
+  propertyValues?: Array<{ name: string; value: string; inherited?: boolean }>
+  constraintIssues?: Array<{ type: string; property: string; message: string }>
+  completeness?: { filled: number; total: number; percent: number }
+  disjointIssues?: Array<{ class1: string; class2: string; message: string }>
+  transitiveRelations?: Array<{ via: string; then: string; mid: string; source?: string; target?: string; midInstance?: string; finalInstance?: string; sourceInstance?: string }>
+  cardinalityIssues?: Array<{ property: string; type: string; message: string }>
+  inverseRelations?: Array<{ relation: string; inverse: string; target: string; message: string }>
 }
 
 interface PathResult {
-  paths: Array<{ length: number; nodes: Array<{ iri: string; label: string; type: string }>; edges: Array<{ relation: string; relationIri: string; direction: string }> }>
+  paths: Array<{ length: number; nodes: Array<{ iri: string; label: string; type: string; classLabel?: string }>; edges: Array<{ relation: string; relationIri: string; direction: string }> }>
 }
 
 interface ClassResult {
@@ -59,7 +68,7 @@ interface ClassResult {
   directInstances: Array<{ iri: string; label: string }>
   inferredInstances: Array<{ iri: string; label: string }>
   impact: Record<string, number>
-  ownProperties: Array<{ name: string; iri: string; type: string; direction?: string; ranges: string[] }>
+  ownProperties: Array<{ name: string; iri: string; type: string; direction?: string; inherited?: boolean; ranges: string[] }>
   propertyHierarchy?: {
     subProperties: Array<{ parent: string; child: string }>
     equivalentProperties: Array<{ prop1: string; prop2: string }>
@@ -131,12 +140,13 @@ export default function ReasoningPage() {
 
   // Tab 3: 实例推理
   const [instClassId, setInstClassId] = useState<string>('')
+  const [instSearch, setInstSearch] = useState('')
   const [selectedInst, setSelectedInst] = useState<string | null>(null)
   const [instResult, setInstResult] = useState<IndividualResult | null>(null)
   const [instLoading, setInstLoading] = useState(false)
 
   // Tab 4: 交互探索
-  const [pathMode, setPathMode] = useState<'individual' | 'class'>('individual')
+  const [pathMode, setPathMode] = useState<'individual' | 'class' | 'class-instance' | 'instance-class'>('individual')
   const [pathStart, setPathStart] = useState('')
   const [pathEnd, setPathEnd] = useState('')
   const [pathResult, setPathResult] = useState<PathResult | null>(null)
@@ -146,6 +156,16 @@ export default function ReasoningPage() {
   const [hypoTarget, setHypoTarget] = useState('')
   const [hypoResult, setHypoResult] = useState<HypoResult | null>(null)
   const [hypoLoading, setHypoLoading] = useState(false)
+
+  // 规则推理
+  const [ruleResults, setRuleResults] = useState<Array<{
+    ruleId: string; ruleName: string; description: string; hitCount: number; totalChecked: number
+    hitInstances: Array<{ iri: string; name: string; typeName: string }>
+    conclusions: string[]; conditions: Array<{ propName: string; operator: string; value: string }>
+    relationConditions: Array<{ relationId: string; relationName?: string }>
+  }> | null>(null)
+  const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null)
+  const [ruleLoading, setRuleLoading] = useState(false)
 
   // 本体 store 数据（需在 API 调用之前声明，确保 useCallback 可用）
   const classesFromStore = useOntologyStore((s) => s.classes)
@@ -213,15 +233,42 @@ export default function ReasoningPage() {
     finally { setHypoLoading(false) }
   }, [id, hypoSource, hypoRelation, hypoTarget, reasoner])
 
+  const handleRuleEval = useCallback(async () => {
+    if (!id) return
+    setRuleLoading(true); setRuleResults(null); setSelectedRuleId(null)
+    try {
+      const res = await fetch(`${BASE}/reasoning/inference-rules/evaluate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ontology_id: id, reasoner }) })
+      if (!res.ok) throw new Error(await res.text())
+      setRuleResults(await res.json())
+    } catch { setRuleResults(null) }
+    finally { setRuleLoading(false) }
+  }, [id, reasoner])
+
+  // 切换到规则推理 Tab 时自动加载
+  useEffect(() => {
+    if (mainTab === 'rules' && !ruleResults && !ruleLoading) {
+      handleRuleEval()
+    }
+  }, [mainTab, ruleResults, ruleLoading, handleRuleEval])
+
   // ====== Derived Data ======
 
   const instanceList = useMemo(() => result?.individualInferences || [], [result])
   const classHierarchy = useMemo(() => result?.classHierarchy || [], [result])
-  const objPropList = useMemo(() => {
-    if (!result) return []
-    const props = result.implicitRelationships?.flatMap((r) => [r.via, r.via2]) || []
-    return [...new Set(props)]
-  }, [result])
+  const objPropList = useMemo(() => result?.objPropList || [], [result])
+
+  // 类路径选项
+  const classPathOptions = useMemo(() => {
+    return classHierarchy.map((c: any) => ({ value: c.iri, label: c.label }))
+  }, [classHierarchy])
+
+  // 实例选项
+  const instanceOptions = useMemo(() => {
+    return instanceList.map((inst: any) => ({
+      value: inst.iri,
+      label: inst.name,
+    }))
+  }, [instanceList])
 
   const classTree = useMemo(() => {
     const filtered = classSearch.trim()
@@ -247,9 +294,14 @@ export default function ReasoningPage() {
   }
 
   const filteredInstances = useMemo(() => {
-    if (!instClassId) return []
-    return instancesFromStore.filter((inst) => inst.classId === instClassId)
-  }, [instancesFromStore, instClassId])
+    let list = instancesFromStore
+    if (instClassId) list = list.filter((inst) => inst.classId === instClassId)
+    if (instSearch.trim()) {
+      const q = instSearch.toLowerCase()
+      list = list.filter((inst) => inst.name.toLowerCase().includes(q))
+    }
+    return list
+  }, [instancesFromStore, instClassId, instSearch])
 
   const renderClassTree = useCallback((nodes: any[], depth: number = 0): React.ReactNode[] => {
     return nodes.flatMap((cls) => {
@@ -395,7 +447,7 @@ export default function ReasoningPage() {
               {[
                 { icon: Shield, title: '本体诊断', desc: '一致性检查、等价检测、互斥冲突、孤立类识别', color: '#f44747' },
                 { icon: GitBranch, title: '类推理', desc: '继承链推导、属性继承、隐式关系发现、影响分析', color: '#c586c0' },
-                { icon: User, title: '实例推理', desc: '类型推断、属性画像、关系网络、传递闭包', color: '#569cd6' },
+                { icon: User, title: '实例推理', desc: '类型推断、属性画像、关系网络、关系链', color: '#569cd6' },
                 { icon: Route, title: '交互探索', desc: '实体间路径搜索、假设推理', color: '#4ec9b0' },
               ].map((item) => (
                 <div key={item.title} className="group flex items-start gap-3 rounded-lg border border-border bg-bg-secondary p-4 transition-colors hover:border-border cursor-default">
@@ -415,13 +467,14 @@ export default function ReasoningPage() {
 
       {/* Tab 栏 + 内容 */}
       {result && (
-        <Tabs value={mainTab} onValueChange={setMainTab} className="flex flex-col flex-1 min-h-0">
+        <Tabs value={mainTab} onValueChange={setMainTab} className="flex flex-col flex-1 min-h-0 gap-0">
           <div className="border-b border-border bg-bg-secondary px-4 py-0">
             <TabsList className="bg-transparent border-0 p-0 gap-0 h-auto min-h-[44px]">
               <TabsTrigger value="diagnosis" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-red rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><Shield className="h-3.5 w-3.5" />本体诊断</TabsTrigger>
               <TabsTrigger value="class" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-purple rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><GitBranch className="h-3.5 w-3.5" />类推理</TabsTrigger>
               <TabsTrigger value="instance" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-blue rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><User className="h-3.5 w-3.5" />实例推理</TabsTrigger>
               <TabsTrigger value="explore" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-green rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><Route className="h-3.5 w-3.5" />交互探索</TabsTrigger>
+              <TabsTrigger value="rules" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-purple rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><Target className="h-3.5 w-3.5" />规则推理</TabsTrigger>
             </TabsList>
           </div>
 
@@ -484,7 +537,7 @@ export default function ReasoningPage() {
           {/* ====== Tab 2: 类推理 ====== */}
           <TabsContent value="class" className="flex-1 min-h-0 m-0 p-0">
             <div className="flex h-full">
-              <div className="w-[260px] shrink-0 border-r border-border bg-bg-secondary flex flex-col">
+              <div className="w-[260px] shrink-0 border-r border-border bg-bg-secondary flex flex-col min-h-0">
                 <div className="p-2 border-b border-border">
                   <div className="relative">
                     <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
@@ -492,7 +545,7 @@ export default function ReasoningPage() {
                     {classSearch && <button onClick={() => setClassSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"><X className="h-3 w-3" /></button>}
                   </div>
                 </div>
-                <ScrollArea className="flex-1">
+                <ScrollArea className="flex-1 overflow-hidden">
                   <div className="p-1.5 space-y-0">{renderClassTree(classTree)}</div>
                 </ScrollArea>
               </div>
@@ -551,7 +604,7 @@ export default function ReasoningPage() {
                             {chains.map((ch, i) => (
                               <div key={i} className="flex items-center gap-1 text-[11px]">
                                 <span className="text-accent-purple">{ch.from}</span>
-                                {ch.chain.map((l, j) => (
+                                {ch.chain.filter((l: string) => l !== 'Thing').map((l: string, j: number) => (
                                   <span key={j} className="flex items-center gap-1"><ArrowRight className="h-3 w-3 text-text-muted" /><span className="text-accent-purple">{l}</span></span>
                                 ))}
                               </div>
@@ -589,7 +642,6 @@ export default function ReasoningPage() {
                               <CardContent>
                                 <div className="space-y-2">
                                   {objProps.map((p, i) => {
-                                    const cst = classResult.propertyConstraints?.find(c => c.iri === p.iri && (!c.type || c.type !== 'data'))
                                     return (
                                       <div key={i} className="text-[11px]">
                                         <div className="flex items-center gap-2">
@@ -599,6 +651,7 @@ export default function ReasoningPage() {
                                               <span className="text-accent-orange">→</span>
                                               <span className="text-accent-blue">{p.name}</span>
                                               <span className="text-text-muted">{p.ranges?.join(', ') || '—'}</span>
+                                              {p.inherited && <span className="text-[9px] text-accent-yellow ml-1">继承</span>}
                                             </>
                                           ) : (
                                             <>
@@ -606,14 +659,10 @@ export default function ReasoningPage() {
                                               <span className="text-accent-green">←</span>
                                               <span className="text-accent-blue">{p.name}</span>
                                               <span className="text-accent-purple">{classResult.label}</span>
+                                              {p.inherited && <span className="text-[9px] text-accent-yellow ml-1">继承</span>}
                                             </>
                                           )}
                                         </div>
-                                        {cst && (
-                                          <div className="text-text-muted mt-0.5 ml-4">
-                                            定义域: {cst.domains?.join(', ') || '—'} | 值域: {cst.ranges?.join(', ') || '—'}
-                                          </div>
-                                        )}
                                       </div>
                                     )
                                   })}
@@ -634,6 +683,7 @@ export default function ReasoningPage() {
                                         <div className="flex items-center gap-2">
                                           <span className="text-accent-blue">{p.name}</span>
                                           <span className="text-text-muted">{p.ranges?.join(', ') || '—'}</span>
+                                          {p.inherited && <span className="text-[9px] text-accent-yellow shrink-0">继承</span>}
                                         </div>
                                         {cst && cst.constraints && cst.constraints.length > 0 && (
                                           <div className="flex flex-wrap gap-1 mt-0.5 ml-4">
@@ -701,7 +751,7 @@ export default function ReasoningPage() {
                         )}
                         {classResult.propertyHierarchy.chains.length > 0 && (
                           <Card className="bg-bg-secondary border-border">
-                            <CardHeader className="pb-2"><CardTitle className="text-xs text-accent-green">传递链</CardTitle></CardHeader>
+                            <CardHeader className="pb-2"><CardTitle className="text-xs text-accent-green">关系链</CardTitle></CardHeader>
                             <CardContent>
                               {classResult.propertyHierarchy.chains.map((ch, i) => (
                                 <div key={i} className="flex items-center gap-1 text-[11px] py-0.5">
@@ -732,7 +782,7 @@ export default function ReasoningPage() {
           <TabsContent value="instance" className="flex-1 min-h-0 m-0 p-0">
             <div className="flex h-full">
               {/* 左侧：类树 */}
-              <div className="w-[220px] shrink-0 border-r border-border bg-bg-secondary flex flex-col">
+              <div className="w-[220px] shrink-0 border-r border-border bg-bg-secondary flex flex-col min-h-0">
                 <div className="p-2 border-b border-border">
                   <div className="relative">
                     <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
@@ -740,26 +790,32 @@ export default function ReasoningPage() {
                     {classSearch && <button onClick={() => setClassSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"><X className="h-3 w-3" /></button>}
                   </div>
                 </div>
-                <ScrollArea className="flex-1">
-                  <div className="p-1.5 space-y-0">{renderInstClassTree(classTree)}</div>
+                <ScrollArea className="flex-1 overflow-hidden">
+                  <div className="p-1.5 space-y-0">
+                    <button onClick={() => setInstClassId('')}
+                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[11px] transition-colors ${!instClassId ? 'bg-accent-blue/15 text-accent-blue' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}>
+                      <div className={`flex h-5 w-5 items-center justify-center rounded text-[10px] shrink-0 ${!instClassId ? 'bg-accent-blue/20' : 'bg-bg-tertiary'}`}>
+                        <Box className="h-3 w-3" />
+                      </div>
+                      <span className="flex-1 text-left">全部</span>
+                      <Badge variant="outline" className="border-border bg-bg-tertiary text-[9px] text-text-muted">{instancesFromStore.length}</Badge>
+                    </button>
+                    {renderInstClassTree(classTree)}
+                  </div>
                 </ScrollArea>
               </div>
               {/* 中间：实例 */}
-              <div className="w-[260px] shrink-0 border-r border-border flex flex-col">
-                <div className="px-3 py-2 border-b border-border bg-bg-secondary">
-                  <span className="text-[11px] font-semibold text-text-primary">
-                    {instClassId ? classesFromStore.find((c) => c.id === instClassId)?.label || '实例' : '实例'}
-                  </span>
-                  <span className="text-[10px] text-text-muted ml-2">({filteredInstances.length})</span>
+              <div className="w-[260px] shrink-0 border-r border-border flex flex-col min-h-0">
+                <div className="p-2 border-b border-border">
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
+                    <Input value={instSearch} onChange={(e) => setInstSearch(e.target.value)} placeholder="搜索实例..." className="h-7 border-border bg-bg-tertiary pl-7 text-[11px]" />
+                    {instSearch && <button onClick={() => setInstSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"><X className="h-3 w-3" /></button>}
+                  </div>
                 </div>
-                <ScrollArea className="flex-1">
+                <ScrollArea className="flex-1 overflow-hidden">
                   <div className="p-1">
-                    {!instClassId ? (
-                      <div className="flex flex-col items-center py-10">
-                        <User className="h-8 w-8 text-text-muted mb-2 opacity-30" />
-                        <p className="text-[11px] text-text-muted">点击左侧类查看实例</p>
-                      </div>
-                    ) : filteredInstances.length === 0 ? (
+                    {filteredInstances.length === 0 ? (
                       <div className="flex flex-col items-center py-10">
                         <p className="text-[11px] text-text-muted">该类无实例</p>
                       </div>
@@ -788,21 +844,58 @@ export default function ReasoningPage() {
                         {classesFromStore.find(c => c.id === instClassId)!.description}
                       </p>
                     )}
-                    <div className="flex flex-wrap gap-2">
-                      {instResult.directTypes.map((t, i) => <Badge key={i} variant="outline" className="border-accent-purple/30 bg-accent-purple/10 text-[10px] text-accent-purple">{t.label}</Badge>)}
-                      {instResult.inferredTypes.map((t, i) => <Badge key={i} variant="outline" className="border-accent-yellow/30 bg-accent-yellow/10 text-[10px] text-accent-yellow">{t.label} (推断)</Badge>)}
-                    </div>
-                    {instResult.typeChain.length > 0 && (
+                    <Card className="bg-bg-secondary border-border">
+                      <CardHeader className="pb-2"><CardTitle className="text-xs text-text-primary">类型</CardTitle></CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          {instResult.directTypes.filter(t => t.label !== 'Thing').map((t, i) => (
+                            <div key={i} className="text-[11px]">
+                              <Badge variant="outline" className="border-accent-purple/30 bg-accent-purple/10 text-[10px] text-accent-purple">{t.label}</Badge>
+                            </div>
+                          ))}
+                        </div>
+                        {instResult.typeChain.filter(t => t.label !== 'Thing').length > 0 && (
+                          <div className="mt-3 pt-3 border-t border-border">
+                            <div className="text-[10px] text-text-muted mb-2">继承链路</div>
+                            <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
+                              {instResult.typeChain.filter(t => t.label !== 'Thing').map((t, i) => (
+                                <span key={i} className="flex items-center gap-1.5">
+                                  {i > 0 && <ArrowRight className="h-3 w-3 text-text-muted" />}
+                                  <span className="px-2 py-0.5 rounded bg-accent-purple/10 text-accent-purple border border-accent-purple/20">{t.label}</span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                    {instResult.propertyValues && instResult.propertyValues.length > 0 && (
                       <Card className="bg-bg-secondary border-border">
-                        <CardHeader className="pb-2"><CardTitle className="text-xs text-text-primary">类型链</CardTitle></CardHeader>
+                        <CardHeader className="pb-2"><CardTitle className="text-xs text-text-primary">属性</CardTitle></CardHeader>
                         <CardContent>
-                          <div className="flex items-center gap-1 text-[11px] flex-wrap">
-                            {instResult.typeChain.map((t, i) => (
-                              <span key={i} className="flex items-center gap-1">
-                                {i > 0 && <ArrowRight className="h-3 w-3 text-text-muted" />}
-                                <span className="text-accent-purple">{t.label}</span>
-                              </span>
-                            ))}
+                          <div className="space-y-1.5">
+                            {instResult.propertyValues.map((pv, i) => {
+                              const issues = instResult.constraintIssues?.filter(c => c.property === pv.name) || []
+                              return (
+                                <div key={i}>
+                                  <div className="flex items-center gap-2 text-[11px]">
+                                    <span className="text-text-muted shrink-0 w-[72px] truncate">{pv.name}</span>
+                                    <span className="text-text-primary truncate flex-1">{pv.value || '?'}</span>
+                                    {pv.inherited && <span className="text-[9px] text-accent-yellow shrink-0">继承</span>}
+                                  </div>
+                                  {issues.length > 0 && (
+                                    <div className="ml-[76px] mt-0.5">
+                                      {issues.map((c, j) => (
+                                        <div key={j} className="flex items-start gap-1.5 text-[10px] text-accent-red">
+                                          <AlertCircle className="h-2.5 w-2.5 shrink-0 mt-0.5" />
+                                          <span>{c.message}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              )
+                            })}
                           </div>
                         </CardContent>
                       </Card>
@@ -821,15 +914,78 @@ export default function ReasoningPage() {
                     )}
                     {instResult.objectRelations.length > 0 && (
                       <Card className="bg-bg-secondary border-border">
-                        <CardHeader className="pb-2"><CardTitle className="text-xs text-text-primary">关联关系</CardTitle></CardHeader>
+                        <CardHeader className="pb-2"><CardTitle className="text-xs text-text-primary">关系</CardTitle></CardHeader>
                         <CardContent>
                           <div className="space-y-1">
                             {instResult.objectRelations.slice(0, 10).map((r, i) => (
                               <div key={i} className="flex items-center gap-1 text-[11px]">
+                                <span className="text-accent-purple">{instResult.name}</span>
+                                <ArrowRight className="h-3 w-3 text-text-muted" />
                                 <span className="text-accent-orange">{r.relation}</span>
                                 <ArrowRight className="h-3 w-3 text-text-muted" />
                                 <span className="text-accent-blue">{r.target}</span>
                               </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+                    {/* 互斥冲突 */}
+                    {instResult.disjointIssues && instResult.disjointIssues.length > 0 && (
+                      <Card className="bg-bg-secondary border-border">
+                        <CardHeader className="pb-2"><CardTitle className="text-xs text-accent-red">互斥冲突</CardTitle></CardHeader>
+                        <CardContent>
+                          <div className="space-y-1">
+                            {instResult.disjointIssues.map((d, i) => (
+                              <div key={i} className="text-[11px] text-accent-red">{d.message}</div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+                    {/* 关系链 */}
+                    {instResult.transitiveRelations && instResult.transitiveRelations.length > 0 && (
+                      <Card className="bg-bg-secondary border-border">
+                        <CardHeader className="pb-2"><CardTitle className="text-xs text-accent-green">关系链</CardTitle></CardHeader>
+                        <CardContent>
+                          <div className="space-y-1">
+                            {instResult.transitiveRelations.map((tr, i) => (
+                              <div key={i} className="flex items-center gap-1 text-[11px] flex-wrap">
+                                <span className={tr.sourceInstance ? 'text-accent-blue' : 'text-text-muted'}>{tr.sourceInstance || tr.source}</span>
+                                <span className="text-accent-orange">—[{tr.via}]→</span>
+                                <span className={tr.midInstance ? 'text-accent-blue' : 'text-text-muted'}>{tr.midInstance || tr.mid}</span>
+                                <span className="text-accent-orange">—[{tr.then}]→</span>
+                                <span className={tr.finalInstance ? 'text-accent-blue' : 'text-text-muted'}>{tr.finalInstance || tr.target}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+                    {/* 基数约束 */}
+                    {instResult.cardinalityIssues && instResult.cardinalityIssues.length > 0 && (
+                      <Card className="bg-bg-secondary border-border">
+                        <CardHeader className="pb-2"><CardTitle className="text-xs text-accent-red">基数约束</CardTitle></CardHeader>
+                        <CardContent>
+                          <div className="space-y-1">
+                            {instResult.cardinalityIssues.map((c, i) => (
+                              <div key={i} className="flex items-start gap-2 text-[11px] text-accent-red">
+                                <AlertCircle className="h-3 w-3 shrink-0 mt-0.5" />
+                                <span>{c.message}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+                    {/* 反向关系 */}
+                    {instResult.inverseRelations && instResult.inverseRelations.length > 0 && (
+                      <Card className="bg-bg-secondary border-border">
+                        <CardHeader className="pb-2"><CardTitle className="text-xs text-accent-green">反向关系</CardTitle></CardHeader>
+                        <CardContent>
+                          <div className="space-y-1">
+                            {instResult.inverseRelations.map((ir, i) => (
+                              <div key={i} className="text-[11px] text-text-muted">{ir.message}</div>
                             ))}
                           </div>
                         </CardContent>
@@ -847,114 +1003,263 @@ export default function ReasoningPage() {
           </TabsContent>
 
           {/* ====== Tab 4: 交互探索 ====== */}
-          <TabsContent value="explore" className="flex-1 min-h-0 m-0 p-0 overflow-auto">
-            <div className="p-4 space-y-6">
-              {/* 路径发现 */}
-              <div>
-                <div className="flex items-center gap-2 mb-3"><Route className="h-4 w-4 text-accent-green" /><h3 className="text-sm font-semibold text-text-primary">路径发现</h3></div>
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="flex items-center gap-1 rounded border border-border bg-bg-secondary p-0.5">
-                    <button onClick={() => setPathMode('individual')} className={`px-2 py-1 rounded text-[10px] ${pathMode === 'individual' ? 'bg-accent-blue text-white' : 'text-text-muted'}`}>实例间</button>
-                    <button onClick={() => setPathMode('class')} className={`px-2 py-1 rounded text-[10px] ${pathMode === 'class' ? 'bg-accent-blue text-white' : 'text-text-muted'}`}>类间</button>
+          <TabsContent value="explore" className="flex-1 min-h-0 m-0 p-0">
+            <div className="p-[5px] h-full flex items-stretch">
+                {/* 路径发现 */}
+                <div className="flex-1 pr-4 overflow-auto">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-green/10"><Route className="h-3.5 w-3.5 text-accent-green" /></div>
+                      <div>
+                        <h3 className="text-xs font-semibold text-text-primary">路径发现</h3>
+                        <p className="text-[10px] text-text-muted mt-0.5">发现两个实体之间的最短关系路径</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 rounded border border-border bg-bg-tertiary p-0.5">
+                      <button onClick={() => setPathMode('individual')} className={`px-2.5 py-1 rounded text-[10px] transition-colors ${pathMode === 'individual' ? 'bg-accent-blue text-white shadow-sm' : 'text-text-muted hover:text-text-secondary'}`}>实例-实例</button>
+                      <button onClick={() => setPathMode('class')} className={`px-2.5 py-1 rounded text-[10px] transition-colors ${pathMode === 'class' ? 'bg-accent-blue text-white shadow-sm' : 'text-text-muted hover:text-text-secondary'}`}>类-类</button>
+                      <button onClick={() => setPathMode('class-instance')} className={`px-2.5 py-1 rounded text-[10px] transition-colors ${pathMode === 'class-instance' ? 'bg-accent-blue text-white shadow-sm' : 'text-text-muted hover:text-text-secondary'}`}>类-实例</button>
+                      <button onClick={() => setPathMode('instance-class')} className={`px-2.5 py-1 rounded text-[10px] transition-colors ${pathMode === 'instance-class' ? 'bg-accent-blue text-white shadow-sm' : 'text-text-muted hover:text-text-secondary'}`}>实例-类</button>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    {/* 搜索条 */}
+                    <div className="flex items-center gap-2 rounded-lg border border-border bg-bg-tertiary p-2">
+                      <SearchableSelect
+                        options={(pathMode === 'individual' || pathMode === 'instance-class') ? instanceOptions : classPathOptions}
+                        value={pathStart}
+                        onChange={setPathStart}
+                        placeholder="选择起点"
+                        className="flex-1"
+                        triggerClassName="border-0 bg-transparent shadow-none"
+                      />
+                      <div className="flex items-center gap-1 shrink-0">
+                        <div className="h-px w-4 bg-accent-green/40" />
+                        <ArrowRight className="h-3.5 w-3.5 text-accent-green" />
+                        <div className="h-px w-4 bg-accent-green/40" />
+                      </div>
+                      <SearchableSelect
+                        options={(pathMode === 'individual' || pathMode === 'class-instance') ? instanceOptions : classPathOptions}
+                        value={pathEnd}
+                        onChange={setPathEnd}
+                        placeholder="选择终点"
+                        className="flex-1"
+                        triggerClassName="border-0 bg-transparent shadow-none"
+                      />
+                      <Button size="sm" className="h-6 gap-1 bg-accent-green text-[10px] text-white hover:bg-accent-green/90 border-0 shrink-0" onClick={handlePathSearch} disabled={pathLoading || !pathStart || !pathEnd}>
+                        {pathLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Search className="h-3 w-3" />}搜索
+                      </Button>
+                    </div>
+                    {/* 结果 */}
+                    {pathResult ? (
+                      pathResult.paths.length === 0 ? (
+                        <div className="flex flex-col items-center py-6 text-text-muted">
+                          <Route className="h-8 w-8 mb-2 opacity-30" />
+                          <p className="text-[11px]">未找到路径</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {pathResult.paths.map((p, i) => (
+                            <div key={i} className="rounded-lg border border-border bg-bg-tertiary p-3">
+                              <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
+                                {p.nodes.map((n, j) => (
+                                  <span key={j} className="flex items-center gap-1.5">
+                                    {j > 0 && p.edges[j - 1] && (
+                                      <span className="flex items-center gap-1">
+                                        <span className="text-[9px] text-accent-orange font-medium bg-accent-orange/10 px-1.5 py-0.5 rounded">{p.edges[j - 1].relation}</span>
+                                        <ArrowRight className="h-3 w-3 text-text-muted" />
+                                      </span>
+                                    )}
+                                    <span className={`px-2 py-0.5 rounded border text-[11px] ${n.type === 'individual' ? 'bg-accent-green/10 text-accent-green border-accent-green/20' : 'bg-accent-blue/10 text-accent-blue border-accent-blue/20'}`}>
+                                      {n.label}
+                                    </span>
+                                  </span>
+                                ))}
+                              </div>
+                              <p className="text-[10px] text-text-muted mt-2">跳数: {p.length}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )
+                    ) : (
+                      <div className="flex flex-col items-center py-6 text-text-muted">
+                        <Route className="h-8 w-8 mb-2 opacity-20" />
+                        <p className="text-[11px]">选择起点和终点，搜索最短关系路径</p>
+                      </div>
+                    )}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Select value={pathStart} onValueChange={setPathStart}>
-                    <SelectTrigger className="h-7 border-border bg-bg-secondary text-[11px] text-text-primary flex-1"><SelectValue placeholder="起点" /></SelectTrigger>
-                    <SelectContent className="border-border bg-bg-secondary max-h-[200px]">
-                      {(pathMode === 'individual' ? instanceList : classHierarchy).map((e: any) => (
-                        <SelectItem key={e.iri} value={e.iri} className="text-[11px] text-text-primary">{e.name || e.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <ArrowRight className="h-4 w-4 text-text-muted shrink-0" />
-                  <Select value={pathEnd} onValueChange={setPathEnd}>
-                    <SelectTrigger className="h-7 border-border bg-bg-secondary text-[11px] text-text-primary flex-1"><SelectValue placeholder="终点" /></SelectTrigger>
-                    <SelectContent className="border-border bg-bg-secondary max-h-[200px]">
-                      {(pathMode === 'individual' ? instanceList : classHierarchy).map((e: any) => (
-                        <SelectItem key={e.iri} value={e.iri} className="text-[11px] text-text-primary">{e.name || e.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button size="sm" className="h-7 gap-1 bg-accent-blue text-[11px] text-white hover:bg-accent-blue/90 border-0" onClick={handlePathSearch} disabled={pathLoading || !pathStart || !pathEnd}>
-                    {pathLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Search className="h-3 w-3" />}搜索
-                  </Button>
-                </div>
-                {pathResult && (
-                  <div className="mt-3 space-y-2">
-                    {pathResult.paths.length === 0 ? (
-                      <p className="text-[11px] text-text-muted">未找到路径</p>
-                    ) : pathResult.paths.map((p, i) => (
-                      <Card key={i} className="bg-bg-secondary border-border">
-                        <CardContent className="p-3">
-                          <div className="flex items-center gap-1 text-[11px] flex-wrap">
-                            {p.nodes.map((n, j) => (
-                              <span key={j} className="flex items-center gap-1">
-                                {j > 0 && p.edges[j - 1] && <span className="text-accent-orange flex items-center gap-1">—[{p.edges[j - 1].relation}]→</span>}
-                                <span className="text-accent-blue">{n.label}</span>
-                              </span>
+
+                {/* 假设推理 */}
+                <div className="w-px bg-border self-stretch shrink-0" />
+                <div className="flex-1 pl-4 overflow-auto">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-yellow/10"><Sparkles className="h-3.5 w-3.5 text-accent-yellow" /></div>
+                    <div>
+                      <h3 className="text-xs font-semibold text-text-primary">假设推理</h3>
+                      <p className="text-[10px] text-text-muted mt-0.5">验证假设关系是否符合本体约束</p>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    {/* 命题公式 */}
+                    <div className="flex items-center gap-2 rounded-lg border border-border bg-bg-tertiary p-2">
+                      <SearchableSelect
+                        options={instanceOptions}
+                        value={hypoSource}
+                        onChange={setHypoSource}
+                        placeholder="源实例"
+                        className="flex-1"
+                        triggerClassName="border-0 bg-transparent shadow-none"
+                      />
+                      <div className="flex items-center gap-1 shrink-0">
+                        <div className="h-px w-3 bg-accent-yellow/40" />
+                        <span className="text-[10px] text-accent-yellow font-medium">—</span>
+                        <SearchableSelect
+                          options={objPropList.map((p) => ({ value: p.iri, label: p.name }))}
+                          value={hypoRelation}
+                          onChange={setHypoRelation}
+                          placeholder="关系"
+                          className="w-auto min-w-[100px]"
+                          triggerClassName="border-accent-yellow/20 bg-accent-yellow/5 text-accent-yellow"
+                        />
+                        <span className="text-[10px] text-accent-yellow font-medium">→</span>
+                        <div className="h-px w-3 bg-accent-yellow/40" />
+                      </div>
+                      <SearchableSelect
+                        options={instanceOptions}
+                        value={hypoTarget}
+                        onChange={setHypoTarget}
+                        placeholder="目标实例"
+                        className="flex-1"
+                        triggerClassName="border-0 bg-transparent shadow-none"
+                      />
+                      <Button size="sm" className="h-6 gap-1 bg-accent-yellow text-[10px] text-white hover:bg-accent-yellow/90 border-0 shrink-0" onClick={handleHypo} disabled={hypoLoading || !hypoSource || !hypoRelation || !hypoTarget}>
+                        {hypoLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}推理
+                      </Button>
+                    </div>
+                    {/* 结果 */}
+                    {hypoResult ? (
+                      <div className={`rounded-lg border p-3 ${hypoResult.consistent ? 'border-accent-green/30 bg-accent-green/5' : 'border-accent-red/30 bg-accent-red/5'}`}>
+                        <div className="flex items-center gap-2 mb-2">
+                          {hypoResult.consistent ? <CheckCircle2 className="h-4 w-4 text-accent-green" /> : <AlertCircle className="h-4 w-4 text-accent-red" />}
+                          <span className={`text-xs font-semibold ${hypoResult.consistent ? 'text-accent-green' : 'text-accent-red'}`}>{hypoResult.explanation}</span>
+                        </div>
+                        {hypoResult.conflicts.length > 0 && (
+                          <div className="space-y-1.5 mt-2 pt-2 border-t border-accent-red/20">
+                            {hypoResult.conflicts.map((c, i) => (
+                              <div key={i} className="flex items-start gap-2 text-[11px] text-accent-red"><AlertCircle className="h-3 w-3 shrink-0 mt-0.5" /><span>{c}</span></div>
                             ))}
                           </div>
-                          <p className="text-[10px] text-text-muted mt-1">深度 {p.length}</p>
-                        </CardContent>
-                      </Card>
+                        )}
+                        {hypoResult.newInferences.length > 0 && (
+                          <div className="space-y-1.5 mt-2 pt-2 border-t border-accent-green/20">
+                            {hypoResult.newInferences.map((c, i) => (
+                              <div key={i} className="flex items-start gap-2 text-[11px] text-accent-green"><Sparkles className="h-3 w-3 shrink-0 mt-0.5" /><span>{c}</span></div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center py-6 text-text-muted">
+                        <Sparkles className="h-8 w-8 mb-2 opacity-20" />
+                        <p className="text-[11px]">选择源实例、关系和目标实例，验证逻辑一致性</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+
+          {/* ====== Tab 5: 规则推理 ====== */}
+          <TabsContent value="rules" className="flex-1 min-h-0 m-0 p-0 overflow-auto">
+            <div className="p-[5px] h-full">
+              {ruleResults ? (
+                <div className="flex gap-4 min-h-0">
+                  {/* 规则列表 */}
+                  <div className="w-[320px] shrink-0 space-y-1.5">
+                    {ruleResults.map((r) => (
+                      <button
+                        key={r.ruleId}
+                        onClick={() => setSelectedRuleId(r.ruleId)}
+                        className={`w-full text-left rounded-lg border p-3 transition-colors ${selectedRuleId === r.ruleId ? 'border-accent-purple/30 bg-accent-purple/5' : 'border-border bg-bg-secondary hover:border-border/80'}`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-medium text-text-primary truncate">{r.ruleName}</span>
+                          <Badge variant="outline" className={`text-[9px] shrink-0 ml-2 ${r.hitCount > 0 ? 'border-accent-green/30 bg-accent-green/10 text-accent-green' : 'border-border bg-bg-tertiary text-text-muted'}`}>
+                            {r.hitCount}/{r.totalChecked}
+                          </Badge>
+                        </div>
+                        <p className="text-[10px] text-text-muted mt-1 line-clamp-2">{r.description}</p>
+                      </button>
                     ))}
                   </div>
-                )}
-              </div>
-
-              {/* 假设推理 */}
-              <div>
-                <div className="flex items-center gap-2 mb-3"><Sparkles className="h-4 w-4 text-accent-yellow" /><h3 className="text-sm font-semibold text-text-primary">假设推理</h3></div>
-                <div className="flex items-center gap-2">
-                  <Select value={hypoSource} onValueChange={setHypoSource}>
-                    <SelectTrigger className="h-7 border-border bg-bg-secondary text-[11px] text-text-primary"><SelectValue placeholder="源实例" /></SelectTrigger>
-                    <SelectContent className="border-border bg-bg-secondary max-h-[200px]">
-                      {instanceList.map((e: any) => (<SelectItem key={e.iri} value={e.iri} className="text-[11px] text-text-primary">{e.name}</SelectItem>))}
-                    </SelectContent>
-                  </Select>
-                  <Select value={hypoRelation} onValueChange={setHypoRelation}>
-                    <SelectTrigger className="h-7 border-border bg-bg-secondary text-[11px] text-text-primary"><SelectValue placeholder="关系" /></SelectTrigger>
-                    <SelectContent className="border-border bg-bg-secondary max-h-[200px]">
-                      {objPropList.map((name, i) => (<SelectItem key={i} value={name} className="text-[11px] text-text-primary">{name}</SelectItem>))}
-                    </SelectContent>
-                  </Select>
-                  <ArrowRight className="h-4 w-4 text-text-muted shrink-0" />
-                  <Select value={hypoTarget} onValueChange={setHypoTarget}>
-                    <SelectTrigger className="h-7 border-border bg-bg-secondary text-[11px] text-text-primary"><SelectValue placeholder="目标实例" /></SelectTrigger>
-                    <SelectContent className="border-border bg-bg-secondary max-h-[200px]">
-                      {instanceList.map((e: any) => (<SelectItem key={e.iri} value={e.iri} className="text-[11px] text-text-primary">{e.name}</SelectItem>))}
-                    </SelectContent>
-                  </Select>
-                  <Button size="sm" className="h-7 gap-1 bg-accent-blue text-[11px] text-white hover:bg-accent-blue/90 border-0" onClick={handleHypo} disabled={hypoLoading || !hypoSource || !hypoRelation || !hypoTarget}>
-                    {hypoLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}推理
-                  </Button>
-                </div>
-                {hypoResult && (
-                  <Card className={`mt-3 border ${hypoResult.consistent ? 'border-accent-green/30 bg-accent-green/5' : 'border-accent-red/30 bg-accent-red/5'}`}>
-                    <CardContent className="p-3">
-                      <div className="flex items-center gap-2 mb-2">
-                        {hypoResult.consistent ? <CheckCircle2 className="h-4 w-4 text-accent-green" /> : <AlertCircle className="h-4 w-4 text-accent-red" />}
-                        <span className={`text-sm font-semibold ${hypoResult.consistent ? 'text-accent-green' : 'text-accent-red'}`}>{hypoResult.explanation}</span>
+                  {/* 规则详情 */}
+                  <div className="flex-1 min-w-0">
+                    {selectedRuleId ? (() => {
+                      const rule = ruleResults.find(r => r.ruleId === selectedRuleId)
+                      if (!rule) return null
+                      return (
+                        <div className="rounded-lg border border-border bg-bg-secondary p-4 space-y-3">
+                          <div>
+                            <h4 className="text-xs font-semibold text-text-primary">{rule.ruleName}</h4>
+                            <p className="text-[10px] text-text-muted mt-0.5">{rule.description}</p>
+                          </div>
+                          {/* 条件 */}
+                          <div className="space-y-1">
+                            <span className="text-[10px] text-text-muted">条件</span>
+                            <div className="flex flex-wrap gap-1">
+                              {rule.conditions.map((c, i) => (
+                                <span key={i} className="text-[10px] px-2 py-0.5 rounded bg-bg-tertiary text-text-secondary border border-border">
+                                  {c.propName} {c.operator === 'gt' ? '>' : c.operator === 'gte' ? '≥' : c.operator === 'lt' ? '<' : c.operator === 'lte' ? '≤' : c.operator === 'eq' ? '=' : c.operator === 'contains' ? '包含' : c.operator} {c.value}
+                                </span>
+                              ))}
+                              {rule.relationConditions && rule.relationConditions.length > 0 && rule.relationConditions.map((rc, i) => (
+                                <span key={`rc-${i}`} className="text-[10px] px-2 py-0.5 rounded bg-accent-orange/10 text-accent-orange border border-accent-orange/20">
+                                  关系: {rc.relationName || rc.relationId}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          {/* 结论 */}
+                          <div className="space-y-1">
+                            <span className="text-[10px] text-text-muted">结论</span>
+                            {rule.conclusions.map((c, i) => (
+                              <div key={i} className="text-[10px] text-accent-purple flex items-center gap-1">
+                                <ArrowRight className="h-3 w-3" />{c}
+                              </div>
+                            ))}
+                          </div>
+                          {/* 命中实例 */}
+                          <div className="space-y-1">
+                            <span className="text-[10px] text-text-muted">命中实例 ({rule.hitCount})</span>
+                            {rule.hitInstances.length === 0 ? (
+                              <p className="text-[10px] text-text-muted">无实例命中该规则</p>
+                            ) : (
+                              <div className="flex flex-wrap gap-1">
+                                {rule.hitInstances.map((inst) => (
+                                  <span key={inst.id} className="text-[10px] px-2 py-0.5 rounded bg-accent-green/10 text-accent-green border border-accent-green/20">{inst.name}</span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })() : (
+                      <div className="flex flex-col items-center justify-center h-full py-10 text-text-muted">
+                        <Target className="h-8 w-8 mb-2 opacity-20" />
+                        <p className="text-[11px]">选择左侧规则查看详情</p>
                       </div>
-                      {hypoResult.conflicts.length > 0 && (
-                        <div className="space-y-1 mt-2">
-                          {hypoResult.conflicts.map((c, i) => (
-                            <div key={i} className="flex items-start gap-2 text-[11px] text-accent-red"><AlertCircle className="h-3 w-3 shrink-0 mt-0.5" /><span>{c}</span></div>
-                          ))}
-                        </div>
-                      )}
-                      {hypoResult.newInferences.length > 0 && (
-                        <div className="space-y-1 mt-2">
-                          {hypoResult.newInferences.map((c, i) => (
-                            <div key={i} className="flex items-start gap-2 text-[11px] text-accent-green"><Sparkles className="h-3 w-3 shrink-0 mt-0.5" /><span>{c}</span></div>
-                          ))}
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
+                    )}
+                  </div>
+                </div>
+              ) : ruleLoading ? (
+                <div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 text-accent-purple animate-spin" /></div>
+              ) : (
+                <div className="flex flex-col items-center py-8 text-text-muted">
+                  <Target className="h-8 w-8 mb-2 opacity-20" />
+                  <p className="text-[11px]">点击"评估规则"查看当前本体实例的规则命中情况</p>
+                </div>
+              )}
             </div>
           </TabsContent>
         </Tabs>

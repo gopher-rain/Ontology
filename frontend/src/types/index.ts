@@ -295,6 +295,6 @@ export interface InferenceRule {
   classId: string
   variables: RuleVariable[]
   conditions: InferenceCondition[]
-  relationConditions: RelationCondition[]
+  relationConditions?: RelationCondition[]
   conclusions: InferenceConclusion[]
 }
