@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useOntologyStore } from '@/store/ontologyStore'
+import { useResizablePanel } from '@/hooks/use-resizable-panel'
 import type { DataType, PropertyConstraint, PropertyClassBinding } from '@/types'
 import { DATA_TYPE_LABELS } from '@/types'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
@@ -58,8 +59,7 @@ export default function PropertiesPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [classSearch, setClassSearch] = useState('')
   const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
-  const [leftPanelWidth, setLeftPanelWidth] = useState(224)
-  const [resizing, setResizing] = useState(false)
+  const { width: leftPanelWidth, resizing, handleResizeStart } = useResizablePanel(224, 160, 500)
   const [name, setName] = useState(DEFAULT_FORM.name)
   const [description, setDescription] = useState(DEFAULT_FORM.description)
   const [dataType, setDataType] = useState<DataType>(DEFAULT_FORM.dataType)
@@ -144,17 +144,6 @@ export default function PropertiesPage() {
       })}
     </div>
   )
-
-  const resizeRef = useRef({ startX: 0, startWidth: 0 })
-  const handleResizeStart = (e: React.MouseEvent) => { e.preventDefault(); resizeRef.current = { startX: e.clientX, startWidth: leftPanelWidth }; setResizing(true) }
-  useEffect(() => {
-    if (!resizing) return
-    const onMove = (e: MouseEvent) => setLeftPanelWidth(Math.max(160, Math.min(500, resizeRef.current.startWidth + (e.clientX - resizeRef.current.startX))))
-    const onUp = () => setResizing(false)
-    document.addEventListener('mousemove', onMove)
-    document.addEventListener('mouseup', onUp)
-    return () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp) }
-  }, [resizing])
 
   return (
     <div className="flex h-full flex-col">

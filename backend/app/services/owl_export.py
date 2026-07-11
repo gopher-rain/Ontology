@@ -28,7 +28,7 @@ def _safe_prop_uri(key: str) -> URIRef:
     if re.match(r"^[a-zA-Z][a-zA-Z0-9_]*$", key):
         return ONT[key]
     # 否则用 hash 生成唯一后缀
-    hash_suffix = hashlib.md5(key.encode()).hexdigest()[:8]
+    hash_suffix = hashlib.sha256(key.encode()).hexdigest()[:8]
     return ONT[f"prop_{hash_suffix}"]
 
 

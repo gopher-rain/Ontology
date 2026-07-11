@@ -11,7 +11,8 @@ class Base(DeclarativeBase):
     pass
 
 
-def utcnow():
+def now_cn():
+    """返回当前北京时间（UTC+8）"""
     return datetime.now(TZ).replace(tzinfo=None)
 
 
@@ -26,8 +27,8 @@ class Ontology(Base):
     icon: Mapped[str | None] = mapped_column(String(50), nullable=True)
     color: Mapped[str | None] = mapped_column(String(7), nullable=True)
     definition: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=now_cn)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=now_cn, onupdate=now_cn)
 
     instances: Mapped[list["Instance"]] = relationship(back_populates="ontology", cascade="all, delete-orphan")
 
@@ -42,8 +43,8 @@ class Instance(Base):
     class_id: Mapped[str] = mapped_column(String(200), nullable=False)
     name: Mapped[str] = mapped_column(String(500), nullable=False)
     data: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=now_cn)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=now_cn, onupdate=now_cn)
 
     ontology: Mapped["Ontology"] = relationship(back_populates="instances")
 

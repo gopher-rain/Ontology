@@ -9,7 +9,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { useOntologyStore } from '@/store/ontologyStore'
-import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X, Download, Zap, Brain, Shield } from 'lucide-react'
+import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X, Download, Zap, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'

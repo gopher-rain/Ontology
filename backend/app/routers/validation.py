@@ -1,5 +1,5 @@
 """本体校验服务 — Schema + Data + Reasoning 统一校验"""
-import tempfile, os, traceback
+import tempfile, os, re
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -8,7 +8,8 @@ from uuid import UUID
 from app.database import get_db
 from app.models.ontology import Ontology, Instance
 from app.services.owl_export import export_turtle
-from app.routers.reasoning import _get_reasoner
+from app.routers.reasoning import _get_reasoner, _cleanup
+from app.services.utils import NS, _ns_iri, _load_ontology, _build_label_map
 
 router = APIRouter(prefix="/api/v1/validation", tags=["validation"])
 
@@ -24,6 +25,7 @@ async def run_validation(body: ValidationRequest, db: AsyncSession = Depends(get
     if body.reasoner not in ("HermiT", "Openllet", "Pellet", "JFact", "ELK"):
         raise HTTPException(status_code=400, detail=f"不支持的推理器: {body.reasoner}")
 
+    tmp_path = None
     try:
         # 1. 加载本体 + 推理引擎
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, body.reasoner, db)
@@ -39,15 +41,19 @@ async def run_validation(body: ValidationRequest, db: AsyncSession = Depends(get
         # 3. 构建标签映射
         labels = {}
         for c in defn.get("classes", []):
-            labels[f"http://ontology.local/ns#{c['id'].replace('-', '_')}"] = c.get("label") or c["name"]
+            labels[_ns_iri(c["id"])] = c.get("label") or c["name"]
         for rel in defn.get("relations", []):
-            labels[f"http://ontology.local/ns#{rel['id'].replace('-', '_')}"] = rel["name"]
+            labels[_ns_iri(rel["id"])] = rel["name"]
         for prop in defn.get("properties", []):
-            labels[f"http://ontology.local/ns#{prop['id'].replace('-', '_')}"] = prop["name"]
+            labels[_ns_iri(prop["id"])] = prop["name"]
 
         db_instances = (await db.execute(
             select(Instance).where(Instance.ontology_id == ontology_model.id)
         )).scalars().all()
+        for inst in db_instances:
+            seed_id = (inst.data or {}).get("_seedId", "")
+            if seed_id:
+                labels[_ns_iri(seed_id)] = inst.name
         for inst in db_instances:
             seed_id = (inst.data or {}).get("_seedId", "")
             if seed_id:
@@ -276,7 +282,6 @@ async def run_validation(body: ValidationRequest, db: AsyncSession = Depends(get
                 # 正则
                 pattern = cst.get("pattern")
                 if pattern:
-                    import re
                     try:
                         if not re.match(pattern, str_val):
                             issues.append({
@@ -324,27 +329,6 @@ async def run_validation(body: ValidationRequest, db: AsyncSession = Depends(get
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"校验失败: {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=f"校验失败: {str(e)}")
     finally:
-        try:
-            os.unlink(tmp_path)
-        except Exception:
-            pass
-
-
-async def _load_ontology(ontology_id: str, db: AsyncSession):
-    """加载本体模型"""
-    from uuid import UUID as _UUID
-    try:
-        uid = _UUID(ontology_id)
-        result = await db.execute(select(Ontology).where(Ontology.id == uid))
-        ontology = result.scalar_one_or_none()
-    except ValueError:
-        result = await db.execute(select(Ontology).where(Ontology.slug == ontology_id))
-        ontology = result.scalar_one_or_none()
-        if not ontology:
-            result = await db.execute(select(Ontology).where(Ontology.name == ontology_id))
-            ontology = result.scalar_one_or_none()
-    if not ontology:
-        raise HTTPException(status_code=404, detail="本体不存在")
-    return ontology
+        _cleanup(tmp_path)

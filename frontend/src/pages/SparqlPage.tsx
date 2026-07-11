@@ -4,7 +4,7 @@ import Editor from '@monaco-editor/react'
 import { executeSparql, describeUri, type SparqlResult, type DescribeResult } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Play, Loader2, AlertCircle, CheckCircle2, Hash, Braces } from 'lucide-react'
+import { Play, Loader2, AlertCircle, CheckCircle2, Hash } from 'lucide-react'
 
 const EXAMPLE_QUERIES = [
   {

@@ -1,6 +1,7 @@
-import { useEffect, useState, useRef, Fragment } from 'react'
+import { useEffect, useState, Fragment } from 'react'
 import { useParams } from 'react-router-dom'
 import { useOntologyStore } from '@/store/ontologyStore'
+import { useResizablePanel } from '@/hooks/use-resizable-panel'
 import type { Relation, RelationProperty, RelationEndpoint, RestrictionType, EndpointRestriction } from '@/types'
 import { RESTRICTION_TYPE_LABELS } from '@/types'
 import {
@@ -61,10 +62,7 @@ export default function RelationsPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [classSearch, setClassSearch] = useState('')
   const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
-  const [leftPanelWidth, setLeftPanelWidth] = useState(224)
-  const [resizing, setResizing] = useState(false)
-
-  const [name, setName] = useState(DEFAULT_FORM.name)
+  const { width: leftPanelWidth, resizing, handleResizeStart } = useResizablePanel(224, 160, 500)
   const [description, setDescription] = useState(DEFAULT_FORM.description)
   const [endpoints, setEndpoints] = useState<RelationEndpoint[]>([{ sourceClassId: '', targetClassId: '' }])
   const [properties, setProperties] = useState<RelationProperty[]>(DEFAULT_FORM.properties)
@@ -213,17 +211,6 @@ export default function RelationsPage() {
   const handleDelete = () => { if (deleteId) { deleteRelation(deleteId); setDeleteId(null) } }
   const handleOpenChange = (open: boolean) => { if (!open) resetForm(); setDialogOpen(open) }
   const toggleProperty = (prop: RelationProperty) => setProperties((prev) => prev.includes(prop) ? prev.filter((p) => p !== prop) : [...prev, prop])
-
-  const resizeRef = useRef({ startX: 0, startWidth: 0 })
-  const handleResizeStart = (e: React.MouseEvent) => { e.preventDefault(); resizeRef.current = { startX: e.clientX, startWidth: leftPanelWidth }; setResizing(true) }
-  useEffect(() => {
-    if (!resizing) return
-    const onMove = (e: MouseEvent) => setLeftPanelWidth(Math.max(160, Math.min(500, resizeRef.current.startWidth + (e.clientX - resizeRef.current.startX))))
-    const onUp = () => setResizing(false)
-    document.addEventListener('mousemove', onMove)
-    document.addEventListener('mouseup', onUp)
-    return () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp) }
-  }, [resizing])
 
   return (
     <div className="flex h-full flex-col">

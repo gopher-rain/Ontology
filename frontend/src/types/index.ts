@@ -163,6 +163,7 @@ export interface Instance {
   description: string
   properties: Record<string, unknown>
   relations: InstanceRelation[]
+  status?: string
   createdAt: string
   updatedAt: string
 }

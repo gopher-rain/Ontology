@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { type Node, type Edge, MarkerType, ReactFlowProvider, ConnectionMode, SmoothStepEdge } from 'reactflow'
 import 'reactflow/dist/style.css'
 import { useOntologyStore } from '@/store/ontologyStore'
+import { useResizablePanel } from '@/hooks/use-resizable-panel'
 import type { Instance, DataType, Relation } from '@/types'
 import { DATA_TYPE_LABELS } from '@/types'
 import { OntologyGraph } from '@/components/OntologyGraph'
@@ -67,9 +68,7 @@ export default function InstancesPage() {
   const [classSearch, setClassSearch] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [leftPanelWidth, setLeftPanelWidth] = useState(256)
-  const [resizing, setResizing] = useState(false)
-  const resizeRef = useRef({ startX: 0, startWidth: 0 })
+  const { width: leftPanelWidth, resizing, handleResizeStart } = useResizablePanel(256, 180, 500)
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [viewId, setViewId] = useState<string | null>(null)
   const viewInst = viewId ? instances.find((i) => i.id === viewId) : null
@@ -740,16 +739,6 @@ export default function InstancesPage() {
   }
 
   // ==================== 渲染 ====================
-
-  const handleResizeStart = (e: React.MouseEvent) => { e.preventDefault(); resizeRef.current = { startX: e.clientX, startWidth: leftPanelWidth }; setResizing(true) }
-  useEffect(() => {
-    if (!resizing) return
-    const onMove = (e: MouseEvent) => setLeftPanelWidth(Math.max(180, Math.min(500, resizeRef.current.startWidth + (e.clientX - resizeRef.current.startX))))
-    const onUp = () => setResizing(false)
-    document.addEventListener('mousemove', onMove)
-    document.addEventListener('mouseup', onUp)
-    return () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp) }
-  }, [resizing])
 
   return (
     <div className="flex h-full">

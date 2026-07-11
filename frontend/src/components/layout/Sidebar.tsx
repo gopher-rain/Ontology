@@ -88,7 +88,6 @@ export function AppSidebar() {
         { title: 'SPARQL Query', url: `/ontologies/${id}/sparql`, icon: Search },
         { title: 'Reasoning', url: `/ontologies/${id}/reasoning`, icon: Brain },
         { title: 'Validation', url: `/ontologies/${id}/validation`, icon: CheckCircle },
-        { title: 'Version History', url: '#', icon: List, disabled: true },
       ],
     },
     {

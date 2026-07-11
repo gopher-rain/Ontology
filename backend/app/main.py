@@ -1,4 +1,5 @@
 import sys
+import logging
 from contextlib import asynccontextmanager
 
 if sys.platform == "win32":
@@ -8,8 +9,13 @@ if sys.platform == "win32":
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine
+from app.config import settings
 from app.models.ontology import Base
 from app.routers import ontologies, instances, sparql, reasoning, validation
+
+logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.INFO),
+                    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+logger = logging.getLogger(__name__), validation
 
 
 @asynccontextmanager
@@ -26,8 +32,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://localhost:5173"],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 
 app.include_router(ontologies.router)

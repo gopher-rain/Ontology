@@ -46,7 +46,7 @@ async def sparql_query(body: SparqlRequest, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=404, detail="本体不存在")
 
     inst_result = await db.execute(
-        select(Instance).where(Instance.ontology_id == oid).order_by(Instance.name)
+        select(Instance).where(Instance.ontology_id == ontology.id).order_by(Instance.name)
     )
     instances = inst_result.scalars().all()
 

@@ -4,17 +4,16 @@ import { useOntologyStore } from '@/store/ontologyStore'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { SearchableSelect } from '@/components/ui/searchable-select'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { getIconComponentByName } from '@/lib/icon-utils'
 import {
-  Brain, Loader2, AlertCircle, AlertTriangle, ArrowRight,
-  GitBranch, User, Search, Zap, Info,
+  Brain, Loader2, AlertCircle, ArrowRight,
+  GitBranch, User, Search, Zap,
   Target, Route, Sparkles, Play, CheckCircle2, Heart, Hash,
-  Filter, ChevronRight, ChevronDown, X, Box
+  ChevronRight, ChevronDown, X, Box
 } from 'lucide-react'
 
 const BASE = "http://localhost:8090/api/v1"
@@ -83,28 +82,6 @@ interface HypoResult {
 }
 
 // ====== Sub-components ======
-
-function HealthBar({ score }: { score: number }) {
-  const color = score >= 80 ? 'bg-accent-green' : score >= 50 ? 'bg-accent-yellow' : 'bg-accent-red'
-  return (
-    <div className="flex items-center gap-2">
-      <Heart className="h-3.5 w-3.5 text-text-muted" />
-      <div className="h-2 w-28 rounded-full bg-bg-hover overflow-hidden">
-        <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${score}%` }} />
-      </div>
-      <span className="text-xs font-mono text-text-primary">{score}/100</span>
-    </div>
-  )
-}
-
-function StatBadge({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <div className="flex items-center gap-1.5 rounded border border-border bg-bg-secondary px-2.5 py-1">
-      <span className={`text-[11px] font-semibold ${color}`}>{value}</span>
-      <span className="text-[10px] text-text-muted">{label}</span>
-    </div>
-  )
-}
 
 // ====== Main Page ======
 
@@ -178,12 +155,6 @@ export default function ReasoningPage() {
   const instancesFromStore = useOntologyStore((s) => s.instances)
 
   // ====== API Calls ======
-
-  useEffect(() => {
-    if (reasoningResult) { setResult(reasoningResult); setLoading(false) }
-    else if (reasoningRunning) { setLoading(true); setError(null) }
-    else { setResult(null); setError(null) }
-  }, [reasoningResult, reasoningRunning])
 
   const handleClassAnalysis = useCallback(async (classId: string) => {
     if (!id) return

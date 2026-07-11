@@ -16,6 +16,14 @@ router = APIRouter(prefix="/api/v1/reasoning", tags=["reasoning"])
 REASONERS = ["HermiT", "Pellet", "JFact", "Openllet", "ELK"]
 
 
+def _cleanup(tmp_path: str | None):
+    if tmp_path:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+
+
 async def _load_ontology(ontology_id: str, db: AsyncSession):
     ontology = None
     try:
@@ -78,9 +86,13 @@ async def _get_reasoner(ontology_id: str, reasoner: str, db: AsyncSession):
     tmp.close()
 
     from owlapy.owl_reasoner import SyncReasoner
-    r = SyncReasoner(tmp_path, reasoner=reasoner)
-    onto = r.get_root_ontology()
-    return r, onto, tmp_path
+    try:
+        r = SyncReasoner(tmp_path, reasoner=reasoner)
+        onto = r.get_root_ontology()
+        return r, onto, tmp_path
+    except Exception:
+        os.unlink(tmp_path)
+        raise
 
 
 # ============================================================
@@ -129,6 +141,7 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
     if body.reasoner not in REASONERS:
         raise HTTPException(status_code=400, detail=f"不支持的推理器: {body.reasoner}")
 
+    tmp_path = None
     try:
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, body.reasoner, db)
         all_classes = list(onto.classes_in_signature())
@@ -155,15 +168,14 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
             if seed_id:
                 run_labels[f"http://ontology.local/ns#{seed_id.replace('-', '_')}"] = inst.name
 
-        def _label(entity) -> str:
+        def _run_label(entity) -> str:
             """解析实体标签，优先数据库中文名"""
             if hasattr(entity, "iri") and hasattr(entity.iri, "as_str"):
                 key = entity.iri.as_str()
                 if key in run_labels:
                     return run_labels[key]
                 return key.split("#")[-1]
-            lbl = _label(entity)
-            return lbl
+            return _run_label(entity)
 
         # --- 类层级 ---
         class_hierarchy = []
@@ -171,7 +183,7 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
             super_iris = [str(s.iri) for s in set(r.super_classes(cls, direct=True))]
             class_hierarchy.append({
                 "iri": cls.iri.as_str(),
-                "label": _label(cls),
+                "label": _run_label(cls),
                 "superClasses": super_iris,
                 "depth": len(super_iris),
             })
@@ -185,9 +197,9 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
             for sup in all_supers:
                 if str(sup.iri) not in direct_iris:
                     inferred_subclasses.append({
-                        "child": _label(cls),
+                        "child": _run_label(cls),
                         "childIri": str(cls.iri),
-                        "parent": _label(sup),
+                        "parent": _run_label(sup),
                         "parentIri": str(sup.iri),
                     })
 
@@ -198,17 +210,17 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
             direct_types = list(r.types(ind, direct=True))
             direct_iris = {str(t.iri) for t in direct_types}
             inferred_types = [
-                {"iri": str(t.iri), "label": _label(t)}
+                {"iri": str(t.iri), "label": _run_label(t)}
                 for t in types if str(t.iri) not in direct_iris
             ]
-            all_types = [{"iri": str(t.iri), "label": _label(t)} for t in types]
+            all_types = [{"iri": str(t.iri), "label": _run_label(t)} for t in types]
             if all_types:
                 individual_inferences.append({
-                    "name": _label(ind),
+                    "name": _run_label(ind),
                     "iri": ind.iri.as_str(),
                     "typeCount": len(all_types),
                     "types": all_types,
-                    "directTypes": [{"iri": str(t.iri), "label": _label(t)} for t in direct_types],
+                    "directTypes": [{"iri": str(t.iri), "label": _run_label(t)} for t in direct_types],
                     "inferredTypes": inferred_types,
                 })
 
@@ -222,8 +234,8 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
                 issues.append({
                     "level": "error",
                     "type": "unsatisfiable",
-                    "class": _label(cls),
-                    "message": f"类「{_label(cls)}」不可满足，本体存在逻辑矛盾",
+                    "class": _run_label(cls),
+                    "message": f"类「{_run_label(cls)}」不可满足，本体存在逻辑矛盾",
                 })
 
         # 等价类检测
@@ -236,8 +248,8 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
                     issues.append({
                         "level": "warning",
                         "type": "equivalent",
-                        "class": _label(cls),
-                        "message": f"类「{_label(cls)}」与「{_label(eq)}」被推理为等价",
+                        "class": _run_label(cls),
+                        "message": f"类「{_run_label(cls)}」与「{_run_label(eq)}」被推理为等价",
                     })
             checked.add(str(cls.iri))
 
@@ -261,8 +273,8 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
                         issues.append({
                             "level": "error",
                             "type": "disjoint_conflict",
-                            "class": _label(cls),
-                            "message": f"互斥类「{_label(cls)}」和「{_label(dj)}」存在共同实例（{len(overlap)} 个）",
+                            "class": _run_label(cls),
+                            "message": f"互斥类「{_run_label(cls)}」和「{_run_label(dj)}」存在共同实例（{len(overlap)} 个）",
                         })
 
         # 孤立类
@@ -274,8 +286,8 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
                 issues.append({
                     "level": "warning",
                     "type": "isolated",
-                    "class": _label(cls),
-                    "message": f"类「{_label(cls)}」孤立，无继承或实例关联",
+                    "class": _run_label(cls),
+                    "message": f"类「{_run_label(cls)}」孤立，无继承或实例关联",
                 })
 
         # --- 继承链 ---
@@ -291,11 +303,11 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
                 supers = list(r.super_classes(cur, direct=True))
                 if not supers:
                     break
-                chain.append({"iri": str(supers[0].iri), "label": _label(supers[0])})
+                chain.append({"iri": str(supers[0].iri), "label": _run_label(supers[0])})
                 cur = supers[0]
             if len(chain) >= 2:
                 inheritance_chains.append({
-                    "from": _label(cls),
+                    "from": _run_label(cls),
                     "chain": [c["label"] for c in chain],
                     "chainIris": [c["iri"] for c in chain],
                 })
@@ -317,11 +329,11 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
                                 for tgt in r2_ranges:
                                     if str(src.iri) != str(tgt.iri):
                                         implicit_relationships.append({
-                                            "source": _label(src),
-                                            "via": _label(r1),
-                                            "mid": _label(rng),
-                                            "via2": _label(r2),
-                                            "target": _label(tgt),
+                                            "source": _run_label(src),
+                                            "via": _run_label(r1),
+                                            "mid": _run_label(rng),
+                                            "via2": _run_label(r2),
+                                            "target": _run_label(tgt),
                                         })
                             if len(implicit_relationships) >= 10:
                                 break
@@ -354,12 +366,12 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
                     if str(p.iri) not in own_iris:
                         domains = [str(d.iri) for d in r.object_property_domains(p, direct=True)]
                         if sup_iri in domains:
-                            inherited.append({"name": _label(p), "from": _label(sup), "type": "relation"})
+                            inherited.append({"name": _run_label(p), "from": _run_label(sup), "type": "relation"})
                 if len(inherited) >= 10:
                     break
             if inherited:
                 inherited_properties.append({
-                    "class": _label(cls),
+                    "class": _run_label(cls),
                     "classIri": cls_iri,
                     "inherited": inherited[:10],
                 })
@@ -392,7 +404,7 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
             "inheritanceChains": inheritance_chains[:10],
             "inheritedProperties": inherited_properties,
             "implicitRelationships": implicit_relationships,
-            "objPropList": [{"iri": p.iri.as_str(), "name": _label(p)} for p in obj_props],
+            "objPropList": [{"iri": p.iri.as_str(), "name": _run_label(p)} for p in obj_props],
             "issues": issues,
         }
 
@@ -404,7 +416,7 @@ async def run_reasoning(body: ReasoningRequest, db: AsyncSession = Depends(get_d
 
     finally:
         try:
-            os.unlink(tmp_path)
+            _cleanup(tmp_path)
         except Exception:
             pass
 
@@ -418,6 +430,7 @@ async def individual_analysis(body: IndividualAnalysisRequest, db: AsyncSession 
     if body.reasoner not in REASONERS:
         raise HTTPException(status_code=400, detail=f"不支持的推理器: {body.reasoner}")
 
+    tmp_path = None
     try:
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, body.reasoner, db)
 
@@ -865,7 +878,7 @@ async def individual_analysis(body: IndividualAnalysisRequest, db: AsyncSession 
         raise HTTPException(status_code=500, detail=f"个体分析失败: {str(e)}")
     finally:
         try:
-            os.unlink(tmp_path)
+            _cleanup(tmp_path)
         except Exception:
             pass
 
@@ -879,6 +892,7 @@ async def path_search(body: PathSearchRequest, db: AsyncSession = Depends(get_db
     if body.reasoner not in REASONERS:
         raise HTTPException(status_code=400, detail=f"不支持的推理器: {body.reasoner}")
 
+    tmp_path = None
     try:
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, body.reasoner, db)
 
@@ -1024,7 +1038,7 @@ async def path_search(body: PathSearchRequest, db: AsyncSession = Depends(get_db
         raise HTTPException(status_code=500, detail=f"路径搜索失败: {str(e)}")
     finally:
         try:
-            os.unlink(tmp_path)
+            _cleanup(tmp_path)
         except Exception:
             pass
 
@@ -1038,6 +1052,7 @@ async def class_analysis(body: ClassAnalysisRequest, db: AsyncSession = Depends(
     if body.reasoner not in REASONERS:
         raise HTTPException(status_code=400, detail=f"不支持的推理器: {body.reasoner}")
 
+    tmp_path = None
     try:
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, body.reasoner, db)
 
@@ -1080,7 +1095,6 @@ async def class_analysis(body: ClassAnalysisRequest, db: AsyncSession = Depends(
             db_iri = f"http://ontology.local/ns#{i.class_id.replace('-', '_')}"
             if db_iri == cls_iri:
                 direct_instances.append({"iri": f"http://ontology.local/ns#{str(i.id).replace('-', '_')}", "label": i.name})
-        all_instances = []
         all_instances = []
         for inst in r.instances(target, direct=False):
             if inst.iri.as_str() not in {d["iri"] for d in direct_instances}:
@@ -1379,7 +1393,7 @@ async def class_analysis(body: ClassAnalysisRequest, db: AsyncSession = Depends(
         raise HTTPException(status_code=500, detail=f"类分析失败: {str(e)}")
     finally:
         try:
-            os.unlink(tmp_path)
+            _cleanup(tmp_path)
         except Exception:
             pass
 
@@ -1393,6 +1407,7 @@ async def hypothetical_reasoning(body: HypotheticalRequest, db: AsyncSession = D
     if body.reasoner not in REASONERS:
         raise HTTPException(status_code=400, detail=f"不支持的推理器: {body.reasoner}")
 
+    tmp_path = None
     try:
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, body.reasoner, db)
 
@@ -1546,7 +1561,7 @@ async def hypothetical_reasoning(body: HypotheticalRequest, db: AsyncSession = D
         raise HTTPException(status_code=500, detail=f"假设推理失败: {str(e)}")
     finally:
         try:
-            os.unlink(tmp_path)
+            _cleanup(tmp_path)
         except Exception:
             pass
 
@@ -1861,6 +1876,7 @@ def _evaluate_rules(r, onto, all_classes, all_individuals, obj_props, data_props
 
 @router.post("/inference-rules/evaluate")
 async def evaluate_inference_rules(body: ReasoningRequest, db: AsyncSession = Depends(get_db)):
+    tmp_path = None
     try:
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, body.reasoner, db)
         all_classes = list(onto.classes_in_signature())
@@ -1886,10 +1902,10 @@ async def evaluate_inference_rules(body: ReasoningRequest, db: AsyncSession = De
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"规则评估失败: {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=f"规则评估失败: {str(e)}")
     finally:
         try:
-            os.unlink(tmp_path)
+            _cleanup(tmp_path)
         except Exception:
             pass
 
@@ -1900,6 +1916,7 @@ async def evaluate_inference_rules(body: ReasoningRequest, db: AsyncSession = De
 
 @router.post("/inference-rules/instance")
 async def instance_rules(body: InferenceRuleInstanceRequest, db: AsyncSession = Depends(get_db)):
+    tmp_path = None
     try:
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, "HermiT", db)
         all_classes = list(onto.classes_in_signature())
@@ -1926,7 +1943,7 @@ async def instance_rules(body: InferenceRuleInstanceRequest, db: AsyncSession = 
         raise HTTPException(status_code=500, detail=f"实例规则评估失败: {str(e)}")
     finally:
         try:
-            os.unlink(tmp_path)
+            _cleanup(tmp_path)
         except Exception:
             pass
 
@@ -1937,6 +1954,7 @@ async def instance_rules(body: InferenceRuleInstanceRequest, db: AsyncSession = 
 
 @router.post("/inference-rules/rule")
 async def rule_instances(body: InferenceRuleRuleRequest, db: AsyncSession = Depends(get_db)):
+    tmp_path = None
     try:
         r, onto, tmp_path = await _get_reasoner(body.ontology_id, "HermiT", db)
         all_classes = list(onto.classes_in_signature())
@@ -1958,6 +1976,6 @@ async def rule_instances(body: InferenceRuleRuleRequest, db: AsyncSession = Depe
         raise HTTPException(status_code=500, detail=f"规则评估失败: {str(e)}")
     finally:
         try:
-            os.unlink(tmp_path)
+            _cleanup(tmp_path)
         except Exception:
             pass

@@ -69,10 +69,10 @@ export default function ValidationPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ontology_id: id, reasoner: reasoningReasoner }),
     })
-      .then(res => res.json())
+      .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json() })
       .then(data => {
         setIssues(data.issues || [])
-        setHealthScore(data.healthScore || 0)
+        setHealthScore(data.healthScore ?? 100)
         setErrorCount(data.errors || 0)
         setWarningCount(data.warnings || 0)
         setInfoCount(data.infos || 0)
@@ -102,6 +102,19 @@ export default function ValidationPage() {
 
   return (
     <div className="flex h-full">
+      {validationTrigger === 0 ? (
+        <div className="flex-1 flex items-center justify-center">
+          <div className="max-w-[520px] text-[12px] text-text-secondary leading-relaxed space-y-4 p-8">
+            <h2 className="text-base font-semibold text-text-primary text-center mb-2">本体卫士</h2>
+            <p><span className="text-text-primary font-medium">Schema 结构校验</span> — 检查类的孤立性、引用完整性、关系端点与属性绑定的有效性。</p>
+            <p><span className="text-text-primary font-medium">Data 数据校验</span> — 检查实例属性值是否满足必填、枚举、范围、长度、正则等约束。</p>
+            <p><span className="text-text-primary font-medium">DL 推理校验</span> — 使用 HermiT 推理引擎检测不可满足类、等价类、互斥冲突等逻辑问题。</p>
+            <p>校验结果分为<span className="text-accent-red font-medium">错误</span>（必须修复）、<span className="text-accent-yellow font-medium">警告</span>（建议关注）、<span className="text-accent-blue font-medium">提示</span>（仅供参考）三级，并提供修复建议。</p>
+            <p className="text-[11px] text-text-muted">健康度 = 100 - 错误率×100 - 警告率×40 - 提示率×10</p>
+          </div>
+        </div>
+      ) : (
+      <>
       {/* 左侧：问题列表 */}
       <div className="w-[340px] shrink-0 border-r border-border bg-bg-secondary flex flex-col min-h-0">
         <div className="px-3 py-2 border-b border-border">
@@ -119,12 +132,7 @@ export default function ValidationPage() {
           </div>
         </div>
         <ScrollArea className="flex-1 overflow-hidden">
-          {validationTrigger === 0 ? (
-            <div className="flex flex-col items-center py-10 text-text-muted">
-              <Shield className="h-8 w-8 mb-2 opacity-20" />
-              <p className="text-[11px]">点击上方"启动校验"按钮开始检测</p>
-            </div>
-          ) : validating ? (
+          {validating ? (
             <div className="flex flex-col items-center py-10">
               <Loader2 className="h-8 w-8 text-accent-purple animate-spin mb-2" />
               <p className="text-[11px] text-text-muted">校验中，请稍候...</p>
@@ -184,12 +192,7 @@ export default function ValidationPage() {
 
       {/* 右侧：仪表盘 */}
       <div className="flex-1 overflow-auto p-4">
-        {validationTrigger === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-text-muted">
-            <Shield className="h-10 w-10 mb-3 opacity-20" />
-            <p className="text-[12px]">点击上方"启动校验"按钮开始检测</p>
-          </div>
-        ) : validating ? (
+        {validating ? (
           <div className="flex flex-col items-center justify-center h-full">
             <Loader2 className="h-10 w-10 text-accent-purple animate-spin mb-3" />
             <p className="text-[12px] text-text-muted">校验中，请稍候...</p>
@@ -293,6 +296,8 @@ export default function ValidationPage() {
         </div>
         )}
       </div>
+      </>
+      )}
     </div>
   )
 }

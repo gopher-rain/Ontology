@@ -108,6 +108,7 @@ interface OntologyStore {
   setReasoningRunning: (running: boolean) => void
   validationTrigger: number
   triggerValidation: () => void
+  dataLoading: boolean
 
   // API 操作
   loadOntologies: () => Promise<void>
@@ -119,7 +120,6 @@ interface OntologyStore {
   setClassGraphLayout: (layout: 'force' | 'layered') => void
   setLayoutSpacing: (spacing: number) => void
   setClassSearchQuery: (query: string) => void
-  toggleFocusMode: () => void
   setInstanceSearchQuery: (query: string) => void
   setInstanceCreateDialogOpen: (open: boolean) => void
   setInstanceViewMode: (mode: 'list' | 'graph') => void
@@ -225,6 +225,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   setReasoningRunning: (running) => set({ reasoningRunning: running }),
   validationTrigger: 0,
   triggerValidation: () => set((s) => ({ validationTrigger: s.validationTrigger + 1 })),
+  dataLoading: false,
 
   // 从 API 加载本体列表
   loadOntologies: async () => {
@@ -256,6 +257,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
 
   // 从 API 加载本体完整数据
   selectOntologyFromApi: async (id: string) => {
+    set({ dataLoading: true })
     try {
       const [ontoResp, instResp] = await Promise.all([
         api.fetchOntology(id),
@@ -313,6 +315,8 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
       console.warn('API 加载失败，回退到本地数据:', err)
       const state = get()
       state.selectOntology(id)
+    } finally {
+      set({ dataLoading: false })
     }
   },
 

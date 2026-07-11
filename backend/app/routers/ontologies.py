@@ -40,9 +40,12 @@ async def export_ontology(ontology_id: UUID, db: AsyncSession = Depends(get_db))
 
 
 @router.post("/import", response_model=OntologyResponse, status_code=201)
-async def import_ontology(file: UploadFile = File(...), db: AsyncSession = Depends(get_db)):
+async def import_ontology(file: UploadFile = File(..., max_size=50 * 1024 * 1024), db: AsyncSession = Depends(get_db)):
     if not file.filename or not file.filename.endswith((".ttl", ".owl")):
         raise HTTPException(status_code=400, detail="请上传 .ttl 或 .owl 格式的文件")
+
+    if file.size and file.size > 50 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="文件大小不能超过 50MB")
 
     content = await file.read()
     try:
