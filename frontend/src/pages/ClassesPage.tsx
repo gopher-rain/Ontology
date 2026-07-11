@@ -80,7 +80,7 @@ function toTargetHandle(h: string): string {
   return h
 }
 
-function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, exploreMode, setExploreMode, onPaneClick: onPaneClickProp, edgeAnimation, onEdgeAnimationChange }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void; edgeAnimation: 'static' | 'dynamic'; onEdgeAnimationChange: (v: 'static' | 'dynamic') => void }) {
+function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutDirection, onLayoutDirectionChange, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, exploreMode, setExploreMode, onPaneClick: onPaneClickProp, edgeAnimation, onEdgeAnimationChange }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutDirection?: 'TB' | 'LR'; onLayoutDirectionChange?: (v: 'TB' | 'LR') => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void; edgeAnimation: 'static' | 'dynamic'; onEdgeAnimationChange: (v: 'static' | 'dynamic') => void }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const { screenToFlowPosition } = useReactFlow()
   const [tooltip, setTooltip] = useState<{ nodeId?: string; edgeId?: string; x: number; y: number } | null>(null)
@@ -557,6 +557,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         layout={layout}
+        layoutDirection={layoutDirection}
+        onLayoutDirectionChange={onLayoutDirectionChange}
         layoutSpacing={layoutSpacing}
         layoutTrigger={layoutTrigger}
         nodeDimensions={{ width: 160, height: 44 }}
@@ -740,21 +742,21 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
                 onClick={() => handleContextMenuAction('view')}
               >
                 <Info className="h-3.5 w-3.5" />
-                查看详情
+                查看
               </button>
               <button
                 className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
                 onClick={() => handleContextMenuAction('edit')}
               >
                 <Pencil className="h-3.5 w-3.5" />
-                编辑{contextMenu.type === 'node' ? '类' : '关系'}
+                编辑
               </button>
               <button
                 className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-accent-red hover:bg-zinc-700"
                 onClick={() => handleContextMenuAction('delete')}
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                删除{contextMenu.type === 'node' ? '类' : '关系'}
+                删除
               </button>
             </>
           )}
@@ -821,6 +823,8 @@ export default function ClassesPage() {
   const ontologies = useOntologyStore((s) => s.ontologies)
   const currentOntology = ontologies.find((o) => o.id === id)
   const layout = useOntologyStore((s) => s.classGraphLayout)
+  const layoutDirection = useOntologyStore((s) => s.layoutDirection)
+  const setLayoutDirection = useOntologyStore((s) => s.setLayoutDirection)
   const setLayout = useOntologyStore((s) => s.setClassGraphLayout)
   const layoutSpacing = useOntologyStore((s) => s.layoutSpacing)
   const setLayoutSpacing = useOntologyStore((s) => s.setLayoutSpacing)
@@ -993,7 +997,7 @@ export default function ClassesPage() {
         </div>
       ) : (
         <ReactFlowProvider>
-          <GraphView showEdgeLabels={showEdgeLabels} setShowEdgeLabels={setShowEdgeLabels} showGrid={showGrid} setShowGrid={setShowGrid} showMiniMap={showMiniMap} setShowMiniMap={setShowMiniMap} onNodeDoubleClick={(nodeId) => { setEditingClassId(nodeId); setEditDialogOpen(true) }} onCreateClass={(x, y) => { setNewClassPosition({ x, y }); setCreateDialogOpen(true) }} layoutTrigger={layoutTrigger} setLayoutTrigger={setLayoutTrigger} layoutSpacing={layoutSpacing} setLayoutSpacing={setLayoutSpacing} onViewDetail={(nodeId) => { selectClass(nodeId); setDetailClassId(nodeId) }} onCloseDetail={() => setDetailClassId(null)} exploreMode={exploreMode} setExploreMode={setExploreMode} edgeAnimation={edgeAnimation} onEdgeAnimationChange={setEdgeAnimation} />
+          <GraphView showEdgeLabels={showEdgeLabels} setShowEdgeLabels={setShowEdgeLabels} showGrid={showGrid} setShowGrid={setShowGrid} showMiniMap={showMiniMap} setShowMiniMap={setShowMiniMap} onNodeDoubleClick={(nodeId) => { setEditingClassId(nodeId); setEditDialogOpen(true) }} onCreateClass={(x, y) => { setNewClassPosition({ x, y }); setCreateDialogOpen(true) }} layoutTrigger={layoutTrigger} setLayoutTrigger={setLayoutTrigger} layoutDirection={layoutDirection} onLayoutDirectionChange={setLayoutDirection} layoutSpacing={layoutSpacing} setLayoutSpacing={setLayoutSpacing} onViewDetail={(nodeId) => { selectClass(nodeId); setDetailClassId(nodeId) }} onCloseDetail={() => setDetailClassId(null)} exploreMode={exploreMode} setExploreMode={setExploreMode} edgeAnimation={edgeAnimation} onEdgeAnimationChange={setEdgeAnimation} />
         </ReactFlowProvider>
       )}
 

@@ -6,6 +6,7 @@ export interface LayoutEngineOptions {
   nodeWidth: number
   nodeHeight: number
   spacing: number
+  rankdir?: 'TB' | 'LR'
 }
 
 export function computeLayeredLayout(

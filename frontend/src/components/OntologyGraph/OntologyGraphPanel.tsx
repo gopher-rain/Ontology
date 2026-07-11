@@ -2,7 +2,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Checkbox } from '@/components/ui/checkbox'
-import { GitGraph, Grid3X3, Settings } from 'lucide-react'
+import { GitGraph, Grid3X3, Settings, ArrowDown, ArrowRight } from 'lucide-react'
 
 function EdgeShapePreview({ shape, active }: { shape: string; active: boolean }) {
   const color = active ? '#a78bfa' : '#71717a'
@@ -25,6 +25,8 @@ export interface OntologyGraphPanelProps {
   onOpenChange: (open: boolean) => void
   layout: 'force' | 'layered'
   onLayoutChange: (layout: 'force' | 'layered') => void
+  layoutDirection?: 'TB' | 'LR'
+  onLayoutDirectionChange?: (dir: 'TB' | 'LR') => void
   spacing: number
   onSpacingChange: (spacing: number) => void
   onSpacingCommit?: (spacing: number) => void
@@ -46,6 +48,8 @@ export function OntologyGraphPanel({
   onOpenChange,
   layout,
   onLayoutChange,
+  layoutDirection,
+  onLayoutDirectionChange,
   spacing,
   onSpacingChange,
   onSpacingCommit,
@@ -100,6 +104,27 @@ export function OntologyGraphPanel({
               </ToggleGroupItem>
             </ToggleGroup>
           </div>
+
+          {layout === 'layered' && layoutDirection && onLayoutDirectionChange && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-zinc-400">方向</p>
+              <ToggleGroup
+                type="single"
+                value={layoutDirection}
+                onValueChange={(v) => { if (v && v !== layoutDirection) onLayoutDirectionChange(v as 'TB' | 'LR') }}
+                className="w-full justify-start"
+              >
+                <ToggleGroupItem value="TB" aria-label="Top to Bottom" className="flex-1 gap-1.5 text-xs cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+                  <ArrowDown className="h-3.5 w-3.5" />
+                  上下
+                </ToggleGroupItem>
+                <ToggleGroupItem value="LR" aria-label="Left to Right" className="flex-1 gap-1.5 text-xs cursor-pointer data-[state=on]:bg-accent-purple/20 data-[state=on]:text-accent-purple data-[state=on]:border-accent-purple/30">
+                  <ArrowRight className="h-3.5 w-3.5" />
+                  左右
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          )}
 
           <div className="space-y-2">
             <p className="text-xs font-medium text-zinc-400">间距</p>

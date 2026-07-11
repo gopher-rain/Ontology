@@ -61,6 +61,7 @@ export interface OntologyGraphProps {
   layout: 'force' | 'layered'
   layoutSpacing: number
   layoutTrigger: number
+  layoutDirection?: 'TB' | 'LR'
   nodeDimensions: { width: number; height: number }
 
   // 显示
@@ -92,6 +93,8 @@ export interface OntologyGraphProps {
 
   // 布局回调
   onLayoutChange?: (layout: 'force' | 'layered') => void
+  layoutDirection?: 'TB' | 'LR'
+  onLayoutDirectionChange?: (dir: 'TB' | 'LR') => void
   onLayoutSpacingChange?: (spacing: number) => void
   onLayoutSpacingCommit?: (spacing: number) => void
 }
@@ -106,6 +109,7 @@ const GraphCanvas = memo(function GraphCanvas({
   layout,
   layoutSpacing,
   layoutTrigger,
+  layoutDirection = 'TB',
   nodeDimensions,
   showEdgeLabels,
   showGrid,
@@ -149,10 +153,33 @@ const GraphCanvas = memo(function GraphCanvas({
       return
     }
 
+    // 非布局变更（如新增节点）：保留已有节点位置，仅对新节点使用 pending 或默认坐标
+    if (!layoutChanged) {
+      const saved = positionPersistence?.saved || {}
+      const pending = positionPersistence?.pending || {}
+      const newNodes = nodes.filter((n) => !saved[n.id] && !pending[n.id])
+      if (newNodes.length > 0 || Object.keys(pending).length > 0) {
+        const centerX = 400
+        const centerY = 200
+        const newPositions = { ...saved }
+        newNodes.forEach((n, i) => {
+          newPositions[n.id] = { x: centerX + i * 200, y: centerY + i * 80 }
+        })
+        // pending 位置（右键创建）优先
+        Object.assign(newPositions, pending)
+        setDraggedPositions(new Map(Object.entries(newPositions)))
+        if (positionPersistence?.onPersist) {
+          positionPersistence.onPersist(newPositions)
+        }
+        return
+      }
+    }
+
     const options: LayoutEngineOptions = {
       nodeWidth: nodeDimensions.width,
       nodeHeight: nodeDimensions.height,
       spacing: layoutSpacing,
+      rankdir: layoutDirection,
     }
 
     const pos =
@@ -264,6 +291,7 @@ export function OntologyGraph({
   layout,
   layoutSpacing,
   layoutTrigger,
+  layoutDirection = 'TB',
   nodeDimensions,
   showEdgeLabels,
   showGrid,
@@ -275,6 +303,7 @@ export function OntologyGraph({
   focusNodeId,
   extraPanelControls,
   onLayoutChange,
+  onLayoutDirectionChange,
   onLayoutSpacingChange,
   onLayoutSpacingCommit,
   edgeShape,
@@ -329,6 +358,8 @@ export function OntologyGraph({
         onOpenChange={setPanelOpen}
         layout={layout}
         onLayoutChange={onLayoutChange ?? (() => {})}
+        layoutDirection={layoutDirection}
+        onLayoutDirectionChange={onLayoutDirectionChange}
         spacing={layoutSpacing}
         onSpacingChange={onLayoutSpacingChange ?? (() => {})}
         onSpacingCommit={onLayoutSpacingCommit}

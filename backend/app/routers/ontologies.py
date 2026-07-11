@@ -3,12 +3,12 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from uuid import UUID
 from app.database import get_db
 from app.models.ontology import Ontology, Instance
 from app.schemas.ontology import OntologyCreate, OntologyUpdate, OntologyResponse
 from app.services.owl_export import export_turtle
 from app.services.owl_import import import_turtle
+from app.services.utils import _load_ontology
 
 router = APIRouter(prefix="/api/v1/ontologies", tags=["ontologies"])
 
@@ -18,14 +18,11 @@ router = APIRouter(prefix="/api/v1/ontologies", tags=["ontologies"])
 # ============================================
 
 @router.get("/{ontology_id}/export")
-async def export_ontology(ontology_id: UUID, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Ontology).where(Ontology.id == ontology_id))
-    ontology = result.scalar_one_or_none()
-    if not ontology:
-        raise HTTPException(status_code=404, detail="本体不存在")
+async def export_ontology(ontology_id: str, db: AsyncSession = Depends(get_db)):
+    ontology = await _load_ontology(ontology_id, db)
 
     inst_result = await db.execute(
-        select(Instance).where(Instance.ontology_id == ontology_id).order_by(Instance.name)
+        select(Instance).where(Instance.ontology_id == ontology.id).order_by(Instance.name)
     )
     instances = inst_result.scalars().all()
 
@@ -94,12 +91,8 @@ async def list_ontologies(db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/{ontology_id}", response_model=OntologyResponse)
-async def get_ontology(ontology_id: UUID, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Ontology).where(Ontology.id == ontology_id))
-    ontology = result.scalar_one_or_none()
-    if not ontology:
-        raise HTTPException(status_code=404, detail="本体不存在")
-    return ontology
+async def get_ontology(ontology_id: str, db: AsyncSession = Depends(get_db)):
+    return await _load_ontology(ontology_id, db)
 
 
 @router.post("", response_model=OntologyResponse, status_code=201)
@@ -112,11 +105,8 @@ async def create_ontology(body: OntologyCreate, db: AsyncSession = Depends(get_d
 
 
 @router.put("/{ontology_id}", response_model=OntologyResponse)
-async def update_ontology(ontology_id: UUID, body: OntologyUpdate, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Ontology).where(Ontology.id == ontology_id))
-    ontology = result.scalar_one_or_none()
-    if not ontology:
-        raise HTTPException(status_code=404, detail="本体不存在")
+async def update_ontology(ontology_id: str, body: OntologyUpdate, db: AsyncSession = Depends(get_db)):
+    ontology = await _load_ontology(ontology_id, db)
     for key, val in body.model_dump(exclude_unset=True).items():
         setattr(ontology, key, val)
     await db.commit()
@@ -125,10 +115,7 @@ async def update_ontology(ontology_id: UUID, body: OntologyUpdate, db: AsyncSess
 
 
 @router.delete("/{ontology_id}", status_code=204)
-async def delete_ontology(ontology_id: UUID, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Ontology).where(Ontology.id == ontology_id))
-    ontology = result.scalar_one_or_none()
-    if not ontology:
-        raise HTTPException(status_code=404, detail="本体不存在")
+async def delete_ontology(ontology_id: str, db: AsyncSession = Depends(get_db)):
+    ontology = await _load_ontology(ontology_id, db)
     await db.delete(ontology)
     await db.commit()

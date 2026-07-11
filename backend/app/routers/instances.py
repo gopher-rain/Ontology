@@ -5,20 +5,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.ontology import Instance, Ontology
 from app.schemas.ontology import InstanceCreate, InstanceUpdate, InstanceResponse
+from app.services.utils import _load_ontology
 
 router = APIRouter(prefix="/api/v1/instances", tags=["instances"])
 
 
-async def _get_ontology(ontology_id: UUID, db: AsyncSession):
-    result = await db.execute(select(Ontology).where(Ontology.id == ontology_id))
-    ontology = result.scalar_one_or_none()
-    if not ontology:
-        raise HTTPException(status_code=404, detail="本体不存在")
-    return ontology
+async def _get_ontology(ontology_id: str, db: AsyncSession):
+    return await _load_ontology(ontology_id, db)
 
 
 @router.get("/by-ontology/{ontology_id}", response_model=list[InstanceResponse])
-async def list_instances(ontology_id: UUID, db: AsyncSession = Depends(get_db)):
+async def list_instances(ontology_id: str, db: AsyncSession = Depends(get_db)):
     await _get_ontology(ontology_id, db)
     result = await db.execute(
         select(Instance).where(Instance.ontology_id == ontology_id).order_by(Instance.name)
@@ -36,7 +33,7 @@ async def get_instance(instance_id: UUID, db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/by-ontology/{ontology_id}", response_model=InstanceResponse, status_code=201)
-async def create_instance(ontology_id: UUID, body: InstanceCreate, db: AsyncSession = Depends(get_db)):
+async def create_instance(ontology_id: str, body: InstanceCreate, db: AsyncSession = Depends(get_db)):
     await _get_ontology(ontology_id, db)
     instance = Instance(ontology_id=ontology_id, **body.model_dump())
     db.add(instance)

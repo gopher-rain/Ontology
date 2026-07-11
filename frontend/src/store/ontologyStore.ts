@@ -63,6 +63,7 @@ interface OntologyStore {
 
   // 视图态
   classGraphLayout: 'force' | 'layered'
+  layoutDirection: 'TB' | 'LR'
   classGraphExploreMode: boolean
   setClassGraphExploreMode: (mode: boolean) => void
   classSearchQuery: string
@@ -118,6 +119,7 @@ interface OntologyStore {
   // Actions
   selectOntology: (id: string) => void
   setClassGraphLayout: (layout: 'force' | 'layered') => void
+  setLayoutDirection: (dir: 'TB' | 'LR') => void
   setLayoutSpacing: (spacing: number) => void
   setClassSearchQuery: (query: string) => void
   setInstanceSearchQuery: (query: string) => void
@@ -182,6 +184,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   selectedInstanceId: null,
 
   classGraphLayout: 'layered',
+  layoutDirection: 'TB' as 'TB' | 'LR',
   classGraphExploreMode: true,
   classSearchQuery: '',
   classViewMode: 'graph',
@@ -257,6 +260,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
 
   // 从 API 加载本体完整数据
   selectOntologyFromApi: async (id: string) => {
+    const prevId = get().currentOntologyId
     set({ dataLoading: true })
     try {
       const [ontoResp, instResp] = await Promise.all([
@@ -291,6 +295,9 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
       const currentGS = get().graphState[id]
       const mergedGS = currentGS || graphStateFromApi
 
+      // 同本体切换（如页面间导航）保留选中状态；跨本体切换才重置
+      const isSameOntology = prevId === id
+
       set({
         currentOntologyId: id,
         classes: (def.classes ?? []) as OntologyClass[],
@@ -300,9 +307,24 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
         actionTypes: (def.actionTypes ?? []) as ActionType[],
         instances,
         graphState: mergedGS ? { ...get().graphState, [id]: mergedGS } : get().graphState,
-        selectedClassId: null,
-        selectedInstanceId: null,
-        instanceFilters: {
+        // 同本体切换保留选中状态
+        selectedClassId: isSameOntology ? get().selectedClassId : null,
+        selectedInstanceId: isSameOntology ? get().selectedInstanceId : null,
+        classGraphExploreMode: isSameOntology ? get().classGraphExploreMode : false,
+        classSearchQuery: isSameOntology ? get().classSearchQuery : '',
+        instanceSearchQuery: isSameOntology ? get().instanceSearchQuery : '',
+        relationSearchQuery: isSameOntology ? get().relationSearchQuery : '',
+        propertySearchQuery: isSameOntology ? get().propertySearchQuery : '',
+        instanceClassFilter: isSameOntology ? get().instanceClassFilter : 'all',
+        relationClassFilter: isSameOntology ? get().relationClassFilter : 'all',
+        propertyClassFilter: isSameOntology ? get().propertyClassFilter : 'all',
+        reasoningRunning: isSameOntology ? get().reasoningRunning : false,
+        reasoningResult: isSameOntology ? get().reasoningResult : null,
+        pendingNodePositions: isSameOntology ? get().pendingNodePositions : null,
+        pendingEdgeHandles: isSameOntology ? get().pendingEdgeHandles : null,
+        pendingLabelOffsets: isSameOntology ? get().pendingLabelOffsets : null,
+        isDirty: isSameOntology ? get().isDirty : false,
+        instanceFilters: isSameOntology ? get().instanceFilters : {
           search: '',
           classIds: [],
           status: 'all',
@@ -397,6 +419,7 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   },
 
   setClassGraphLayout: (layout) => set({ classGraphLayout: layout, isDirty: true }),
+  setLayoutDirection: (dir) => set({ layoutDirection: dir, isDirty: true }),
 
   setClassGraphExploreMode: (mode) => set({ classGraphExploreMode: mode }),
 

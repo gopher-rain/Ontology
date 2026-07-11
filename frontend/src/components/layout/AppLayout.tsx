@@ -5,13 +5,10 @@ import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { DataLoading } from '@/components/DataLoading'
-import { useOntologyStore } from '@/store/ontologyStore'
 
 export function AppLayout() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  const dataLoading = useOntologyStore((s) => s.dataLoading)
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -33,7 +30,7 @@ export function AppLayout() {
             <TopBar />
             <main className="flex-1 overflow-hidden">
               <ErrorBoundary>
-                {dataLoading ? <DataLoading /> : <Outlet />}
+                <Outlet />
               </ErrorBoundary>
             </main>
           </div>

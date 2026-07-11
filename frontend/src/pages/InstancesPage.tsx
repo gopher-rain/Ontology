@@ -980,7 +980,7 @@ export default function InstancesPage() {
                     onClick={() => handleEdgeContextMenuAction()}
                   >
                     <Info className="h-3.5 w-3.5" />
-                    查看关系详情
+                    查看
                   </button>
                 ) : selectedInstance ? (
                   <>
@@ -989,21 +989,21 @@ export default function InstancesPage() {
                       onClick={() => handleContextMenuAction('view')}
                     >
                       <Info className="h-3.5 w-3.5" />
-                      查看详情
+                      查看
                     </button>
                     <button
                       className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
                       onClick={() => handleContextMenuAction('edit')}
                     >
                       <Pencil className="h-3.5 w-3.5" />
-                      编辑实例
+                      编辑
                     </button>
                     <button
                       className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-accent-red hover:bg-zinc-700"
                       onClick={() => handleContextMenuAction('delete')}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      删除实例
+                      删除
                     </button>
                   </>
                 ) : null}
