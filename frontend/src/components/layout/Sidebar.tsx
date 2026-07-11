@@ -84,11 +84,10 @@ export function AppSidebar() {
     {
       title: 'Tools',
       items: [
-        { title: 'Global Search', url: '#', icon: Search, disabled: true },
+        { title: 'Global Search', url: `/ontologies/${id}/search`, icon: Search },
         { title: 'SPARQL Query', url: `/ontologies/${id}/sparql`, icon: Search },
         { title: 'Reasoning', url: `/ontologies/${id}/reasoning`, icon: Brain },
-        { title: 'Reasoning Graph', url: '#', icon: Layers, disabled: true },
-        { title: 'Validation', url: '#', icon: CheckCircle, disabled: true },
+        { title: 'Validation', url: `/ontologies/${id}/validation`, icon: CheckCircle },
         { title: 'Version History', url: '#', icon: List, disabled: true },
       ],
     },

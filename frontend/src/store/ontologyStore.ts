@@ -106,6 +106,8 @@ interface OntologyStore {
   triggerReasoning: () => void
   reasoningRunning: boolean
   setReasoningRunning: (running: boolean) => void
+  validationTrigger: number
+  triggerValidation: () => void
 
   // API 操作
   loadOntologies: () => Promise<void>
@@ -221,6 +223,8 @@ export const useOntologyStore = create<OntologyStore>((set, get) => ({
   triggerReasoning: () => set((s) => ({ reasoningTrigger: s.reasoningTrigger + 1 })),
   reasoningRunning: false,
   setReasoningRunning: (running) => set({ reasoningRunning: running }),
+  validationTrigger: 0,
+  triggerValidation: () => set((s) => ({ validationTrigger: s.validationTrigger + 1 })),
 
   // 从 API 加载本体列表
   loadOntologies: async () => {

@@ -1,4 +1,4 @@
-import { useLocation, useParams } from 'react-router-dom'
+import { useLocation, useParams, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import {
@@ -9,7 +9,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { useOntologyStore } from '@/store/ontologyStore'
-import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X, Download, Zap, Brain } from 'lucide-react'
+import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X, Download, Zap, Brain, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -29,12 +29,15 @@ const breadcrumbLabels: Record<string, string> = {
   topology: 'Topology',
   'page-configs': 'Page Configs',
   sparql: 'SPARQL',
+  search: 'Global Search',
+  validation: 'Validation',
   reasoning: 'Reasoning',
 }
 
 export function TopBar() {
   const location = useLocation()
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const currentOntology = useOntologyStore((s) =>
     s.ontologies.find((o) => o.id === id)
   )
@@ -59,6 +62,8 @@ export function TopBar() {
   const triggerReasoning = useOntologyStore((s) => s.triggerReasoning)
   const reasoningRunning = useOntologyStore((s) => s.reasoningRunning)
   const setReasoningRunning = useOntologyStore((s) => s.setReasoningRunning)
+  const isValidationPage = location.pathname.includes('/validation')
+  const triggerValidation = useOntologyStore((s) => s.triggerValidation)
 
   const segments = location.pathname.split('/').filter(Boolean).filter(s => s !== 'ontologies' && s !== 'list')
   const isClassesPage = location.pathname.includes('/classes')
@@ -458,6 +463,20 @@ export function TopBar() {
             </Button>
           </div>
         )}
+        {isValidationPage && id && (
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              className="h-8 gap-1.5 text-xs bg-accent-green hover:bg-accent-green/90"
+              onClick={() => triggerValidation()}>
+              <Shield className="h-3.5 w-3.5" />
+              启动校验
+            </Button>
+          </div>
+        )}
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-text-secondary hover:text-text-primary" onClick={() => id && navigate(`/ontologies/${id}/search`)} title="全局搜索 (Cmd+K)">
+          <Search className="h-4 w-4" />
+        </Button>
         <Button variant="ghost" size="icon" className="h-8 w-8 text-text-secondary hover:text-text-primary">
           <Bell className="h-4 w-4" />
         </Button>

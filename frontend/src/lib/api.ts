@@ -1,4 +1,4 @@
-const BASE = "http://localhost:8000/api/v1"
+const BASE = "http://localhost:8090/api/v1"
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${url}`, {

@@ -12,12 +12,12 @@ import { Input } from '@/components/ui/input'
 import { getIconComponentByName } from '@/lib/icon-utils'
 import {
   Brain, Loader2, AlertCircle, AlertTriangle, ArrowRight,
-  GitBranch, Link2, User, Search, Zap, Info, Shield,
+  GitBranch, User, Search, Zap, Info,
   Target, Route, Sparkles, Play, CheckCircle2, Heart, Hash,
   Filter, ChevronRight, ChevronDown, X, Box
 } from 'lucide-react'
 
-const BASE = "http://localhost:8000/api/v1"
+const BASE = "http://localhost:8090/api/v1"
 
 // ====== Types ======
 
@@ -106,16 +106,11 @@ function StatBadge({ label, value, color }: { label: string; value: number; colo
   )
 }
 
-function IssueBadge({ level }: { level: string }) {
-  const cls = level === 'error' ? 'border-accent-red/30 bg-accent-red/10 text-accent-red' : 'border-accent-yellow/30 bg-accent-yellow/10 text-accent-yellow'
-  return <Badge variant="outline" className={`text-[9px] ${cls}`}>{level === 'error' ? '错误' : '警告'}</Badge>
-}
-
 // ====== Main Page ======
 
 export default function ReasoningPage() {
   const { id } = useParams<{ id: string }>()
-  const [mainTab, setMainTab] = useState('diagnosis')
+  const [mainTab, setMainTab] = useState('class')
   const reasoner = useOntologyStore((s) => s.reasoningReasoner)
   const reasoningTrigger = useOntologyStore((s) => s.reasoningTrigger)
   const setReasoningRunning = useOntologyStore((s) => s.setReasoningRunning)
@@ -128,10 +123,21 @@ export default function ReasoningPage() {
   const selectOntologyFromApi = useOntologyStore((s) => s.selectOntologyFromApi)
   useEffect(() => { if (id) selectOntologyFromApi(id) }, [id, selectOntologyFromApi])
 
-  // Tab 1: 诊断
-  const [selectedIssue, setSelectedIssue] = useState<number | null>(null)
+  useEffect(() => { if (id && reasoningTrigger > 0) { setReasoningRunning(true); handleRun() } }, [reasoningTrigger])
+  useEffect(() => { if (!reasoningRunning) { setResult(null); setError(null) } }, [reasoningRunning])
 
-  // Tab 2: 类推理
+  const handleRun = useCallback(async () => {
+    if (!id) return
+    setLoading(true); setError(null)
+    try {
+      const res = await fetch(`${BASE}/reasoning/run`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ontology_id: id, reasoner }) })
+      if (!res.ok) throw new Error(await res.text())
+      setResult(await res.json())
+    } catch (err: any) { setError(err.message || '推理失败') }
+    finally { setLoading(false) }
+  }, [id, reasoner])
+
+  // Tab 1: 类推理
   const [classSearch, setClassSearch] = useState('')
   const [collapsedClasses, setCollapsedClasses] = useState<Set<string>>(new Set())
   const [selectedClass, setSelectedClass] = useState<string | null>(null)
@@ -173,19 +179,11 @@ export default function ReasoningPage() {
 
   // ====== API Calls ======
 
-  useEffect(() => { if (id && reasoningTrigger > 0) { setReasoningRunning(true); handleRun() } }, [reasoningTrigger])
-  useEffect(() => { if (!reasoningRunning) { setResult(null); setError(null) } }, [reasoningRunning])
-
-  const handleRun = useCallback(async () => {
-    if (!id) return
-    setLoading(true); setError(null)
-    try {
-      const res = await fetch(`${BASE}/reasoning/run`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ontology_id: id, reasoner }) })
-      if (!res.ok) throw new Error(await res.text())
-      setResult(await res.json())
-    } catch (err: any) { setError(err.message || '推理失败') }
-    finally { setLoading(false) }
-  }, [id, reasoner])
+  useEffect(() => {
+    if (reasoningResult) { setResult(reasoningResult); setLoading(false) }
+    else if (reasoningRunning) { setLoading(true); setError(null) }
+    else { setResult(null); setError(null) }
+  }, [reasoningResult, reasoningRunning])
 
   const handleClassAnalysis = useCallback(async (classId: string) => {
     if (!id) return
@@ -445,10 +443,10 @@ export default function ReasoningPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { icon: Shield, title: '本体诊断', desc: '一致性检查、等价检测、互斥冲突、孤立类识别', color: '#f44747' },
                 { icon: GitBranch, title: '类推理', desc: '继承链推导、属性继承、隐式关系发现、影响分析', color: '#c586c0' },
                 { icon: User, title: '实例推理', desc: '类型推断、属性画像、关系网络、关系链', color: '#569cd6' },
                 { icon: Route, title: '交互探索', desc: '实体间路径搜索、假设推理', color: '#4ec9b0' },
+                { icon: Target, title: '规则推理', desc: '推理规则评估、实例命中检测', color: '#a855f7' },
               ].map((item) => (
                 <div key={item.title} className="group flex items-start gap-3 rounded-lg border border-border bg-bg-secondary p-4 transition-colors hover:border-border cursor-default">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${item.color}14` }}>
@@ -470,7 +468,6 @@ export default function ReasoningPage() {
         <Tabs value={mainTab} onValueChange={setMainTab} className="flex flex-col flex-1 min-h-0 gap-0">
           <div className="border-b border-border bg-bg-secondary px-4 py-0">
             <TabsList className="bg-transparent border-0 p-0 gap-0 h-auto min-h-[44px]">
-              <TabsTrigger value="diagnosis" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-red rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><Shield className="h-3.5 w-3.5" />本体诊断</TabsTrigger>
               <TabsTrigger value="class" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-purple rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><GitBranch className="h-3.5 w-3.5" />类推理</TabsTrigger>
               <TabsTrigger value="instance" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-blue rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><User className="h-3.5 w-3.5" />实例推理</TabsTrigger>
               <TabsTrigger value="explore" className="data-[state=active]:bg-bg-primary data-[state=active]:border-b-[3px] data-[state=active]:border-accent-green rounded-none border-0 text-[12px] text-text-muted data-[state=active]:text-text-primary py-3 px-5 h-auto gap-2"><Route className="h-3.5 w-3.5" />交互探索</TabsTrigger>
@@ -478,63 +475,7 @@ export default function ReasoningPage() {
             </TabsList>
           </div>
 
-          {/* ====== Tab 1: 本体诊断 ====== */}
-          <TabsContent value="diagnosis" className="flex-1 min-h-0 m-0 p-0">
-            <div className="flex h-full">
-              <div className="w-[320px] shrink-0 border-r border-border">
-                <div className="px-3 py-2 border-b border-border bg-bg-secondary">
-                  <span className="text-[11px] font-semibold text-text-primary">问题列表</span>
-                  <span className="text-[10px] text-text-muted ml-2">({result.issues.length})</span>
-                </div>
-                <ScrollArea className="h-[calc(100%-33px)]">
-                  {result.issues.length === 0 ? (
-                    <div className="flex flex-col items-center py-10">
-                      <CheckCircle2 className="h-8 w-8 text-accent-green mb-2" />
-                      <p className="text-[11px] text-accent-green">本体健康，无问题</p>
-                    </div>
-                  ) : (
-                    result.issues.map((issue, i) => (
-                      <div key={i} onClick={() => setSelectedIssue(i)}
-                        className={`cursor-pointer border-b border-border px-3 py-2 transition-colors ${selectedIssue === i ? 'bg-accent-blue/10' : 'hover:bg-bg-secondary'}`}>
-                        <div className="flex items-center gap-2">
-                          {issue.level === 'error' ? <AlertCircle className="h-3 w-3 text-accent-red shrink-0" /> : <AlertTriangle className="h-3 w-3 text-accent-yellow shrink-0" />}
-                          <IssueBadge level={issue.level} />
-                          <span className="text-[10px] text-text-muted">{issue.type}</span>
-                        </div>
-                        <p className="text-[11px] text-text-primary mt-1 line-clamp-2">{issue.message}</p>
-                      </div>
-                    ))
-                  )}
-                </ScrollArea>
-              </div>
-              <div className="flex-1 p-4">
-                {selectedIssue !== null && result.issues[selectedIssue] ? (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      {result.issues[selectedIssue].level === 'error' ? <AlertCircle className="h-5 w-5 text-accent-red" /> : <AlertTriangle className="h-5 w-5 text-accent-yellow" />}
-                      <h3 className="text-sm font-semibold text-text-primary">{result.issues[selectedIssue].type}</h3>
-                      <IssueBadge level={result.issues[selectedIssue].level} />
-                    </div>
-                    <Card className="bg-bg-secondary border-border">
-                      <CardContent className="p-4">
-                        <p className="text-sm text-text-primary">{result.issues[selectedIssue].message}</p>
-                      </CardContent>
-                    </Card>
-                    <div className="text-[10px] text-text-muted">
-                      {result.issues[selectedIssue].level === 'error' ? '建议修复以消除逻辑矛盾' : '此问题不影响本体一致性，但建议关注'}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-full">
-                    <Shield className="h-10 w-10 text-text-muted mb-3 opacity-30" />
-                    <p className="text-[12px] text-text-muted">选择左侧问题查看详情</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* ====== Tab 2: 类推理 ====== */}
+          {/* ====== Tab 1: 类推理 ====== */}
           <TabsContent value="class" className="flex-1 min-h-0 m-0 p-0">
             <div className="flex h-full">
               <div className="w-[260px] shrink-0 border-r border-border bg-bg-secondary flex flex-col min-h-0">

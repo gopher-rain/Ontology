@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine
 from app.models.ontology import Base
-from app.routers import ontologies, instances, sparql, reasoning
+from app.routers import ontologies, instances, sparql, reasoning, validation
 
 
 @asynccontextmanager
@@ -34,6 +34,7 @@ app.include_router(ontologies.router)
 app.include_router(instances.router)
 app.include_router(sparql.router)
 app.include_router(reasoning.router)
+app.include_router(validation.router)
 
 
 @app.get("/api/health")

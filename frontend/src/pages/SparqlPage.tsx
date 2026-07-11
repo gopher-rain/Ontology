@@ -91,7 +91,7 @@ function CellValue({ value, type, ontologyId }: { value: string; type: string; o
   const cacheRef = useRef<Record<string, DescribeResult>>({})
 
   const display = type === 'uri' ? shortUri(value) : value
-  const color = type === 'uri' ? 'text-[#c586c0]' : type === 'literal' ? 'text-[#6a9955]' : 'text-text-secondary'
+  const color = type === 'uri' ? 'text-accent-purple' : type === 'literal' ? 'text-accent-green' : 'text-text-secondary'
 
   const handleEnter = () => {
     setShow(true)
@@ -126,72 +126,72 @@ function CellValue({ value, type, ontologyId }: { value: string; type: string; o
     <span className="relative cursor-default font-mono" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
       <span className={color}>{display}</span>
       {show && (
-        <div className="absolute bottom-full left-0 mb-1 z-50 min-w-[280px] max-w-[450px] rounded border border-[#3c3c3c] bg-[#252526] shadow-xl">
+        <div className="absolute bottom-full left-0 mb-1 z-50 min-w-[280px] max-w-[450px] rounded border border-border bg-bg-secondary shadow-xl">
           {/* 头部 */}
-          <div className="flex items-center gap-2 px-3 py-2 border-b border-[#3c3c3c]">
-            <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${type === 'uri' ? 'bg-[#c586c0]/20 text-[#c586c0]' : type === 'literal' ? 'bg-[#6a9955]/20 text-[#6a9955]' : 'bg-bg-tertiary text-text-muted'}`}>
+          <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
+            <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${type === 'uri' ? 'bg-accent-purple/20 text-accent-purple' : type === 'literal' ? 'bg-accent-green/20 text-accent-green' : 'bg-bg-tertiary text-text-muted'}`}>
               {typeLabel(type)}
             </span>
             {detail && detail.type.filter(t => !t.startsWith('rdf:')).map(t => (
-              <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-[#569cd6]/20 text-[#569cd6]">{t}</span>
+              <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-accent-blue/20 text-accent-blue">{t}</span>
             ))}
             <span className="flex-1" />
-            {loading && <Loader2 className="h-3 w-3 text-[#808080] animate-spin" />}
+            {loading && <Loader2 className="h-3 w-3 text-text-muted animate-spin" />}
           </div>
           {/* 内容 */}
           <div className="px-3 py-2 space-y-2 max-h-[320px] overflow-y-auto">
-            <p className="text-[11px] text-[#cccccc] font-mono break-all leading-relaxed">{value}</p>
+            <p className="text-[11px] text-text-primary font-mono break-all leading-relaxed">{value}</p>
             {detail && (
               <>
-                {detail.label && <p className="text-[12px] text-[#d4d4d4] font-semibold">{detail.label}</p>}
-                {detail.comment && <p className="text-[11px] text-[#808080] leading-relaxed">{detail.comment}</p>}
+                {detail.label && <p className="text-[12px] text-text-primary font-semibold">{detail.label}</p>}
+                {detail.comment && <p className="text-[11px] text-text-muted leading-relaxed">{detail.comment}</p>}
                 {detail.classes && detail.classes.length > 0 && (
-                  <div className="text-[11px] text-[#808080]">
+                  <div className="text-[11px] text-text-muted">
                     所属类: {detail.classes.map(c => c.label || c.uri).join(', ')}
                   </div>
                 )}
                 {detail.properties.length > 0 && (
                   <div className="space-y-0.5">
-                    <div className="text-[10px] text-[#808080] uppercase tracking-wider">属性</div>
+                    <div className="text-[10px] text-text-muted uppercase tracking-wider">属性</div>
                     {detail.properties.map((p, i) => (
                       <div key={i} className="flex gap-2 text-[11px]">
-                        <span className="text-[#9cdcfe] shrink-0">{p.property}</span>
-                        <span className="text-[#ce9178] truncate">{p.value}</span>
+                        <span className="text-accent-blue shrink-0">{p.property}</span>
+                        <span className="text-text-secondary truncate">{p.value}</span>
                       </div>
                     ))}
                   </div>
                 )}
                 {detail.relations.length > 0 && (
                   <div className="space-y-0.5">
-                    <div className="text-[10px] text-[#808080] uppercase tracking-wider">关系</div>
+                    <div className="text-[10px] text-text-muted uppercase tracking-wider">关系</div>
                     {detail.relations.map((r, i) => (
                       <div key={i} className="flex gap-2 text-[11px]">
-                        <span className="text-[#9cdcfe] shrink-0">{r.property}</span>
-                        <span className="text-[#4ec9b0]">→</span>
-                        <span className="text-[#c586c0] truncate">{r.targetLabel || r.target}</span>
+                        <span className="text-accent-blue shrink-0">{r.property}</span>
+                        <span className="text-accent-green">→</span>
+                        <span className="text-accent-purple truncate">{r.targetLabel || r.target}</span>
                       </div>
                     ))}
                   </div>
                 )}
                 {detail.parents && detail.parents.length > 0 && (
-                  <div className="text-[11px]"><span className="text-[#808080]">父类: </span>{detail.parents.map(p => p.label).join(', ')}</div>
+                  <div className="text-[11px]"><span className="text-text-muted">父类: </span>{detail.parents.map(p => p.label).join(', ')}</div>
                 )}
                 {detail.children && detail.children.length > 0 && (
-                  <div className="text-[11px]"><span className="text-[#808080]">子类: </span>{detail.children.map(c => c.label).join(', ')}</div>
+                  <div className="text-[11px]"><span className="text-text-muted">子类: </span>{detail.children.map(c => c.label).join(', ')}</div>
                 )}
                 {detail.instanceCount != null && (
-                  <div className="text-[11px]"><span className="text-[#808080]">实例数: </span><span className="text-[#d4d4d4]">{detail.instanceCount}</span></div>
+                  <div className="text-[11px]"><span className="text-text-muted">实例数: </span><span className="text-text-primary">{detail.instanceCount}</span></div>
                 )}
                 {detail.domains && detail.domains.length > 0 && (
-                  <div className="text-[11px]"><span className="text-[#808080]">Domain: </span>{detail.domains.map(d => d.label).join(', ')}</div>
+                  <div className="text-[11px]"><span className="text-text-muted">Domain: </span>{detail.domains.map(d => d.label).join(', ')}</div>
                 )}
                 {detail.ranges && detail.ranges.length > 0 && (
-                  <div className="text-[11px]"><span className="text-[#808080]">Range: </span>{detail.ranges.map(r => r.label).join(', ')}</div>
+                  <div className="text-[11px]"><span className="text-text-muted">Range: </span>{detail.ranges.map(r => r.label).join(', ')}</div>
                 )}
               </>
             )}
             {!detail && !loading && (
-              <p className="text-[11px] text-[#808080] italic">No details available</p>
+              <p className="text-[11px] text-text-muted italic">No details available</p>
             )}
           </div>
         </div>
@@ -200,48 +200,48 @@ function CellValue({ value, type, ontologyId }: { value: string; type: string; o
   )
 }
 
-// 结果表格：模仿 Protege 风格
+// 结果表格
 function SelectResults({ result, ontologyId }: { result: SparqlResult; ontologyId: string }) {
   if (result.type !== 'select' || !result.variables) return null
   const { variables, results: rows } = result
   const data = rows || []
 
   return (
-    <div className="overflow-hidden border border-[#3c3c3c] bg-[#1e1e1e]">
+    <div className="overflow-hidden rounded-lg border border-border bg-bg-secondary">
       {/* 工具栏 */}
-      <div className="flex items-center justify-between bg-[#2d2d2d] px-3 py-1.5 border-b border-[#3c3c3c]">
+      <div className="flex items-center justify-between bg-bg-tertiary px-3 py-1.5 border-b border-border">
         <div className="flex items-center gap-2">
-          <Hash className="h-3 w-3 text-[#808080]" />
-          <span className="text-[11px] text-[#cccccc]">{data.length} result{data.length !== 1 ? 's' : ''}</span>
+          <Hash className="h-3 w-3 text-text-muted" />
+          <span className="text-[11px] text-text-primary">{data.length} result{data.length !== 1 ? 's' : ''}</span>
         </div>
-        <span className="text-[11px] text-[#808080]">{variables.length} column{variables.length !== 1 ? 's' : ''}</span>
+        <span className="text-[11px] text-text-muted">{variables.length} column{variables.length !== 1 ? 's' : ''}</span>
       </div>
       {/* 表格 */}
       <div className="overflow-auto max-h-[calc(100vh-400px)]">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="bg-[#2d2d2d]">
-              <th className="sticky left-0 bg-[#2d2d2d] px-2 py-1.5 text-right text-[10px] font-medium text-[#808080] border-r border-[#3c3c3c] w-10">#</th>
+            <tr className="bg-bg-tertiary">
+              <th className="sticky left-0 bg-bg-tertiary px-2 py-1.5 text-right text-[10px] font-medium text-text-muted border-r border-border w-10">#</th>
               {variables.map((v) => (
-                <th key={v} className="px-3 py-1.5 text-left text-[11px] font-semibold text-[#75beff] border-r border-[#3c3c3c] last:border-r-0">{v}</th>
+                <th key={v} className="px-3 py-1.5 text-left text-[11px] font-semibold text-accent-blue border-r border-border last:border-r-0">{v}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {data.length === 0 ? (
               <tr>
-                <td colSpan={variables.length + 1} className="px-4 py-16 text-center text-[11px] text-[#808080]">No results</td>
+                <td colSpan={variables.length + 1} className="px-4 py-16 text-center text-[11px] text-text-muted">No results</td>
               </tr>
             ) : data.map((row, i) => (
-              <tr key={i} className={i % 2 === 0 ? 'bg-[#1e1e1e]' : 'bg-[#252526]'}>
-                <td className="sticky left-0 px-2 py-1 text-right text-[10px] text-[#808080] border-r border-[#3c3c3c] font-mono select-none" style={{ backgroundColor: i % 2 === 0 ? '#1e1e1e' : '#252526' }}>
+              <tr key={i} className={i % 2 === 0 ? 'bg-bg-primary' : 'bg-bg-secondary'}>
+                <td className="sticky left-0 px-2 py-1 text-right text-[10px] text-text-muted border-r border-border font-mono select-none" style={{ backgroundColor: i % 2 === 0 ? 'var(--bg-primary)' : 'var(--bg-secondary)' }}>
                   {i + 1}
                 </td>
                 {variables.map((v) => {
                   const cell = row[v]
                   return (
-                    <td key={v} className="px-3 py-1 text-[12px] border-r border-[#3c3c3c] last:border-r-0">
-                      {cell ? <CellValue value={cell.value} type={cell.type} ontologyId={ontologyId} /> : <span className="text-[#808080] italic">null</span>}
+                    <td key={v} className="px-3 py-1 text-[12px] border-r border-border last:border-r-0">
+                      {cell ? <CellValue value={cell.value} type={cell.type} ontologyId={ontologyId} /> : <span className="text-text-muted italic">null</span>}
                     </td>
                   )
                 })}
@@ -251,9 +251,9 @@ function SelectResults({ result, ontologyId }: { result: SparqlResult; ontologyI
         </table>
       </div>
       {/* 状态栏 */}
-      <div className="flex items-center gap-4 bg-[#2d2d2d] px-3 py-1 border-t border-[#3c3c3c]">
-        <span className="text-[10px] text-[#808080]">{data.length} rows x {variables.length} columns</span>
-        <span className="text-[10px] text-[#4ec9b0]">{data.length > 0 ? 'Query executed successfully' : 'No matching records'}</span>
+      <div className="flex items-center gap-4 bg-bg-tertiary px-3 py-1 border-t border-border">
+        <span className="text-[10px] text-text-muted">{data.length} rows x {variables.length} columns</span>
+        <span className="text-[10px] text-accent-green">{data.length > 0 ? 'Query executed successfully' : 'No matching records'}</span>
       </div>
     </div>
   )
@@ -289,26 +289,26 @@ export default function SparqlPage() {
   }
 
   return (
-    <div className="flex h-full flex-col bg-[#1e1e1e]">
+    <div className="flex h-full flex-col bg-bg-primary">
       {/* 编辑器 */}
-      <div className="border-b border-[#3c3c3c] bg-[#252526] p-3">
+      <div className="border-b border-border bg-bg-secondary p-3">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-[11px] font-semibold text-[#cccccc] uppercase tracking-wider">SPARQL Query</h2>
+            <h2 className="text-[11px] font-semibold text-text-primary uppercase tracking-wider">SPARQL Query</h2>
             <Select value={selectedExample} onValueChange={handleExample}>
-              <SelectTrigger className="h-6 border-[#3c3c3c] bg-[#3c3c3c] text-[11px] text-[#cccccc] min-w-[150px] hover:bg-[#4c4c4c]">
+              <SelectTrigger className="h-6 border-border bg-bg-tertiary text-[11px] text-text-primary min-w-[150px]">
                 <SelectValue placeholder="示例查询" />
               </SelectTrigger>
-              <SelectContent className="border-[#3c3c3c] bg-[#252526]">
+              <SelectContent className="border-border bg-bg-secondary">
                 {EXAMPLE_QUERIES.map((e) => (
-                  <SelectItem key={e.name} value={e.name} className="text-[11px] text-[#cccccc]">{e.name}</SelectItem>
+                  <SelectItem key={e.name} value={e.name} className="text-[11px] text-text-primary">{e.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <Button
             size="sm"
-            className="h-6 gap-1 bg-[#0e639c] text-[11px] text-white hover:bg-[#1177bb] border-0"
+            className="h-6 gap-1 bg-accent-blue text-[11px] text-white hover:bg-accent-blue/90 border-0"
             onClick={handleRun}
             disabled={running || !query.trim()}
           >
@@ -337,16 +337,16 @@ export default function SparqlPage() {
       {/* 结果 */}
       <div className="flex-1 overflow-auto p-3">
         {error && (
-          <div className="flex items-start gap-2 rounded border border-[#f44747]/30 bg-[#f44747]/10 p-3 mb-3">
-            <AlertCircle className="h-4 w-4 text-[#f44747] shrink-0 mt-0.5" />
-            <pre className="text-[11px] text-[#f44747] whitespace-pre-wrap font-mono">{error}</pre>
+          <div className="flex items-start gap-2 rounded border border-accent-red/30 bg-accent-red/10 p-3 mb-3">
+            <AlertCircle className="h-4 w-4 text-accent-red shrink-0 mt-0.5" />
+            <pre className="text-[11px] text-accent-red whitespace-pre-wrap font-mono">{error}</pre>
           </div>
         )}
         {result && result.type === 'ask' && (
-          <div className="rounded border border-[#3c3c3c] bg-[#252526] p-4">
+          <div className="rounded border border-border bg-bg-secondary p-4">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className={`h-5 w-5 ${result.result ? 'text-[#6a9955]' : 'text-[#808080]'}`} />
-              <span className="text-[13px] font-mono text-[#d4d4d4]">{result.result ? 'TRUE' : 'FALSE'}</span>
+              <CheckCircle2 className={`h-5 w-5 ${result.result ? 'text-accent-green' : 'text-text-muted'}`} />
+              <span className="text-[13px] font-mono text-text-primary">{result.result ? 'TRUE' : 'FALSE'}</span>
             </div>
           </div>
         )}
