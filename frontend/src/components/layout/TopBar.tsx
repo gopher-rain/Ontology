@@ -1,5 +1,8 @@
 import { useLocation, useParams, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
+import { useTheme } from 'next-themes'
+import { useTranslation } from 'react-i18next'
+import i18n from '@/i18n'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import {
   Breadcrumb,
@@ -9,7 +12,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { useOntologyStore } from '@/store/ontologyStore'
-import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X, Download, Zap, Shield } from 'lucide-react'
+import { ChevronRight, Plus, Bell, Search, Save, List, Share2, X, Download, Zap, Shield, Sun, Moon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -18,26 +21,25 @@ import { CreateClassDialog } from '@/components/CreateClassDialog'
 import { getExportUrl } from '@/lib/api'
 import { toast } from 'sonner'
 
-const breadcrumbLabels: Record<string, string> = {
-  ontologies: 'Ontologies',
-  classes: 'Classes',
-  relations: 'Relations',
-  properties: 'Properties',
-  instances: 'Instances',
-  list: 'List',
-  'action-types': 'Action Types',
-  topology: 'Topology',
-  'page-configs': 'Page Configs',
-  sparql: 'SPARQL',
-  search: 'Global Search',
-  validation: 'Validation',
-  reasoning: 'Reasoning',
-}
-
 export function TopBar() {
   const location = useLocation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { theme, setTheme } = useTheme()
+  const { t } = useTranslation()
+
+  const breadcrumbLabels: Record<string, string> = {
+    ontologies: t('topBar.breadcrumbs.ontologies'),
+    classes: t('topBar.breadcrumbs.classes'),
+    relations: t('topBar.breadcrumbs.relations'),
+    properties: t('topBar.breadcrumbs.properties'),
+    instances: t('topBar.breadcrumbs.instances'),
+    'action-types': t('topBar.breadcrumbs.actionTypes'),
+    sparql: t('topBar.breadcrumbs.sparql'),
+    search: t('topBar.breadcrumbs.globalSearch'),
+    validation: t('topBar.breadcrumbs.validation'),
+    reasoning: t('topBar.breadcrumbs.reasoning'),
+  }
   const currentOntology = useOntologyStore((s) =>
     s.ontologies.find((o) => o.id === id)
   )
@@ -157,7 +159,7 @@ export function TopBar() {
     try {
       const url = getExportUrl(id)
       const res = await fetch(url)
-      if (!res.ok) throw new Error(`导出失败: ${res.status}`)
+      if (!res.ok) throw new Error(`${t('topBar.exportFailed')}: ${res.status}`)
       const blob = await res.blob()
       const blobUrl = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -166,7 +168,7 @@ export function TopBar() {
       a.click()
       URL.revokeObjectURL(blobUrl)
     } catch {
-      toast.error('导出失败')
+      toast.error(t('topBar.exportFailed'))
     }
   }
 
@@ -216,7 +218,7 @@ export function TopBar() {
             <div className="relative w-56">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
               <Input
-                placeholder="搜索类..."
+                placeholder={t('topBar.searchClass')}
                 value={classSearchQuery}
                 onChange={(e) => setClassSearchQuery(e.target.value)}
                 onFocus={() => setClassSearchOpen(true)}
@@ -245,7 +247,7 @@ export function TopBar() {
                       </button>
                     ))
                   ) : (
-                    <div className="px-3 py-3 text-xs text-text-muted text-center">未找到匹配的类</div>
+                    <div className="px-3 py-3 text-xs text-text-muted text-center">{t('topBar.noMatchClass')}</div>
                   )}
                 </div>
               )}
@@ -259,7 +261,7 @@ export function TopBar() {
                 onClick={handleSavePosition}
               >
                 <Save className="h-3.5 w-3.5" />
-                {saved ? 'Saved' : 'Save'}
+                {saved ? t('common.saved') : t('common.save')}
               </Button>
             )}
             <Button
@@ -269,13 +271,13 @@ export function TopBar() {
               onClick={handleExport}
             >
               <Download className="h-3.5 w-3.5" />
-              Export
+              {t('common.export')}
             </Button>
             <ToggleGroup type="single" className="border border-border rounded-md" value={classViewMode} onValueChange={(v) => v && setClassViewMode(v as 'list' | 'graph')}>
-              <ToggleGroupItem value="list" aria-label="列表视图" className="h-8 w-8 px-2">
+              <ToggleGroupItem value="list" aria-label={t('topBar.listView')} className="h-8 w-8 px-2">
                 <List className="h-3.5 w-3.5" />
               </ToggleGroupItem>
-              <ToggleGroupItem value="graph" aria-label="图视图" className="h-8 w-8 px-2">
+              <ToggleGroupItem value="graph" aria-label={t('topBar.graphView')} className="h-8 w-8 px-2">
                 <Share2 className="h-3.5 w-3.5" />
               </ToggleGroupItem>
             </ToggleGroup>
@@ -286,7 +288,7 @@ export function TopBar() {
             <div className="relative w-52">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
               <Input
-                placeholder="搜索实例..."
+                placeholder={t('topBar.searchInstance')}
                 value={instanceSearchQuery}
                 onChange={(e) => setInstanceSearchQuery(e.target.value)}
                 onFocus={() => setInstanceSearchOpen(true)}
@@ -316,21 +318,21 @@ export function TopBar() {
                       </button>
                     ))
                   ) : (
-                    <div className="px-3 py-3 text-xs text-text-muted text-center">未找到匹配的实例</div>
+                    <div className="px-3 py-3 text-xs text-text-muted text-center">{t('topBar.noMatchInstance')}</div>
                   )}
                 </div>
               )}
             </div>
             <ToggleGroup type="single" className="border border-border rounded-md" value={instanceViewMode} onValueChange={(v) => v && setInstanceViewMode(v as 'list' | 'graph')}>
-              <ToggleGroupItem value="list" aria-label="列表视图" className="h-8 w-8 px-2">
+              <ToggleGroupItem value="list" aria-label={t('topBar.listView')} className="h-8 w-8 px-2">
                 <List className="h-3.5 w-3.5" />
               </ToggleGroupItem>
-              <ToggleGroupItem value="graph" aria-label="拓扑视图" className="h-8 w-8 px-2">
+              <ToggleGroupItem value="graph" aria-label={t('topBar.topologyView')} className="h-8 w-8 px-2">
                 <Share2 className="h-3.5 w-3.5" />
               </ToggleGroupItem>
             </ToggleGroup>
             <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setInstanceCreateDialogOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />新建实例
+              <Plus className="h-3.5 w-3.5" />{t('topBar.newInstance')}
             </Button>
           </>
         )}
@@ -339,7 +341,7 @@ export function TopBar() {
             <div className="relative w-52">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
               <Input
-                placeholder="搜索关系..."
+                placeholder={t('topBar.searchRelation')}
                 value={relationSearchQuery}
                 onChange={(e) => setRelationSearchQuery(e.target.value)}
                 onFocus={() => setRelationSearchOpen(true)}
@@ -368,13 +370,13 @@ export function TopBar() {
                       </button>
                     ))
                   ) : (
-                    <div className="px-3 py-3 text-xs text-text-muted text-center">未找到匹配的关系</div>
+                    <div className="px-3 py-3 text-xs text-text-muted text-center">{t('topBar.noMatchRelation')}</div>
                   )}
                 </div>
               )}
             </div>
             <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setRelationCreateDialogOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />新建关系
+              <Plus className="h-3.5 w-3.5" />{t('topBar.newRelation')}
             </Button>
           </>
         )}
@@ -383,7 +385,7 @@ export function TopBar() {
             <div className="relative w-52">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
               <Input
-                placeholder="搜索属性..."
+                placeholder={t('topBar.searchProperty')}
                 value={propertySearchQuery}
                 onChange={(e) => setPropertySearchQuery(e.target.value)}
                 onFocus={() => setPropertySearchOpen(true)}
@@ -412,24 +414,24 @@ export function TopBar() {
                       </button>
                     ))
                   ) : (
-                    <div className="px-3 py-3 text-xs text-text-muted text-center">未找到匹配的属性</div>
+                    <div className="px-3 py-3 text-xs text-text-muted text-center">{t('topBar.noMatchProperty')}</div>
                   )}
                 </div>
               )}
             </div>
             <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setPropertyCreateDialogOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />新建属性
+              <Plus className="h-3.5 w-3.5" />{t('topBar.newProperty')}
             </Button>
           </>
         )}
         {isActionTypesPage && id && (
           <Button size="sm" className="h-8 gap-1.5 bg-accent-orange text-xs hover:bg-accent-orange/90" onClick={() => setActionTypeCreateDialogOpen(true)}>
-            <Plus className="h-3.5 w-3.5" />新建动作
+            <Plus className="h-3.5 w-3.5" />{t('topBar.newAction')}
           </Button>
         )}
         {isInferenceRulesPage && id && (
           <Button size="sm" className="h-8 gap-1.5 bg-accent-purple text-xs hover:bg-accent-purple/90" onClick={() => setInferenceRuleCreateDialogOpen(true)}>
-            <Plus className="h-3.5 w-3.5" />新建规则
+            <Plus className="h-3.5 w-3.5" />{t('topBar.newRule')}
           </Button>
         )}
         {id && isClassesPage && (
@@ -439,7 +441,7 @@ export function TopBar() {
             onClick={() => setCreateDialogOpen(true)}
           >
             <Plus className="h-3.5 w-3.5" />
-            New Class
+            {t('topBar.newClass')}
           </Button>
         )}
         {isReasoningPage && id && (
@@ -459,7 +461,7 @@ export function TopBar() {
               className={`h-8 gap-1.5 text-xs ${reasoningRunning ? 'bg-accent-red hover:bg-accent-red/90' : 'bg-accent-purple hover:bg-accent-purple/90'}`}
               onClick={() => reasoningRunning ? setReasoningRunning(false) : triggerReasoning()}>
               <Zap className="h-3.5 w-3.5" />
-              {reasoningRunning ? '停止引擎' : '启动引擎'}
+              {reasoningRunning ? t('topBar.stopEngine') : t('topBar.startEngine')}
             </Button>
           </div>
         )}
@@ -470,12 +472,31 @@ export function TopBar() {
               className="h-8 gap-1.5 text-xs bg-accent-green hover:bg-accent-green/90"
               onClick={() => triggerValidation()}>
               <Shield className="h-3.5 w-3.5" />
-              启动校验
+              {t('topBar.startValidation')}
             </Button>
           </div>
         )}
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-text-secondary hover:text-text-primary" onClick={() => id && navigate(`/ontologies/${id}/search`)} title="全局搜索 (Cmd+K)">
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-text-secondary hover:text-text-primary" onClick={() => id && navigate(`/ontologies/${id}/search`)} title={t('topBar.globalSearch')}>
           <Search className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 text-text-secondary hover:text-text-primary"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          title={t('topBar.switchTheme')}
+        >
+          <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:rotate-90 dark:scale-0" />
+          <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-[42px] text-xs font-medium text-text-secondary hover:text-text-primary"
+          onClick={() => i18n.changeLanguage(i18n.language === 'zh-CN' ? 'en' : 'zh-CN')}
+          title="Switch Language"
+        >
+          {i18n.language === 'zh-CN' ? 'EN' : '中'}
         </Button>
         <Button variant="ghost" size="icon" className="h-8 w-8 text-text-secondary hover:text-text-primary">
           <Bell className="h-4 w-4" />

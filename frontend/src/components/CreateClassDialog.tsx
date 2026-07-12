@@ -513,14 +513,8 @@ export function CreateClassDialog({ open, onOpenChange, classId }: Props) {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-text-secondary text-xs">颜色</Label>
-                  <div className="flex items-center gap-2 rounded-lg border border-border bg-bg-tertiary p-2.5">
+                  <div className="flex items-center rounded-lg border border-border bg-bg-tertiary p-2">
                     <ColorPicker value={iconColor} onChange={setIconColor} />
-                    <Input
-                      value={iconColor}
-                      onChange={(e) => setIconColor(e.target.value)}
-                      className="h-8 flex-1 border-0 bg-transparent font-mono text-xs text-text-primary"
-                      placeholder="#a78bfa"
-                    />
                   </div>
                 </div>
               </div>

@@ -97,21 +97,25 @@ export default function PropertiesPage() {
       const hasChildren = cls.children && cls.children.length > 0
       const isCollapsed = collapsedClasses.has(cls.id)
       const result = [
-        <button key={cls.id} onClick={() => setPropertyClassFilter(propertyClassFilter === cls.id ? 'all' : cls.id)}
+        <div key={cls.id}
           className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${isSelected ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
           style={{ paddingLeft: `${12 + depth * 16}px` }}
         >
           {hasChildren ? (
-            <span onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0 cursor-pointer">
+            <button onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0 cursor-pointer">
               {isCollapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </span>
+            </button>
           ) : <div className="w-4 shrink-0" />}
-          <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${isSelected ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}>
-            <IconComp className="h-3.5 w-3.5" style={{ color: cls.iconColor }} />
-          </div>
-          <span className="flex-1 text-left truncate">{cls.label || cls.name}</span>
-          <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{count}</Badge>
-        </button>,
+          <button onClick={() => setPropertyClassFilter(propertyClassFilter === cls.id ? 'all' : cls.id)}
+            className="flex flex-1 items-center gap-2.5 min-w-0 cursor-pointer"
+          >
+            <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${isSelected ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}>
+              <IconComp className="h-3.5 w-3.5" style={{ color: cls.iconColor }} />
+            </div>
+            <span className="flex-1 text-left truncate">{cls.label || cls.name}</span>
+            <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{count}</Badge>
+          </button>
+        </div>,
       ]
       if (hasChildren && !isCollapsed) result.push(...renderClassTree(cls.children, depth + 1))
       return result

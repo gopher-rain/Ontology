@@ -209,7 +209,7 @@ export default function GlobalSearchPage() {
                             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[12px] text-text-primary hover:bg-bg-hover transition-colors text-left"
                           >
                             {item.type === 'class' && ClassIcon ? (
-                              <ClassIcon className="h-4 w-4 shrink-0" style={{ color: item.iconColor || '#a855f7' }} />
+                              <ClassIcon className="h-4 w-4 shrink-0" style={{ color: item.iconColor || 'var(--color-accent-purple)' }} />
                             ) : (
                               <Icon className={`h-4 w-4 shrink-0 ${tl.color}`} />
                             )}

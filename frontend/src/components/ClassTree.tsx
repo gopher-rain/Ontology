@@ -43,27 +43,34 @@ export function ClassTree({ nodes, selectedId, onSelect, badge, indent = 16, cla
       const isCollapsed = collapsed.has(node.id)
       const badgeInfo = badge?.(node)
       const result = [
-        <button
+        <div
           key={node.id}
-          onClick={() => onSelect(node)}
           className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[11px] transition-colors ${isSelected ? 'bg-accent-blue/15 text-accent-blue' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
           style={{ paddingLeft: `${8 + depth * indent}px` }}
         >
           {hasChildren ? (
-            <span onClick={(e) => toggleCollapse(e, node.id)} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0">
+            <button
+              onClick={(e) => toggleCollapse(e, node.id)}
+              className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0 cursor-pointer"
+            >
               {isCollapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </span>
+            </button>
           ) : <div className="w-4 shrink-0" />}
-          <div className={`flex h-5 w-5 items-center justify-center rounded text-[10px] shrink-0 ${isSelected ? 'bg-accent-blue/20' : 'bg-bg-tertiary'}`}>
-            <IconComp className="h-3 w-3" style={{ color: node.iconColor }} />
-          </div>
-          <span className="flex-1 text-left truncate">{node.label || node.name}</span>
-          {badgeInfo && (
-            <Badge variant="outline" className="border-border bg-bg-tertiary text-[9px] text-text-muted">
-              {badgeInfo.text}
-            </Badge>
-          )}
-        </button>,
+          <button
+            onClick={() => onSelect(node)}
+            className="flex flex-1 items-center gap-2 min-w-0 cursor-pointer"
+          >
+            <div className={`flex h-5 w-5 items-center justify-center rounded text-[10px] shrink-0 ${isSelected ? 'bg-accent-blue/20' : 'bg-bg-tertiary'}`}>
+              <IconComp className="h-3 w-3" style={{ color: node.iconColor }} />
+            </div>
+            <span className="flex-1 text-left truncate">{node.label || node.name}</span>
+            {badgeInfo && (
+              <Badge variant="outline" className="border-border bg-bg-tertiary text-[9px] text-text-muted">
+                {badgeInfo.text}
+              </Badge>
+            )}
+          </button>
+        </div>,
       ]
       if (hasChildren && !isCollapsed) {
         result.push(...renderTree(node.children, depth + 1))

@@ -282,7 +282,7 @@ export default function InferenceRulesPage() {
               const conds = rule.conditions || []
               const concls = rule.conclusions || []
               return (
-                <div key={rule.id} className="flex flex-col rounded-lg border bg-bg-secondary p-4 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 cursor-pointer" onClick={() => setViewRuleId(rule.id)} style={{ animation: 'fadeInUp 0.4s ease forwards', animationDelay: `${0.1 + rules.indexOf(rule) * 0.05}s`, opacity: 0, borderColor: viewRuleId === rule.id ? '#a78bfa' : 'transparent' }} onMouseEnter={(e) => { if (viewRuleId !== rule.id) (e.currentTarget as HTMLElement).style.borderColor = '#a78bfa' }} onMouseLeave={(e) => { if (viewRuleId !== rule.id) (e.currentTarget as HTMLElement).style.borderColor = 'transparent' }}>
+                <div key={rule.id} className="flex flex-col rounded-lg border bg-bg-secondary p-4 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 cursor-pointer" onClick={() => setViewRuleId(rule.id)} style={{ animation: 'fadeInUp 0.4s ease forwards', animationDelay: `${0.1 + rules.indexOf(rule) * 0.05}s`, opacity: 0, borderColor: viewRuleId === rule.id ? 'var(--color-accent-purple)' : 'transparent' }} onMouseEnter={(e) => { if (viewRuleId !== rule.id) (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-accent-purple)' }} onMouseLeave={(e) => { if (viewRuleId !== rule.id) (e.currentTarget as HTMLElement).style.borderColor = 'transparent' }}>
                   <div className="flex-1">
                     <div className="flex items-center gap-2.5 mb-2">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-purple/15">

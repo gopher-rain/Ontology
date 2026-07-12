@@ -171,7 +171,7 @@ export default function DraggableLabelEdge({
         >
           <div
             style={{
-              background: labelBgStyle?.fill || '#1a1a24',
+              background: labelBgStyle?.fill || 'var(--color-bg-secondary)',
               opacity: labelBgStyle?.fillOpacity ?? 0.95,
               padding: labelBgPadding
                 ? `${(labelBgPadding as [number, number])[1]}px ${(labelBgPadding as [number, number])[0]}px`
@@ -179,9 +179,9 @@ export default function DraggableLabelEdge({
               borderRadius: labelBgBorderRadius || 6,
               display: 'inline-block',
               whiteSpace: 'nowrap',
-              border: selected ? '1px solid #a78bfa' : '1px solid transparent',
+              border: selected ? '1px solid var(--color-accent-purple)' : '1px solid transparent',
               fontSize: 11,
-              color: labelStyle?.fill || '#e4e4e7',
+              color: labelStyle?.fill || 'var(--color-text-primary)',
             }}
           >
             {label}

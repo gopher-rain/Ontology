@@ -1,5 +1,6 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Sidebar,
   SidebarContent,
@@ -56,6 +57,7 @@ export function AppSidebar() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
+  const { t } = useTranslation()
   const ontologies = useOntologyStore((s) => s.ontologies)
   const loadOntologies = useOntologyStore((s) => s.loadOntologies)
   const currentOntology = useOntologyStore((s) =>
@@ -71,54 +73,54 @@ export function AppSidebar() {
 
   const ontologySections: NavSection[] = [
     {
-      title: 'Ontology',
+      title: t('sidebar.sections.ontology'),
       items: [
-        { title: 'Classes', url: `/ontologies/${id}/classes`, icon: Boxes },
-        { title: 'Relations', url: `/ontologies/${id}/relations`, icon: ArrowLeftRight },
-        { title: 'Properties', url: `/ontologies/${id}/properties`, icon: List },
-        { title: 'Instances', url: `/ontologies/${id}/instances`, icon: Layers },
-        { title: 'Action Types', url: `/ontologies/${id}/action-types`, icon: Zap },
-        { title: 'Inference Rules', url: `/ontologies/${id}/inference-rules`, icon: Brain },
+        { title: t('sidebar.classes'), url: `/ontologies/${id}/classes`, icon: Boxes },
+        { title: t('sidebar.relations'), url: `/ontologies/${id}/relations`, icon: ArrowLeftRight },
+        { title: t('sidebar.properties'), url: `/ontologies/${id}/properties`, icon: List },
+        { title: t('sidebar.instances'), url: `/ontologies/${id}/instances`, icon: Layers },
+        { title: t('sidebar.actionTypes'), url: `/ontologies/${id}/action-types`, icon: Zap },
+        { title: t('sidebar.inferenceRules'), url: `/ontologies/${id}/inference-rules`, icon: Brain },
       ],
     },
     {
-      title: 'Tools',
+      title: t('sidebar.sections.tools'),
       items: [
-        { title: 'Global Search', url: `/ontologies/${id}/search`, icon: Search },
-        { title: 'SPARQL Query', url: `/ontologies/${id}/sparql`, icon: Search },
-        { title: 'Reasoning', url: `/ontologies/${id}/reasoning`, icon: Brain },
-        { title: 'Validation', url: `/ontologies/${id}/validation`, icon: CheckCircle },
+        { title: t('sidebar.globalSearch'), url: `/ontologies/${id}/search`, icon: Search },
+        { title: t('sidebar.sparqlQuery'), url: `/ontologies/${id}/sparql`, icon: Search },
+        { title: t('sidebar.reasoning'), url: `/ontologies/${id}/reasoning`, icon: Brain },
+        { title: t('sidebar.validation'), url: `/ontologies/${id}/validation`, icon: CheckCircle },
       ],
     },
     {
-      title: 'AI Agent',
+      title: t('sidebar.sections.aiAgent'),
       items: [
-        { title: 'Expand Classes', url: '#', icon: Boxes, disabled: true },
-        { title: 'Expand Relations', url: '#', icon: ArrowLeftRight, disabled: true },
-        { title: 'Batch Create', url: '#', icon: Layers, disabled: true },
-        { title: 'Goal Inference', url: '#', icon: Brain, disabled: true },
-        { title: 'Instance Sync', url: '#', icon: Download, disabled: true },
+        { title: t('sidebar.expandClasses'), url: '#', icon: Boxes, disabled: true },
+        { title: t('sidebar.expandRelations'), url: '#', icon: ArrowLeftRight, disabled: true },
+        { title: t('sidebar.batchCreate'), url: '#', icon: Layers, disabled: true },
+        { title: t('sidebar.goalInference'), url: '#', icon: Brain, disabled: true },
+        { title: t('sidebar.instanceSync'), url: '#', icon: Download, disabled: true },
       ],
     },
     {
-      title: 'Data',
+      title: t('sidebar.sections.data'),
       items: [
-        { title: 'Export', url: '#', icon: Download, disabled: true },
-        { title: 'Import', url: '#', icon: Download, disabled: true },
-        { title: 'Statistics', url: '#', icon: List, disabled: true },
-        { title: 'Analytics', url: '#', icon: Brain, disabled: true },
-        { title: 'Backups', url: '#', icon: Download, disabled: true },
+        { title: t('sidebar.dataExport'), url: '#', icon: Download, disabled: true },
+        { title: t('sidebar.dataImport'), url: '#', icon: Download, disabled: true },
+        { title: t('sidebar.statistics'), url: '#', icon: List, disabled: true },
+        { title: t('sidebar.analytics'), url: '#', icon: Brain, disabled: true },
+        { title: t('sidebar.backups'), url: '#', icon: Download, disabled: true },
       ],
     },
     {
-      title: 'Admin',
+      title: t('sidebar.sections.admin'),
       items: [
-        { title: 'Users', url: '#', icon: Users, disabled: true },
-        { title: 'API Keys', url: '#', icon: CheckCircle, disabled: true },
-        { title: 'Audit Log', url: '#', icon: List, disabled: true },
-        { title: 'Performance', url: '#', icon: Zap, disabled: true },
-        { title: 'Security', url: '#', icon: CheckCircle, disabled: true },
-        { title: 'Settings', url: '#', icon: List, disabled: true },
+        { title: t('sidebar.users'), url: '#', icon: Users, disabled: true },
+        { title: t('sidebar.apiKeys'), url: '#', icon: CheckCircle, disabled: true },
+        { title: t('sidebar.auditLog'), url: '#', icon: List, disabled: true },
+        { title: t('sidebar.performance'), url: '#', icon: Zap, disabled: true },
+        { title: t('sidebar.security'), url: '#', icon: CheckCircle, disabled: true },
+        { title: t('sidebar.settings'), url: '#', icon: List, disabled: true },
       ],
     },
   ]
@@ -152,7 +154,7 @@ export function AppSidebar() {
           <div className="flex h-7 w-7 items-center justify-center rounded-md">
             <Share2 className="h-5 w-5 text-white" />
           </div>
-          <span className="text-xl font-semibold text-text-primary">Ontology</span>
+          <span className="text-xl font-semibold text-text-primary">{t('sidebar.ontology')}</span>
         </div>
       </SidebarHeader>
 
@@ -168,17 +170,17 @@ export function AppSidebar() {
                 <div
                   className="flex h-5 w-5 items-center justify-center rounded-md"
                   style={{
-                    background: `linear-gradient(135deg, ${currentOntology?.color ?? '#06b6d4'}, ${(currentOntology?.color ?? '#06b6d4')}cc)`,
+                    background: `linear-gradient(135deg, ${currentOntology?.color ?? 'var(--color-accent-cyan)'}, ${(currentOntology?.color ?? 'var(--color-accent-cyan)')}cc)`,
                   }}
                 >
                   {currentOntology ? <OntologyIcon iconName={currentOntology.icon} /> : '?'}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="truncate text-[13px] font-medium text-text-primary">
-                    {currentOntology ? currentOntology.name : 'Select Ontology'}
+                    {currentOntology ? currentOntology.name : t('sidebar.selectOntology')}
                   </div>
                   <div className="text-[11px] text-text-muted">
-                    {currentOntology ? `${currentOntology.version} · Published` : 'No selection'}
+                    {currentOntology ? `${currentOntology.version} · ${t('common.published')}` : t('sidebar.noSelection')}
                   </div>
                 </div>
                 <ChevronDown className="h-3 w-3 shrink-0 text-text-muted" />
@@ -196,7 +198,7 @@ export function AppSidebar() {
                     <div
                         className="flex h-5 w-5 shrink-0 items-center justify-center rounded"
                         style={{
-                          background: `linear-gradient(135deg, ${o.color ?? '#06b6d4'}, ${(o.color ?? '#06b6d4')}cc)`,
+                          background: `linear-gradient(135deg, ${o.color ?? 'var(--color-accent-cyan)'}, ${(o.color ?? 'var(--color-accent-cyan)')}cc)`,
                         }}
                       >
                       <OntologyIcon iconName={o.icon} />
@@ -208,7 +210,7 @@ export function AppSidebar() {
                       <div className="text-[11px] text-text-muted">
                         {o.version}
                         {isSelected && (
-                          <span className="ml-1.5 text-accent-cyan">· 当前</span>
+                          <span className="ml-1.5 text-accent-cyan">· {t('common.current')}</span>
                         )}
                       </div>
                     </div>
@@ -245,7 +247,7 @@ export function AppSidebar() {
                         }}
                         isActive={isActive(item.url)}
                         disabled={item.disabled}
-                        tooltip={item.disabled ? 'Coming soon' : item.title}
+                        tooltip={item.disabled ? t('common.comingSoon') : item.title}
                         className="text-[13px]"
                       >
                         <item.icon className="h-4 w-4" />

@@ -39,6 +39,7 @@ import SelfLoopEdge from '@/components/SelfLoopEdge'
 import SubclassEdge from '@/components/SubclassEdge'
 import { getMockGraphState } from '@/lib/mock-data'
 import { getIconComponentByName } from '@/lib/icon-utils'
+import { useThemeColor } from '@/lib/utils'
 import { DATA_TYPE_LABELS, RESTRICTION_TYPE_LABELS } from '@/types'
 import type { RestrictionType } from '@/types'
 
@@ -83,6 +84,7 @@ function toTargetHandle(h: string): string {
 function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, showMiniMap, setShowMiniMap, onNodeDoubleClick, onCreateClass, layoutTrigger, setLayoutTrigger, layoutDirection, onLayoutDirectionChange, layoutSpacing, setLayoutSpacing, onViewDetail, onCloseDetail, exploreMode, setExploreMode, onPaneClick: onPaneClickProp, edgeAnimation, onEdgeAnimationChange }: { showEdgeLabels: boolean; setShowEdgeLabels: (v: boolean) => void; showGrid: boolean; setShowGrid: (v: boolean) => void; showMiniMap: boolean; setShowMiniMap: (v: boolean) => void; onNodeDoubleClick: (nodeId: string) => void; onCreateClass: (x: number, y: number) => void; layoutTrigger: number; setLayoutTrigger: (v: number | ((prev: number) => number)) => void; layoutDirection?: 'TB' | 'LR'; onLayoutDirectionChange?: (v: 'TB' | 'LR') => void; layoutSpacing: number; setLayoutSpacing: (v: number) => void; onViewDetail: (nodeId: string) => void; onCloseDetail: () => void; exploreMode: boolean; setExploreMode: (v: boolean) => void; onPaneClick?: () => void; edgeAnimation: 'static' | 'dynamic'; onEdgeAnimationChange: (v: 'static' | 'dynamic') => void }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const { screenToFlowPosition } = useReactFlow()
+  const themeColor = useThemeColor()
   const [tooltip, setTooltip] = useState<{ nodeId?: string; edgeId?: string; x: number; y: number } | null>(null)
   const hoveredNodeRef = useRef<string | null>(null)
   const [pendingConnection, setPendingConnection] = useState<{ source: string; target: string; sourceHandle?: string; targetHandle?: string } | null>(null)
@@ -158,7 +160,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         )
         .map((ep, idx) => {
           const sourceClass = graphClasses.find((c) => c.id === ep.sourceClassId)
-          const color = sourceClass?.iconColor || '#a78bfa'
+          const color = themeColor(sourceClass?.iconColor || 'var(--color-accent-purple)')
           const edgeId = r.endpoints.length > 1 ? `${r.id}-${idx}` : r.id
           return {
             id: edgeId,
@@ -169,8 +171,8 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
             reconnectable: true,
             style: { stroke: color, strokeWidth: 1.5, opacity: 0.6 },
             markerEnd: { type: MarkerType.ArrowClosed, color },
-            labelStyle: { fill: '#e4e4e7', fontSize: 11, fontWeight: 400 },
-            labelBgStyle: { fill: '#1a1a24', fillOpacity: 0.95 },
+            labelStyle: { fill: 'var(--color-text-primary)', fontSize: 11, fontWeight: 400 },
+            labelBgStyle: { fill: 'var(--color-bg-secondary)', fillOpacity: 0.95 },
             labelBgPadding: [8, 4] as [number, number],
             labelBgBorderRadius: 6,
             data: { edgeShape },
@@ -186,15 +188,15 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         target: c.parentClassId!,
         type: 'subclass',
         data: { edgeShape },
-        style: { stroke: '#52525b', strokeWidth: 1.5, strokeDasharray: '6,4' },
-        markerEnd: { type: MarkerType.Arrow, color: '#52525b', width: 20, height: 20 },
+        style: { stroke: 'var(--color-text-muted)', strokeWidth: 1.5, strokeDasharray: '6,4' },
+        markerEnd: { type: MarkerType.Arrow, color: 'var(--color-text-muted)', width: 20, height: 20 },
         selectable: false,
         reconnectable: false,
       }))
 
     const all = [...relationEdges, ...subClassOfEdges]
     return all
-  }, [relations, graphClasses, showEdgeLabels, exploreNodes, edgeShape])
+  }, [relations, graphClasses, showEdgeLabels, exploreNodes, edgeShape, themeColor])
 
   const baseNodes = useMemo<Node[]>(() => {
     const saved = currentOntologyId ? graphState[currentOntologyId] : undefined
@@ -207,7 +209,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         name: c.name,
         description: c.description,
         icon: c.icon || 'Box',
-        color: c.iconColor || '#a78bfa',
+        color: themeColor(c.iconColor || 'var(--color-accent-purple)'),
         isDeprecated: c.isDeprecated,
         borderStyle: c.borderStyle,
         properties: properties.filter((p) => p.bindings.some((b: any) => b.classId === c.id)),
@@ -215,7 +217,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       },
       position: savedPositions?.[c.id] ?? { x: 0, y: 0 },
     }))
-  }, [graphClasses, properties, graphState, currentOntologyId, layout, selectedClassId, exploreMode])
+  }, [graphClasses, properties, graphState, currentOntologyId, layout, selectedClassId, exploreMode, themeColor])
 
   const layoutedNodes = useMemo<Node[]>(() => {
     if (baseNodes.length === 0) return []
@@ -550,7 +552,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
   }), [currentOntologyId, graphState, layout, pendingNodePositions])
 
   return (
-    <div ref={containerRef} className="flex-1 bg-zinc-950 relative">
+    <div ref={containerRef} className="flex-1 bg-bg-hover relative">
       <OntologyGraph
         nodes={layoutedNodes}
         edges={rfEdgesWithHandles}
@@ -583,40 +585,40 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       />
       {tooltip && tooltipData && (
         <div
-          className="fixed z-[9999] pointer-events-none rounded-lg border border-zinc-600 bg-zinc-800/95 p-2.5 shadow-lg backdrop-blur-sm"
+          className="fixed z-[9999] pointer-events-none rounded-lg border border-border bg-bg-secondary/95 p-2.5 shadow-lg backdrop-blur-sm"
           style={{ left: tooltip.x, top: tooltip.y }}
         >
           <div className="flex flex-col gap-1 max-w-48">
-            <span className="font-semibold text-xs text-zinc-100">
+            <span className="font-semibold text-xs text-text-primary">
               {tooltipData.name}
               {tooltipData.type === 'node' && tooltipData.label && tooltipData.label !== tooltipData.name && (
-                <span className="text-zinc-400"> ({tooltipData.label})</span>
+                <span className="text-text-secondary"> ({tooltipData.label})</span>
               )}
             </span>
             {tooltipData.type === 'edge' && (
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-[10px] text-text-muted">
                 {tooltipData.source} → {tooltipData.target}
               </span>
             )}
             {tooltipData.description && (
-              <p className="text-[10px] text-zinc-400 leading-relaxed line-clamp-3">{tooltipData.description}</p>
+              <p className="text-[10px] text-text-secondary leading-relaxed line-clamp-3">{tooltipData.description}</p>
             )}
             {tooltipData.type === 'node' && tooltipData.propertyCount > 0 && (
-              <span className="text-[10px] text-zinc-500">{tooltipData.propertyCount} 个属性</span>
+              <span className="text-[10px] text-text-muted">{tooltipData.propertyCount} 个属性</span>
             )}
           </div>
         </div>
       )}
       {pendingConnection && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => setPendingConnection(null)}>
-          <div className="w-80 rounded-xl border border-zinc-600 bg-zinc-900 p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-sm font-semibold text-zinc-100 mb-4">添加关系端点</h3>
+          <div className="w-80 rounded-xl border border-border bg-bg-secondary p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold text-text-primary mb-4">添加关系端点</h3>
             <div className="space-y-3">
               <div>
-                <label className="text-xs text-zinc-400 mb-1 block">选择关系</label>
+                <label className="text-xs text-text-secondary mb-1 block">选择关系</label>
                 <select
                   autoFocus
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
+                  className="w-full rounded-lg border border-border bg-bg-tertiary px-3 py-2 text-xs text-text-primary outline-none focus:border-accent-purple"
                   value={pendingRelId}
                   onChange={(e) => setPendingRelId(e.target.value)}
                 >
@@ -636,7 +638,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
             </div>
             <div className="flex justify-end gap-2 mt-4">
               <button
-                className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                className="rounded-lg border border-border bg-bg-tertiary px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
                 onClick={() => setPendingConnection(null)}
               >
                 取消
@@ -658,25 +660,25 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
         const rel = relations.find((r) => r.id === editingEdge || editingEdge.startsWith(r.id + '-'))
         return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => setEditingEdge(null)}>
-          <div className="w-80 rounded-xl border border-zinc-600 bg-zinc-900 p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-sm font-semibold text-zinc-100 mb-4 flex items-center justify-between">
+          <div className="w-80 rounded-xl border border-border bg-bg-secondary p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold text-text-primary mb-4 flex items-center justify-between">
               <span>编辑端点 <span className="text-accent-purple">{rel?.name || ''}</span></span>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 text-zinc-500 hover:text-zinc-300"
+                className="h-6 w-6 text-text-muted hover:text-text-secondary"
                 onClick={() => setEditingEdge(null)}
               >
                 <X className="h-4 w-4" />
               </Button>
             </h3>
-            {rel?.description && <p className="text-[10px] text-zinc-500 mb-3">{rel.description}</p>}
+            {rel?.description && <p className="text-[10px] text-text-muted mb-3">{rel.description}</p>}
             <div className="space-y-3">
               <div>
-                <label className="text-xs text-zinc-400 mb-1 block">源节点</label>
+                <label className="text-xs text-text-secondary mb-1 block">源节点</label>
                 <select
                   autoFocus
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
+                  className="w-full rounded-lg border border-border bg-bg-tertiary px-3 py-2 text-xs text-text-primary outline-none focus:border-accent-purple"
                   value={editRelationForm.sourceClassId}
                   onChange={(e) => setEditRelationForm((f) => ({ ...f, sourceClassId: e.target.value }))}
                 >
@@ -687,9 +689,9 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
                 </select>
               </div>
               <div>
-                <label className="text-xs text-zinc-400 mb-1 block">目标节点</label>
+                <label className="text-xs text-text-secondary mb-1 block">目标节点</label>
                 <select
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-accent-purple"
+                  className="w-full rounded-lg border border-border bg-bg-tertiary px-3 py-2 text-xs text-text-primary outline-none focus:border-accent-purple"
                   value={editRelationForm.targetClassId}
                   onChange={(e) => setEditRelationForm((f) => ({ ...f, targetClassId: e.target.value }))}
                 >
@@ -702,7 +704,7 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
             </div>
             <div className="flex justify-end gap-2 mt-4">
               <button
-                className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                className="rounded-lg border border-border bg-bg-tertiary px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
                 onClick={() => setEditingEdge(null)}
               >
                 取消
@@ -723,13 +725,13 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       {/* 右键菜单 */}
       {contextMenu && (
         <div
-          className="fixed z-[10000] rounded-lg border border-zinc-600 bg-zinc-800 p-2 shadow-xl"
+          className="fixed z-[10000] rounded-lg border border-border bg-bg-tertiary p-2 shadow-xl"
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onClick={() => setContextMenu(null)}
         >
           {contextMenu.type === 'pane' ? (
             <button
-              className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+              className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
               onClick={() => handleContextMenuAction('create')}
             >
               <Plus className="h-3.5 w-3.5" />
@@ -738,21 +740,21 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
           ) : (
             <>
               <button
-                className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
                 onClick={() => handleContextMenuAction('view')}
               >
                 <Info className="h-3.5 w-3.5" />
                 查看
               </button>
               <button
-                className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
                 onClick={() => handleContextMenuAction('edit')}
               >
                 <Pencil className="h-3.5 w-3.5" />
                 编辑
               </button>
               <button
-                className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-accent-red hover:bg-zinc-700"
+                className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-accent-red hover:bg-bg-hover"
                 onClick={() => handleContextMenuAction('delete')}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -767,13 +769,13 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
       {selectedEdge && (
         <>
           <div className="absolute inset-0 z-10" onClick={() => setSelectedEdgeId(null)} />
-          <div className="absolute right-0 top-0 z-20 h-full w-72 border-l border-zinc-700 bg-zinc-900/95 p-4 backdrop-blur-sm">
+          <div className="absolute right-0 top-0 z-20 h-full w-72 border-l border-border bg-bg-secondary/95 p-4 backdrop-blur-sm">
             <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-zinc-200">关系详情</h3>
+            <h3 className="text-sm font-semibold text-text-primary">关系详情</h3>
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-zinc-500 hover:text-zinc-300"
+              className="h-6 w-6 text-text-muted hover:text-text-secondary"
               onClick={() => setSelectedEdgeId(null)}
             >
               <X className="h-4 w-4" />
@@ -781,23 +783,23 @@ function GraphView({ showEdgeLabels, setShowEdgeLabels, showGrid, setShowGrid, s
           </div>
           <div className="space-y-4">
             <div>
-              <span className="text-xs text-zinc-500">名称</span>
-              <p className="text-sm text-zinc-200 font-medium">{selectedEdge.name}</p>
+              <span className="text-xs text-text-muted">名称</span>
+              <p className="text-sm text-text-primary font-medium">{selectedEdge.name}</p>
             </div>
             {selectedEdge.description && (
               <div>
-                <span className="text-xs text-zinc-500">描述</span>
-                <p className="text-sm text-zinc-400 mt-1">{selectedEdge.description}</p>
+                <span className="text-xs text-text-muted">描述</span>
+                <p className="text-sm text-text-secondary mt-1">{selectedEdge.description}</p>
               </div>
             )}
             <div>
-              <span className="text-xs text-zinc-500">方向</span>
-              <p className="text-sm text-zinc-300">{selectedEdge.sourceName} → {selectedEdge.targetName}</p>
+              <span className="text-xs text-text-muted">方向</span>
+              <p className="text-sm text-text-secondary">{selectedEdge.sourceName} → {selectedEdge.targetName}</p>
             </div>
             {selectedEdge.inverseRelationId && (
               <div>
-                <span className="text-xs text-zinc-500">反向关系 (Inverse Of)</span>
-                <p className="text-sm text-zinc-300 mt-1">
+                <span className="text-xs text-text-muted">反向关系 (Inverse Of)</span>
+                <p className="text-sm text-text-secondary mt-1">
                   {relations.find((r) => r.id === selectedEdge.inverseRelationId)?.name || selectedEdge.inverseRelationId}
                 </p>
               </div>

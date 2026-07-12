@@ -5,7 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { GitGraph, Grid3X3, Settings, ArrowDown, ArrowRight } from 'lucide-react'
 
 function EdgeShapePreview({ shape, active }: { shape: string; active: boolean }) {
-  const color = active ? '#a78bfa' : '#71717a'
+  const color = active ? 'var(--color-accent-purple)' : 'var(--color-text-muted)'
   const d =
     shape === 'bezier'
       ? 'M4,22 C4,6 28,6 28,22'
@@ -71,7 +71,7 @@ export function OntologyGraphPanel({
         <Button
           variant="outline"
           size="icon"
-          className="border-zinc-700 bg-zinc-900/95 text-zinc-300 hover:bg-zinc-800"
+          className="border-border bg-bg-secondary/95 text-text-secondary hover:bg-bg-hover"
           onClick={() => onOpenChange(true)}
         >
           <Settings className="h-4 w-4" />
@@ -82,12 +82,12 @@ export function OntologyGraphPanel({
 
   return (
     <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10">
-      <div className="flex w-52 flex-col gap-3 rounded-xl border border-zinc-700 bg-zinc-900/95 p-4 backdrop-blur-sm">
-        <h3 className="text-sm font-semibold text-zinc-200">视图</h3>
+      <div className="flex w-52 flex-col gap-3 rounded-xl border border-border bg-bg-secondary/95 p-4 backdrop-blur-sm">
+        <h3 className="text-sm font-semibold text-text-primary">视图</h3>
 
         <div className="space-y-3">
           <div className="space-y-2">
-            <p className="text-xs font-medium text-zinc-400">布局</p>
+            <p className="text-xs font-medium text-text-secondary">布局</p>
             <ToggleGroup
               type="single"
               value={layout}
@@ -107,7 +107,7 @@ export function OntologyGraphPanel({
 
           {layout === 'layered' && layoutDirection && onLayoutDirectionChange && (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-zinc-400">方向</p>
+              <p className="text-xs font-medium text-text-secondary">方向</p>
               <ToggleGroup
                 type="single"
                 value={layoutDirection}
@@ -127,7 +127,7 @@ export function OntologyGraphPanel({
           )}
 
           <div className="space-y-2">
-            <p className="text-xs font-medium text-zinc-400">间距</p>
+            <p className="text-xs font-medium text-text-secondary">间距</p>
             <div className="flex items-center gap-2">
               <Slider
                 value={[spacing]}
@@ -138,20 +138,20 @@ export function OntologyGraphPanel({
                 step={5}
                 className="flex-1"
               />
-              <span className="text-xs text-zinc-400 w-8 text-right">{spacing}</span>
+              <span className="text-xs text-text-secondary w-8 text-right">{spacing}</span>
             </div>
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-medium text-zinc-400">显示</p>
+            <p className="text-xs font-medium text-text-secondary">显示</p>
             <div className="grid grid-cols-2 gap-2">
               <label htmlFor="panel-edge-labels" className="flex cursor-pointer items-center gap-2">
                 <Checkbox id="panel-edge-labels" checked={showEdgeLabels} onCheckedChange={(c) => onShowEdgeLabelsChange(c as boolean)} />
-                <span className="text-sm text-zinc-200">关系</span>
+                <span className="text-sm text-text-primary">关系</span>
               </label>
               <label htmlFor="panel-show-grid" className="flex cursor-pointer items-center gap-2">
                 <Checkbox id="panel-show-grid" checked={showGrid} onCheckedChange={(c) => onShowGridChange(c as boolean)} />
-                <span className="text-sm text-zinc-200">网格</span>
+                <span className="text-sm text-text-primary">网格</span>
               </label>
               {extraControls}
             </div>
@@ -159,7 +159,7 @@ export function OntologyGraphPanel({
 
           {edgeShape && onEdgeShapeChange && (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-zinc-400">边形状</p>
+              <p className="text-xs font-medium text-text-secondary">边形状</p>
               <ToggleGroup
                 type="single"
                 value={edgeShape}
@@ -184,7 +184,7 @@ export function OntologyGraphPanel({
 
           {edgeAnimation && onEdgeAnimationChange && (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-zinc-400">动画</p>
+              <p className="text-xs font-medium text-text-secondary">动画</p>
               <ToggleGroup
                 type="single"
                 value={edgeAnimation}

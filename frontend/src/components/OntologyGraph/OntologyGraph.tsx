@@ -229,12 +229,13 @@ const GraphCanvas = memo(function GraphCanvas({
   const i = interactions
 
   return (
-    <div className="h-full w-full bg-zinc-950 relative">
+    <div className="h-full w-full bg-bg-hover relative">
       <ReactFlow
         nodes={layoutedNodes}
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
+        style={{ background: 'var(--color-canvas)' }}
         onNodesChange={onNodesChange}
         onNodeClick={i?.onNodeClick}
         onNodeDoubleClick={i?.onNodeDoubleClick}
@@ -261,19 +262,19 @@ const GraphCanvas = memo(function GraphCanvas({
         minZoom={0.1}
         maxZoom={2}
       >
-        {showGrid && <Background color="#27272a" gap={20} />}
+        {showGrid && <Background variant="dots" color="var(--color-canvas-grid)" gap={16} size={1.5} />}
         {showMiniMap && (
           <MiniMap
-            nodeColor={typeof minimapNodeColor === 'function' ? minimapNodeColor : typeof minimapNodeColor === 'string' ? () => minimapNodeColor : (n) => n.data?.color || '#a78bfa'}
-            style={{ backgroundColor: '#18181b', width: 200, height: 120 }}
+            nodeColor={typeof minimapNodeColor === 'function' ? minimapNodeColor : typeof minimapNodeColor === 'string' ? () => minimapNodeColor : (n) => n.data?.color || 'var(--color-accent-purple)'}
+            style={{ backgroundColor: 'var(--color-bg-tertiary)', width: 200, height: 120 }}
             maskColor="rgba(0,0,0,0.7)"
-            className="!border-zinc-700 !rounded-lg"
+            className="!border-border !rounded-lg"
             pannable
             zoomable
           />
         )}
         <Controls
-          className="[&>button]:!bg-zinc-800 [&>button]:!border-zinc-700 [&>button]:!text-zinc-400 [&>button:hover]:!bg-zinc-700"
+          className="[&>button]:!bg-bg-tertiary [&>button]:!border-border [&>button]:!text-text-secondary [&>button:hover]:!bg-bg-hover"
           showInteractive={false}
         />
       </ReactFlow>

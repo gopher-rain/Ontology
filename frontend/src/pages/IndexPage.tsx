@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useOntologyStore } from '@/store/ontologyStore'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -32,13 +33,14 @@ import { Upload } from 'lucide-react'
 
 function OntologyCard({ ontology, index, onDelete }: { ontology: ReturnType<typeof useOntologyStore.getState>['ontologies'][0]; index: number; onDelete: (id: string) => void }) {
   const navigate = useNavigate()
-  const color = ontology.color ?? '#3b82f6'
+  const { t } = useTranslation()
+  const color = ontology.color ?? 'var(--color-accent-blue)'
   const Icon = getOntologyIcon(ontology.icon)
 
   return (
     <div
       onClick={() => navigate(`/ontologies/${ontology.id}/classes`)}
-      className="group cursor-pointer rounded-xl border border-[#1f1f24] bg-[#141418] p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_40px_rgba(0,0,0,0.3)]"
+      className="group cursor-pointer rounded-xl border border-border bg-bg-secondary p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_40px_rgba(0,0,0,0.1)] dark:hover:shadow-[0_12px_40px_rgba(0,0,0,0.3)]"
       style={{
         opacity: 0,
         animation: `fadeInUp 0.5s ease forwards`,
@@ -56,39 +58,39 @@ function OntologyCard({ ontology, index, onDelete }: { ontology: ReturnType<type
           >
             <Icon className="h-[18px] w-[18px]" style={{ color }} />
           </div>
-          <span className="text-[15px] font-medium leading-tight text-white">{ontology.name}</span>
+          <span className="text-[15px] font-medium leading-tight text-text-primary">{ontology.name}</span>
         </div>
         <Badge
           className="shrink-0 rounded-full border-0 px-2.5 py-1 text-[11px] font-medium"
-          style={{ backgroundColor: 'rgba(34,197,94,0.1)', color: '#22c55e' }}
+          style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-green) 15%, transparent)', color: 'var(--color-accent-green)' }}
         >
-          Published
+          {t('index.published')}
         </Badge>
       </div>
-      <p className="mb-4 line-clamp-3 min-h-[60px] text-[13px] leading-relaxed text-[#9ca3af]">
+      <p className="mb-4 line-clamp-3 min-h-[60px] text-[13px] leading-relaxed text-text-secondary">
         {ontology.description}
       </p>
       <div className="mb-4 grid grid-cols-3 gap-3">
         <div className="text-center">
-          <div className="text-xl font-semibold text-white">{ontology.classCount ?? '—'}</div>
-          <div className="mt-0.5 text-[11px] text-[#6b7280]">Classes</div>
+          <div className="text-xl font-semibold text-text-primary">{ontology.classCount ?? '—'}</div>
+          <div className="mt-0.5 text-[11px] text-text-muted">Classes</div>
         </div>
         <div className="text-center">
-          <div className="text-xl font-semibold text-white">{ontology.relationCount ?? '—'}</div>
-          <div className="mt-0.5 text-[11px] text-[#6b7280]">Relations</div>
+          <div className="text-xl font-semibold text-text-primary">{ontology.relationCount ?? '—'}</div>
+          <div className="mt-0.5 text-[11px] text-text-muted">Relations</div>
         </div>
         <div className="text-center">
-          <div className="text-xl font-semibold text-white">{ontology.propertyCount ?? '—'}</div>
-          <div className="mt-0.5 text-[11px] text-[#6b7280]">Properties</div>
+          <div className="text-xl font-semibold text-text-primary">{ontology.propertyCount ?? '—'}</div>
+          <div className="mt-0.5 text-[11px] text-text-muted">Properties</div>
         </div>
       </div>
-      <div className="flex items-center justify-between border-t border-[#1f1f24] pt-3">
-        <span className="text-xs text-[#6b7280]">{ontology.version}</span>
+      <div className="flex items-center justify-between border-t border-border pt-3">
+        <span className="text-xs text-text-muted">{ontology.version}</span>
         <div className="flex gap-2">
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 text-xs text-[#6b7280] opacity-0 transition-opacity hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100"
+            className="h-8 text-xs text-text-muted opacity-0 transition-opacity hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100"
             onClick={(e) => {
               e.stopPropagation()
               onDelete(ontology.id)
@@ -100,14 +102,14 @@ function OntologyCard({ ontology, index, onDelete }: { ontology: ReturnType<type
           </Button>
           <Button
             size="sm"
-            className="h-8 bg-[#a855f7] text-xs font-medium text-white hover:bg-[#9333ea]"
+            className="h-8 bg-accent-purple text-xs font-medium text-white hover:bg-accent-purple/90"
             style={{ boxShadow: 'none' }}
             onClick={(e) => {
               e.stopPropagation()
               navigate(`/ontologies/${ontology.id}/classes`)
             }}
           >
-            Select
+            {t('index.select')}
           </Button>
         </div>
       </div>
@@ -120,10 +122,11 @@ const defaultNewOntology = {
   description: '',
   version: '1.0.0',
   icon: 'Folder',
-  color: '#a855f7',
+  color: 'var(--color-accent-purple)',
 }
 
 export default function IndexPage() {
+  const { t } = useTranslation()
   const ontologies = useOntologyStore((s) => s.ontologies)
   const loadOntologies = useOntologyStore((s) => s.loadOntologies)
 
@@ -144,12 +147,12 @@ export default function IndexPage() {
     setDeleting(true)
     try {
       await api.deleteOntology(deleteTarget)
-      toast.success('本体已删除')
+      toast.success(t('index.toastDeleted'))
       useOntologyStore.setState((s) => ({
         ontologies: s.ontologies.filter((o) => o.id !== deleteTarget),
       }))
     } catch {
-      toast.error('删除失败')
+      toast.error(t('index.toastDeleteFailed'))
     } finally {
       setDeleting(false)
       setDeleteTarget(null)
@@ -175,14 +178,14 @@ export default function IndexPage() {
           graphState: null,
         },
       })
-      toast.success('本体已创建')
+      toast.success(t('index.toastCreated'))
       setCreateOpen(false)
       setForm({ ...defaultNewOntology })
       // 刷新列表并导航到新本体
       await loadOntologies()
       navigate(`/ontologies/${created.id}/classes`)
     } catch {
-      toast.error('创建失败')
+      toast.error(t('index.toastCreateFailed'))
     } finally {
       setCreating(false)
     }
@@ -194,10 +197,10 @@ export default function IndexPage() {
     setImporting(true)
     try {
       await api.importOntology(file)
-      toast.success('导入成功')
+      toast.success(t('index.toastImportSuccess'))
       await loadOntologies()
     } catch (err: any) {
-      toast.error(err.message || '导入失败')
+      toast.error(err.message || t('index.toastImportFailed'))
     } finally {
       setImporting(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -220,13 +223,13 @@ export default function IndexPage() {
 
       {/* Header */}
       <div className="mb-10 text-center" style={{ animation: 'fadeInUp 0.6s ease forwards' }}>
-        <div className="relative mx-auto mb-4 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#1a1a1f]">
+        <div className="relative mx-auto mb-4 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-bg-tertiary">
           <div className="absolute inset-0 bg-gradient-to-br from-accent-purple/10 to-transparent" />
           <div className="grid grid-cols-2 gap-0.5">
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-2 w-2 rounded-sm bg-[#a855f7]"
+                className="h-2 w-2 rounded-sm bg-accent-purple"
                 style={{ animation: `pulse 2s ease-in-out infinite`, animationDelay: `${i * 0.15}s` }}
               />
             ))}
@@ -238,23 +241,23 @@ export default function IndexPage() {
             50% { opacity: 0.5; }
           }
         `}</style>
-        <h1 className="mb-2 text-2xl font-semibold tracking-tight text-white">Select an Ontology</h1>
-        <p className="text-sm text-[#9ca3af]">
-          Choose an ontology to explore its knowledge graph, classes, relations and properties.
+        <h1 className="mb-2 text-2xl font-semibold tracking-tight text-text-primary">{t('index.title')}</h1>
+        <p className="text-sm text-text-secondary">
+          {t('index.subtitle')}
         </p>
       </div>
 
       {/* New Button */}
       <div className="mb-10 flex items-center justify-center gap-3" style={{ animation: 'fadeInUp 0.6s ease 0.1s forwards', opacity: 0 }}>
         <Button
-          className="relative gap-1.5 overflow-hidden bg-[#a855f7] font-medium text-white hover:bg-[#9333ea] hover:shadow-[0_8px_24px_rgba(168,85,247,0.3)]"
+          className="relative gap-1.5 overflow-hidden bg-accent-purple font-medium text-white hover:bg-accent-purple/90 hover:shadow-[0_8px_24px_rgba(37,99,235,0.25)]"
           style={{ transition: 'all 0.2s ease' }}
           onClick={handleOpenCreate}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M12 5v14M5 12h14"/>
           </svg>
-          New Ontology
+          {t('index.newOntology')}
         </Button>
         <input
           ref={fileInputRef}
@@ -266,11 +269,11 @@ export default function IndexPage() {
         <Button
           variant="outline"
           disabled={importing}
-          className="gap-1.5 border-[#27272a] bg-transparent text-sm text-[#9ca3af] hover:bg-[#1a1a1f] hover:text-white"
+          className="gap-1.5 border-border bg-transparent text-sm text-text-secondary hover:bg-bg-hover hover:text-text-primary"
           onClick={() => fileInputRef.current?.click()}
         >
           <Upload className="h-4 w-4" />
-          {importing ? '导入中...' : 'Import'}
+          {importing ? t('index.importing') : t('index.import')}
         </Button>
       </div>
 
@@ -281,57 +284,57 @@ export default function IndexPage() {
         ))}
       </div>
 
-      {/* New Ontology Dialog */}
+      {/* {t('index.newOntology')} Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="border-[#1f1f24] bg-[#141418] sm:max-w-[460px]">
+        <DialogContent className="border-border bg-bg-secondary sm:max-w-[460px]">
           <DialogHeader>
-            <DialogTitle className="text-white">创建新本体</DialogTitle>
-            <DialogDescription className="text-sm text-[#9ca3af]">
-              创建一个空的本体，之后再添加类、关系和属性。
+            <DialogTitle className="text-text-primary">{t('index.createTitle')}</DialogTitle>
+            <DialogDescription className="text-sm text-text-secondary">
+              {t('index.createDescription')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {/* 名称 */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#9ca3af]">名称</label>
+              <label className="text-xs font-medium text-text-secondary">{t('index.nameLabel')}</label>
               <Input
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="输入本体名称"
-                className="border-[#27272a] bg-[#1a1a1f] text-sm text-white placeholder:text-[#6b7280]"
+                placeholder={t('index.namePlaceholder')}
+                className="border-border bg-bg-tertiary text-sm text-text-primary placeholder:text-text-muted"
               />
             </div>
-            {/* 描述 */}
+            {/* 名称 */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#9ca3af]">描述</label>
+              <label className="text-xs font-medium text-text-secondary">{t('index.descriptionLabel')}</label>
               <Textarea
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                placeholder="简要描述本体的用途"
+                placeholder={t('index.descriptionPlaceholder')}
                 rows={3}
-                className="border-[#27272a] bg-[#1a1a1f] text-sm text-white placeholder:text-[#6b7280] resize-none"
+                className="border-border bg-bg-tertiary text-sm text-text-primary placeholder:text-text-muted resize-none"
               />
             </div>
             {/* 版本 */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#9ca3af]">版本</label>
+              <label className="text-xs font-medium text-text-secondary">{t('index.versionLabel')}</label>
               <Input
                 value={form.version}
                 onChange={(e) => setForm((f) => ({ ...f, version: e.target.value }))}
-                className="w-32 border-[#27272a] bg-[#1a1a1f] text-sm text-white"
+                className="w-32 border-border bg-bg-tertiary text-sm text-text-primary"
               />
             </div>
             {/* 图标 & 颜色 */}
             <div className="flex items-center gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#9ca3af]">图标</label>
-                <div className="flex h-9 w-9 items-center justify-center rounded bg-[#1a1a1f] border border-[#27272a]">
+                <label className="text-xs font-medium text-text-secondary">图标</label>
+                <div className="flex h-9 w-9 items-center justify-center rounded bg-bg-tertiary border border-border">
                   <IconPicker value={form.icon} color={form.color} onChange={(icon) => setForm((f) => ({ ...f, icon }))} />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#9ca3af]">颜色</label>
-                <div className="flex h-9 w-9 items-center justify-center rounded bg-[#1a1a1f] border border-[#27272a]">
+                <label className="text-xs font-medium text-text-secondary">颜色</label>
+                <div className="flex h-9 w-9 items-center justify-center rounded bg-bg-tertiary border border-border">
                   <ColorPicker value={form.color} onChange={(c) => setForm((f) => ({ ...f, color: c }))} />
                 </div>
               </div>
@@ -341,16 +344,16 @@ export default function IndexPage() {
             <Button
               variant="outline"
               onClick={() => setCreateOpen(false)}
-              className="border-[#27272a] bg-transparent text-[#9ca3af] hover:bg-[#1a1a1f] hover:text-white"
+              className="border-border bg-transparent text-text-secondary hover:bg-bg-hover hover:text-text-primary"
             >
-              取消
+              {t('common.cancel')}
             </Button>
             <Button
-              className="bg-[#a855f7] text-white hover:bg-[#9333ea]"
+              className="bg-accent-purple text-white hover:bg-accent-purple/90"
               onClick={handleCreate}
               disabled={!form.name.trim() || creating}
             >
-              {creating ? '创建中...' : '创建'}
+              {creating ? t('index.creating') : t('index.createButton')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -358,23 +361,23 @@ export default function IndexPage() {
 
       {/* Delete Confirmation */}
       <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
-        <AlertDialogContent className="border-[#1f1f24] bg-[#141418]">
+        <AlertDialogContent className="border-border bg-bg-secondary">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white">确认删除</AlertDialogTitle>
-            <AlertDialogDescription className="text-[#9ca3af]">
-              删除本体将同时删除其下所有实例数据，此操作不可撤销。
+            <AlertDialogTitle className="text-text-primary">{t('index.deleteTitle')}</AlertDialogTitle>
+            <AlertDialogDescription className="text-text-secondary">
+              {t('index.deleteDescription')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-[#27272a] bg-transparent text-[#9ca3af] hover:bg-[#1a1a1f] hover:text-white">
-              取消
+            <AlertDialogCancel className="border-border bg-transparent text-text-secondary hover:bg-bg-hover hover:text-text-primary">
+              {t('common.cancel')}
             </AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-500 text-white hover:bg-red-600"
               onClick={handleDelete}
               disabled={deleting}
             >
-              {deleting ? '删除中...' : '确认删除'}
+              {deleting ? t('index.deleting') : t('index.deleteButton')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

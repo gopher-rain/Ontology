@@ -16,7 +16,7 @@ import ReasoningPage from '@/pages/ReasoningPage'
 export default function App() {
   return (
     <BrowserRouter>
-      <Toaster theme="dark" position="bottom-center" />
+      <Toaster position="bottom-center" />
       <Routes>
         <Route path="/" element={<Navigate to="/ontologies" replace />} />
         <Route path="/ontologies" element={<IndexPage />} />

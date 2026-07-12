@@ -164,7 +164,7 @@ export default function ActionTypesPage() {
             {actionTypes.map((at, index) => {
               const paramCount = (at.params || []).length
               return (
-                <div key={at.id} className="flex flex-col rounded-lg border bg-bg-secondary p-4 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 cursor-pointer" onClick={() => setViewId(at.id)} style={{ animation: 'fadeInUp 0.4s ease forwards', animationDelay: `${0.1 + index * 0.05}s`, opacity: 0, borderColor: viewId === at.id ? '#f97316' : 'transparent' }} onMouseEnter={(e) => { if (viewId !== at.id) (e.currentTarget as HTMLElement).style.borderColor = '#f97316' }} onMouseLeave={(e) => { if (viewId !== at.id) (e.currentTarget as HTMLElement).style.borderColor = 'transparent' }}>
+                <div key={at.id} className="flex flex-col rounded-lg border bg-bg-secondary p-4 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 cursor-pointer" onClick={() => setViewId(at.id)} style={{ animation: 'fadeInUp 0.4s ease forwards', animationDelay: `${0.1 + index * 0.05}s`, opacity: 0, borderColor: viewId === at.id ? 'var(--color-accent-orange)' : 'transparent' }} onMouseEnter={(e) => { if (viewId !== at.id) (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-accent-orange)' }} onMouseLeave={(e) => { if (viewId !== at.id) (e.currentTarget as HTMLElement).style.borderColor = 'transparent' }}>
                   <div className="flex-1">
                     <div className="flex items-center gap-2.5 mb-2">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-orange/15"><Zap className="h-4 w-4 text-accent-orange" /></div>

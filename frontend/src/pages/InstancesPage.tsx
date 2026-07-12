@@ -27,6 +27,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Search, Plus, Pencil, Trash2, Box, ChevronRight, ChevronDown, Info, Share2 } from 'lucide-react'
 import { getIconComponentByName } from '@/lib/icon-utils'
+import { useThemeColor } from '@/lib/utils'
 
 const DEFAULT_FORM = {
   name: '',
@@ -41,6 +42,7 @@ const edgeTypes = { draggableLabel: DraggableLabelEdge, smoothstep: SmoothStepEd
 
 export default function InstancesPage() {
   const { id } = useParams<{ id: string }>()
+  const themeColor = useThemeColor()
 
   // 通用 store 状态
   const selectOntologyFromApi = useOntologyStore((s) => s.selectOntologyFromApi)
@@ -159,7 +161,7 @@ export default function InstancesPage() {
         name: c.name,
         description: c.description,
         icon: c.icon || 'Box',
-        color: c.iconColor || '#a78bfa',
+        color: themeColor(c.iconColor || 'var(--color-accent-purple)'),
         isDeprecated: c.isDeprecated,
         borderStyle: c.borderStyle,
         properties: properties.filter((p) => p.bindings.some((b: any) => b.classId === c.id)),
@@ -167,7 +169,7 @@ export default function InstancesPage() {
       },
       position: { x: 0, y: 0 },
     }))
-  }, [graphFilteredClasses, properties, instanceClassFilter])
+  }, [graphFilteredClasses, properties, instanceClassFilter, themeColor])
 
   // 关联实例映射：classId → { instanceId, instanceName }（含正向和反向关系）
   const relatedInstanceMap = useMemo(() => {
@@ -241,7 +243,7 @@ export default function InstancesPage() {
         )
         .map((ep) => {
           const sourceClass = graphFilteredClasses.find((c) => c.id === ep.sourceClassId)
-          const color = sourceClass?.iconColor || '#a78bfa'
+          const color = themeColor(sourceClass?.iconColor || 'var(--color-accent-purple)')
           const edgeId = r.endpoints.length > 1 ? `${r.id}-${ep.sourceClassId}-${ep.targetClassId}` : r.id
           return {
             id: edgeId,
@@ -252,8 +254,8 @@ export default function InstancesPage() {
             reconnectable: true,
             style: { stroke: color, strokeWidth: 1.5, opacity: 0.6 },
             markerEnd: { type: MarkerType.ArrowClosed, color },
-            labelStyle: { fill: '#e4e4e7', fontSize: 11, fontWeight: 400 },
-            labelBgStyle: { fill: '#1a1a24', fillOpacity: 0.95 },
+            labelStyle: { fill: 'var(--color-text-primary)', fontSize: 11, fontWeight: 400 },
+            labelBgStyle: { fill: 'var(--color-bg-secondary)', fillOpacity: 0.95 },
             labelBgPadding: [8, 4] as [number, number],
             labelBgBorderRadius: 6,
             data: { edgeShape },
@@ -268,13 +270,13 @@ export default function InstancesPage() {
         target: c.parentClassId!,
         type: 'subclass',
         data: { edgeShape },
-        style: { stroke: '#52525b', strokeWidth: 1.5, strokeDasharray: '6,4' },
-        markerEnd: { type: MarkerType.Arrow, color: '#52525b', width: 20, height: 20 },
+        style: { stroke: 'var(--color-text-muted)', strokeWidth: 1.5, strokeDasharray: '6,4' },
+        markerEnd: { type: MarkerType.Arrow, color: 'var(--color-text-muted)', width: 20, height: 20 },
         selectable: false,
         reconnectable: false,
       }))
     return [...relationEdges, ...subClassOfEdges]
-  }, [relations, graphFilteredClasses, showEdgeLabels, activeExploreNodes, edgeShape])
+  }, [relations, graphFilteredClasses, showEdgeLabels, activeExploreNodes, edgeShape, themeColor])
 
   const graphEdges = useMemo<Edge[]>(() => {
     const saved = currentOntologyId ? graphState[currentOntologyId] : undefined
@@ -559,21 +561,25 @@ export default function InstancesPage() {
       const hasChildren = cls.children && cls.children.length > 0
       const isCollapsed = collapsedClasses.has(cls.id)
       const result = [
-        <button key={cls.id} onClick={() => handleClassFilterChange(cls.id)}
+        <div key={cls.id}
           className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${isSelected ? 'bg-accent-purple/15 text-accent-purple' : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'}`}
           style={{ paddingLeft: `${12 + depth * 16}px` }}
         >
           {hasChildren ? (
-            <span onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0 cursor-pointer">
+            <button onClick={(e) => { e.stopPropagation(); setCollapsedClasses((prev) => { const next = new Set(prev); if (next.has(cls.id)) next.delete(cls.id); else next.add(cls.id); return next }) }} className="rounded p-0.5 text-text-muted hover:text-text-secondary shrink-0 cursor-pointer">
               {isCollapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </span>
+            </button>
           ) : <div className="w-4 shrink-0" />}
-          <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${isSelected ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}>
-            <IconComp className="h-3.5 w-3.5" style={{ color: cls.iconColor }} />
-          </div>
-          <span className="flex-1 text-left truncate">{cls.label || cls.name}</span>
-          <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{count}</Badge>
-        </button>,
+          <button onClick={() => handleClassFilterChange(cls.id)}
+            className="flex flex-1 items-center gap-2.5 min-w-0 cursor-pointer"
+          >
+            <div className={`flex h-6 w-6 items-center justify-center rounded text-xs ${isSelected ? 'bg-accent-purple/20' : 'bg-bg-tertiary'}`}>
+              <IconComp className="h-3.5 w-3.5" style={{ color: cls.iconColor }} />
+            </div>
+            <span className="flex-1 text-left truncate">{cls.label || cls.name}</span>
+            <Badge variant="outline" className="border-border bg-bg-tertiary text-[10px] text-text-muted">{count}</Badge>
+          </button>
+        </div>,
       ]
       if (hasChildren && !isCollapsed) {
         result.push(...renderClassTree(cls.children, depth + 1))
@@ -915,7 +921,7 @@ export default function InstancesPage() {
               showEdgeLabels={showEdgeLabels}
               showGrid={showGrid}
               showMiniMap={showMiniMap}
-              minimapNodeColor={selectedInstance ? undefined : '#3f3f46'}
+              minimapNodeColor={selectedInstance ? undefined : 'var(--color-bg-tertiary)'}
               interactions={graphInteractions}
               focusNodeId={focusNodeId}
               positionPersistence={graphPositionPersistence}
@@ -936,30 +942,30 @@ export default function InstancesPage() {
             {/* 悬浮提示 */}
             {tooltip && tooltipData && (
               <div
-                className="fixed z-[9999] pointer-events-none rounded-lg border border-zinc-600 bg-zinc-800/95 p-2.5 shadow-lg backdrop-blur-sm"
+                className="fixed z-[9999] pointer-events-none rounded-lg border border-border bg-bg-tertiary/95 p-2.5 shadow-lg backdrop-blur-sm"
                 style={{ left: tooltip.x, top: tooltip.y }}
               >
                 <div className="flex flex-col gap-1 max-w-48">
-                  <span className="font-semibold text-xs text-zinc-100">
+                  <span className="font-semibold text-xs text-text-primary">
                     {tooltipData.name}
                     {tooltipData.type === 'node' && tooltipData.label && tooltipData.label !== tooltipData.name && (
-                      <span className="text-zinc-400"> ({tooltipData.label})</span>
+                      <span className="text-text-secondary"> ({tooltipData.label})</span>
                     )}
                     {tooltipData.type === 'node' && tooltipData.instanceLabel && (
                       <span className="text-accent-purple"> · {tooltipData.instanceLabel}</span>
                     )}
                   </span>
                   {tooltipData.type === 'edge' && tooltipData.description && (
-                    <p className="text-[10px] text-zinc-400 leading-relaxed line-clamp-3">{tooltipData.description}</p>
+                    <p className="text-[10px] text-text-secondary leading-relaxed line-clamp-3">{tooltipData.description}</p>
                   )}
                   {tooltipData.type === 'node' && (
                     <>
                       {tooltipData.instanceFilledCount != null ? (
-                        <span className="text-[10px] text-zinc-500">已填 {tooltipData.instanceFilledCount}/{tooltipData.classPropCount} 个属性</span>
+                        <span className="text-[10px] text-text-muted">已填 {tooltipData.instanceFilledCount}/{tooltipData.classPropCount} 个属性</span>
                       ) : tooltipData.instPropCount != null ? (
-                        <span className="text-[10px] text-zinc-500">实例已填 {tooltipData.instPropCount}/{tooltipData.classPropCount} 个属性</span>
+                        <span className="text-[10px] text-text-muted">实例已填 {tooltipData.instPropCount}/{tooltipData.classPropCount} 个属性</span>
                       ) : (
-                        <span className="text-[10px] text-zinc-500">{tooltipData.classPropCount} 个属性</span>
+                        <span className="text-[10px] text-text-muted">{tooltipData.classPropCount} 个属性</span>
                       )}
                     </>
                   )}
@@ -970,13 +976,13 @@ export default function InstancesPage() {
             {/* 右键菜单 */}
             {contextMenu && (
               <div
-                className="fixed z-[10000] rounded-lg border border-zinc-600 bg-zinc-800 p-2 shadow-xl"
+                className="fixed z-[10000] rounded-lg border border-border bg-bg-tertiary p-2 shadow-xl"
                 style={{ left: contextMenu.x, top: contextMenu.y }}
                 onClick={() => setContextMenu(null)}
               >
                 {contextMenu.type === 'edge' ? (
                   <button
-                    className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                    className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
                     onClick={() => handleEdgeContextMenuAction()}
                   >
                     <Info className="h-3.5 w-3.5" />
@@ -985,21 +991,21 @@ export default function InstancesPage() {
                 ) : selectedInstance ? (
                   <>
                     <button
-                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
                       onClick={() => handleContextMenuAction('view')}
                     >
                       <Info className="h-3.5 w-3.5" />
                       查看
                     </button>
                     <button
-                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700"
+                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
                       onClick={() => handleContextMenuAction('edit')}
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       编辑
                     </button>
                     <button
-                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-accent-red hover:bg-zinc-700"
+                      className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-xs text-accent-red hover:bg-bg-hover"
                       onClick={() => handleContextMenuAction('delete')}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -1014,11 +1020,11 @@ export default function InstancesPage() {
             {selectedEdge && (
               <>
                 <div className="absolute inset-0 z-10" onClick={() => setSelectedEdgeId(null)} />
-                <div className="absolute right-0 top-0 z-20 h-full w-72 border-l border-zinc-700 bg-zinc-900/95 p-4 backdrop-blur-sm">
+                <div className="absolute right-0 top-0 z-20 h-full w-72 border-l border-border bg-bg-secondary/95 p-4 backdrop-blur-sm">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-semibold text-zinc-200">关系详情</h3>
+                    <h3 className="text-sm font-semibold text-text-primary">关系详情</h3>
                     <button
-                      className="rounded p-1 text-zinc-500 hover:text-zinc-300"
+                      className="rounded p-1 text-text-muted hover:text-text-secondary"
                       onClick={() => setSelectedEdgeId(null)}
                     >
                       <Trash2 className="h-4 w-4" style={{ display: 'none' }} />
@@ -1027,22 +1033,22 @@ export default function InstancesPage() {
                   </div>
                   <div className="space-y-4">
                     <div>
-                      <span className="text-xs text-zinc-500">名称</span>
-                      <p className="text-sm text-zinc-200 font-medium">{selectedEdge.name}</p>
+                      <span className="text-xs text-text-muted">名称</span>
+                      <p className="text-sm text-text-primary font-medium">{selectedEdge.name}</p>
                     </div>
                     {selectedEdge.description && (
                       <div>
-                        <span className="text-xs text-zinc-500">描述</span>
-                        <p className="text-sm text-zinc-400 mt-1">{selectedEdge.description}</p>
+                        <span className="text-xs text-text-muted">描述</span>
+                        <p className="text-sm text-text-secondary mt-1">{selectedEdge.description}</p>
                       </div>
                     )}
                     <div>
-                      <span className="text-xs text-zinc-500">端点</span>
+                      <span className="text-xs text-text-muted">端点</span>
                       {selectedEdge.endpoints.map((ep, i) => {
                         const srcCls = classes.find((c) => c.id === ep.sourceClassId)
                         const tgtCls = classes.find((c) => c.id === ep.targetClassId)
                         return (
-                          <p key={i} className="text-sm text-zinc-300">
+                          <p key={i} className="text-sm text-text-secondary">
                             {srcCls?.label || srcCls?.name || ep.sourceClassId} → {tgtCls?.label || tgtCls?.name || ep.targetClassId}
                           </p>
                         )

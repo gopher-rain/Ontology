@@ -414,13 +414,13 @@ export default function ReasoningPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { icon: GitBranch, title: '类推理', desc: '继承链推导、属性继承、隐式关系发现、影响分析', color: '#c586c0' },
-                { icon: User, title: '实例推理', desc: '类型推断、属性画像、关系网络、关系链', color: '#569cd6' },
-                { icon: Route, title: '交互探索', desc: '实体间路径搜索、假设推理', color: '#4ec9b0' },
-                { icon: Target, title: '规则推理', desc: '推理规则评估、实例命中检测', color: '#a855f7' },
+                { icon: GitBranch, title: '类推理', desc: '继承链推导、属性继承、隐式关系发现、影响分析', color: 'var(--color-accent-pink)' },
+                { icon: User, title: '实例推理', desc: '类型推断、属性画像、关系网络、关系链', color: 'var(--color-accent-blue)' },
+                { icon: Route, title: '交互探索', desc: '实体间路径搜索、假设推理', color: 'var(--color-accent-cyan)' },
+                { icon: Target, title: '规则推理', desc: '推理规则评估、实例命中检测', color: 'var(--color-accent-purple)' },
               ].map((item) => (
                 <div key={item.title} className="group flex items-start gap-3 rounded-lg border border-border bg-bg-secondary p-4 transition-colors hover:border-border cursor-default">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${item.color}14` }}>
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `color-mix(in srgb, ${item.color} 8%, transparent)` }}>
                     <item.icon className="h-4 w-4" style={{ color: item.color }} />
                   </div>
                   <div>
