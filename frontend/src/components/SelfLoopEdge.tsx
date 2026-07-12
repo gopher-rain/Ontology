@@ -8,6 +8,12 @@ export default function SelfLoopEdge({
   id,
   sourceX,
   sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  sourceHandleId,
+  targetHandleId,
   style = {},
   markerEnd,
   label,
@@ -31,7 +37,20 @@ export default function SelfLoopEdge({
 
   return (
     <>
-      <BaseEdge id={id} path="" style={{ opacity: 0 }} />
+      <BaseEdge
+        id={id}
+        path={loopPath}
+        sourceX={sourceX}
+        sourceY={sourceY}
+        targetX={targetX}
+        targetY={targetY}
+        sourcePosition={sourcePosition}
+        targetPosition={targetPosition}
+        sourceHandleId={sourceHandleId}
+        targetHandleId={targetHandleId}
+        style={{ ...style, opacity: 0 }}
+        markerEnd={markerEnd}
+      />
       <EdgeLabelRenderer>
         <svg
           style={{
@@ -54,13 +73,13 @@ export default function SelfLoopEdge({
               markerHeight={6}
               orient="auto-start-reverse"
             >
-              <path d="M 0 0 L 10 5 L 0 10 z" fill={style.stroke || '#a78bfa'} />
+              <path d="M 0 0 L 10 5 L 0 10 z" fill={style.stroke || 'var(--color-accent-purple)'} />
             </marker>
           </defs>
           <path
             d={loopPath}
             fill="none"
-            stroke={style.stroke || '#a78bfa'}
+            stroke={style.stroke || 'var(--color-accent-purple)'}
             strokeWidth={style.strokeWidth || 1.5}
             strokeDasharray={style.strokeDasharray}
             markerEnd={`url(#selfloop-arrow-${id})`}
@@ -78,14 +97,14 @@ export default function SelfLoopEdge({
           >
             <div
               style={{
-                background: labelBgStyle?.fill || '#1a1a24',
+                background: labelBgStyle?.fill || 'var(--color-bg-secondary)',
                 opacity: labelBgStyle?.fillOpacity ?? 0.95,
                 padding: labelBgPadding
                   ? `${(labelBgPadding as [number, number])[1]}px ${(labelBgPadding as [number, number])[0]}px`
                   : '4px 8px',
                 borderRadius: labelBgBorderRadius || 6,
                 fontSize: 11,
-                color: labelStyle?.fill || '#e4e4e7',
+                color: labelStyle?.fill || 'var(--color-text-primary)',
               }}
             >
               {label}

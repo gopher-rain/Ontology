@@ -1,0 +1,28 @@
+# PostgreSQL for DeerFlow
+# Usage: docker compose -f docker-compose.postgres.yaml up -d
+#
+# This starts a standalone PostgreSQL 16 container for DeerFlow.
+# The database and user are auto-created on first start via env vars.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: deerflow-postgres
+    environment:
+      POSTGRES_USER: deerflow
+      POSTGRES_PASSWORD: deerflow123
+      POSTGRES_DB: deerflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deerflow -d deerflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+

@@ -1,0 +1,37 @@
+{
+  "slug": "livestream-supply",
+  "name": "直播电商供应链 2.0",
+  "version": "1.0.0",
+  "description": "覆盖直播电商从选品、招商、上播、订单、发货、结算到分佣的全链路供应链管理本体。",
+  "status": "published",
+  "icon": "video",
+  "color": "#ef4444",
+  "categories": [
+    {
+      "name": "product",
+      "label": "商品选品",
+      "color": "#f97316"
+    },
+    {
+      "name": "talent",
+      "label": "达人管理",
+      "color": "#ec4899"
+    },
+    {
+      "name": "order",
+      "label": "订单履约",
+      "color": "#3b82f6"
+    },
+    {
+      "name": "finance",
+      "label": "财务结算",
+      "color": "#22c55e"
+    }
+  ],
+  "classes": [],
+  "relations": [],
+  "properties": [],
+  "instances": [],
+  "inferenceRules": [],
+  "actionTypes": []
+}

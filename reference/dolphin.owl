@@ -1,0 +1,2317 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://example.org/dolphin-ontology#"
+     xml:base="http://example.org/dolphin-ontology"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+    <owl:Ontology rdf:about="http://example.org/dolphin-ontology"/>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Object Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://example.org/dolphin-ontology#belongsToTaskType -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#belongsToTaskType">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#SeaTunnelComponent"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#TaskType"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#correspondsToDataSource -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#correspondsToDataSource">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#SeaTunnelComponent"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#DolphinDataSource"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasDefaultEngine -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasDefaultEngine">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#TaskType"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#ExecutionEngine"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasDeployMode -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasDeployMode">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#SparkTask"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#DeployMode"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasEngine -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasEngine">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#ExecutionEngine"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasMode -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasMode">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#ExecutionMode"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasSink -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasSink">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#SinkConnector"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasSinkDatasource -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasSinkDatasource">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#DolphinDataSource"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasSource -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasSource">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#SourceConnector"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasSourceDatasource -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasSourceDatasource">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#DolphinDataSource"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#hasTransform -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#hasTransform">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#Transform"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#supportsEngine -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#supportsEngine">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#SeaTunnelComponent"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#ExecutionEngine"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#supportsMode -->
+
+    <owl:ObjectProperty rdf:about="http://example.org/dolphin-ontology#supportsMode">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#SeaTunnelComponent"/>
+        <rdfs:range rdf:resource="http://example.org/dolphin-ontology#ExecutionMode"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Data properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datasource_type -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datasource_type">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_custom_config -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_custom_config">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_custom_param -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_custom_param">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_ds_type -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_ds_type">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_dt_type -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_dt_type">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_job_speed_byte -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_job_speed_byte">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_job_speed_record -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_job_speed_record">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_json_config -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_json_config">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_post_statements -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_post_statements">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_pre_statements -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_pre_statements">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_sql -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_sql">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_target_table -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#datax_target_table">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_batch_size -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_batch_size">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_buffer_count -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_buffer_count">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_buffer_size -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_buffer_size">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_check_interval -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_check_interval">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_config_extra -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_config_extra">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_enable_2pc -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_enable_2pc">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_enable_delete -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_enable_delete">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_fenodes -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_fenodes">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_format -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_format">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_label_prefix -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_label_prefix">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_password -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_password">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_read_json_by_line -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_read_json_by_line">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_schema_save_mode -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_schema_save_mode">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_target_database -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_target_database">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_target_table -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_target_table">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_username -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#doris_username">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#env_checkpoint_interval -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#env_checkpoint_interval">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#env_checkpoint_timeout -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#env_checkpoint_timeout">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#env_job_name -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#env_job_name">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#env_parallelism -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#env_parallelism">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#env_retry_times -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#env_retry_times">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#has_datax_template -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#has_datax_template">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#has_env_template -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#has_env_template">
+        <rdfs:domain rdf:resource="http://example.org/dolphin-ontology#ExecutionMode"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#has_hocon_template -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#has_hocon_template">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#input_name -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#input_name">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_bootstrap_servers -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_bootstrap_servers">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_commit_on_checkpoint -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_commit_on_checkpoint">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_consumer_group -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_consumer_group">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_debezium_record_include_schema -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_debezium_record_include_schema">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_format -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_format">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_max_poll_records -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_max_poll_records">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_poll_timeout -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_poll_timeout">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_schema_fields -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_schema_fields">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_start_mode -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_start_mode">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_topic_name -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#kafka_topic_name">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_database -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#mysql_database">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_hostname -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#mysql_hostname">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_password -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#mysql_password">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_port -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#mysql_port">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_server_id -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#mysql_server_id">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_table -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#mysql_table">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_username -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#mysql_username">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#optional_params -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#optional_params">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_database -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_database">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_driver -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_driver">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_jdbc_url -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_jdbc_url">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_password -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_password">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_primary_keys -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_primary_keys">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_query -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_query">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_schema -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_schema">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_table -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_table">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_username -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#oracle_username">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#output_name -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#output_name">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#python_raw_script -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#python_raw_script">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#required_params -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#required_params">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#seatunnel_deploy_mode -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#seatunnel_deploy_mode">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#seatunnel_master -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#seatunnel_master">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#seatunnel_program_type -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#seatunnel_program_type">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#seatunnel_start_script -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#seatunnel_start_script">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#seatunnel_version -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#seatunnel_version">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#shell_raw_script -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#shell_raw_script">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#shell_type -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#shell_type">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_app_args -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_app_args">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_app_name -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_app_name">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_deploy_mode -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_deploy_mode">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_driver_cores -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_driver_cores">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_driver_memory -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_driver_memory">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_executor_cores -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_executor_cores">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_executor_memory -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_executor_memory">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_main_class -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_main_class">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_main_jar -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_main_jar">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_num_executors -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#spark_num_executors">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_content -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_content">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_datasource_name -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_datasource_name">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_db_type -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_db_type">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_post_statements -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_post_statements">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_pre_statements -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_pre_statements">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_receivers -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_receivers">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_receivers_cc -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_receivers_cc">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_show_type -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_show_type">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_title -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_title">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_type -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_type">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_udfs -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#sql_udfs">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_cpu_quota -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_cpu_quota">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_delay_time -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_delay_time">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_description -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_description">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_environment_code -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_environment_code">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_fail_retry_interval -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_fail_retry_interval">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_fail_retry_times -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_fail_retry_times">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_memory_max -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_memory_max">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_name -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_name">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_priority -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_priority">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_timeout -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_timeout">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#task_worker_group -->
+
+    <owl:DatatypeProperty rdf:about="http://example.org/dolphin-ontology#task_worker_group">
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Classes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://example.org/dolphin-ontology#CopyTransform -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#CopyTransform">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#Transform"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#DataSource -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#DataSource">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#DataXTask -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#DataXTask">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#TaskType"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#DeployMode -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#DeployMode">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#DolphinDataSource -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#DolphinDataSource">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#DorisSink -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#DorisSink">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SinkConnector"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ExecutionEngine -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#ExecutionEngine">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ExecutionMode -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#ExecutionMode">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#FieldMapperTransform -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#FieldMapperTransform">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#Transform"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#FilterTransform -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#FilterTransform">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#Transform"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#FlinkEngine -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#FlinkEngine">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#ExecutionEngine"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#KafkaSource -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#KafkaSource">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SourceConnector"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#MysqlBatchSource -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#MysqlBatchSource">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SourceConnector"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#MysqlCdcSource -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#MysqlCdcSource">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SourceConnector"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#OracleSink -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#OracleSink">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SinkConnector"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#OracleSource -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#OracleSource">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SourceConnector"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#PythonTask -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#PythonTask">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#TaskType"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ReplaceTransform -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#ReplaceTransform">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#Transform"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SeaTunnelComponent -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SeaTunnelComponent">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SeaTunnelTask -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SeaTunnelTask">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#TaskType"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ShellTask -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#ShellTask">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#TaskType"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SinkConnector -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SinkConnector">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SeaTunnelComponent"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SourceConnector -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SourceConnector">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SeaTunnelComponent"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SparkEngine -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SparkEngine">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#ExecutionEngine"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SparkTask -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SparkTask">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#TaskType"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SplitTransform -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SplitTransform">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#Transform"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SqlTask -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SqlTask">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#TaskType"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#SqlTransform -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#SqlTransform">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#Transform"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#TaskType -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#TaskType">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#Transform -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#Transform">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#SeaTunnelComponent"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ValidCombination -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#ValidCombination">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+    </owl:Class>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ZetaEngine -->
+
+    <owl:Class rdf:about="http://example.org/dolphin-ontology#ZetaEngine">
+        <rdfs:subClassOf rdf:resource="http://example.org/dolphin-ontology#ExecutionEngine"/>
+    </owl:Class>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Individuals
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://example.org/dolphin-ontology#batch_mode -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#batch_mode">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ExecutionMode"/>
+        <has_env_template>env {
+  job.mode = &quot;BATCH&quot;
+  parallelism = ${{parallelism}}
+  job.retry.times = ${{retry_times}}
+  job.name = &quot;${{job_name}}&quot;
+}</has_env_template>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#client_deploy -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#client_deploy">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DeployMode"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#cluster_deploy -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#cluster_deploy">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DeployMode"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#copy_transform -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#copy_transform">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#CopyTransform"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <has_hocon_template>transform {
+  Copy {
+    plugin_input = &quot;${{input_name}}&quot;
+    plugin_output = &quot;${{transform_output_name}}&quot;
+    fields {
+${{copy_fields}}
+    }
+  }
+}</has_hocon_template>
+        <optional_params>input_name,output_name</optional_params>
+        <required_params>copy_fields</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#datax_task -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#datax_task">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DataXTask"/>
+        <optional_params>custom_config,job_speed_byte,job_speed_record,pre_statements,post_statements,json_config</optional_params>
+        <required_params>ds_type,datasource,dt_type,data_target,sql,target_table</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_batch_sink -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#doris_batch_sink">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DorisSink"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <correspondsToDataSource rdf:resource="http://example.org/dolphin-ontology#ds_doris"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <supportsMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <doris_batch_size rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10000</doris_batch_size>
+        <doris_buffer_count rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</doris_buffer_count>
+        <doris_buffer_size rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1048576</doris_buffer_size>
+        <doris_check_interval rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10000</doris_check_interval>
+        <doris_config_extra></doris_config_extra>
+        <doris_enable_2pc>true</doris_enable_2pc>
+        <doris_enable_delete>false</doris_enable_delete>
+        <doris_fenodes>${{env.doris.fenodes}}</doris_fenodes>
+        <doris_format>json</doris_format>
+        <doris_label_prefix>batch</doris_label_prefix>
+        <doris_password>${{env.doris.password}}</doris_password>
+        <doris_read_json_by_line>true</doris_read_json_by_line>
+        <doris_schema_save_mode>IGNORE</doris_schema_save_mode>
+        <doris_username>${{env.doris.username}}</doris_username>
+        <has_hocon_template>sink {
+  Doris {
+    plugin_input = &quot;${{sink_input_name}}&quot;
+    fenodes = &quot;${{doris_fenodes}}&quot;
+    username = &quot;${{doris_username}}&quot;
+    password = &quot;${{doris_password}}&quot;
+    database = &quot;${{doris_target_database}}&quot;
+    table = &quot;${{doris_target_table}}&quot;
+    sink.label-prefix = &quot;${{doris_label_prefix}}&quot;
+    sink.enable-2pc = &quot;${{doris_enable_2pc}}&quot;
+    sink.enable-delete = &quot;${{doris_enable_delete}}&quot;
+    schema_save_mode = &quot;${{doris_schema_save_mode}}&quot;
+    doris.batch.size = ${{doris_batch_size}}
+    sink.buffer-count = ${{doris_buffer_count}}
+    sink.check-interval = ${{doris_check_interval}}
+    sink.buffer-size = ${{doris_buffer_size}}
+    doris.config {
+      format = &quot;${{doris_format}}&quot;
+      read_json_by_line = &quot;${{doris_read_json_by_line}}&quot;
+${{doris_config_extra}}
+    }
+  }
+}</has_hocon_template>
+        <input_name>oracle_result</input_name>
+        <optional_params>doris_fenodes,doris_username,doris_password,doris_label_prefix,doris_enable_2pc,doris_enable_delete,doris_schema_save_mode,doris_batch_size,doris_buffer_count,doris_check_interval,doris_buffer_size,doris_format,doris_read_json_by_line,doris_config_extra,input_name</optional_params>
+        <required_params>doris_target_database,doris_target_table</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#doris_streaming_sink -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#doris_streaming_sink">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DorisSink"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <correspondsToDataSource rdf:resource="http://example.org/dolphin-ontology#ds_doris"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <supportsMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <doris_batch_size rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">500</doris_batch_size>
+        <doris_buffer_count rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</doris_buffer_count>
+        <doris_buffer_size rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1048576</doris_buffer_size>
+        <doris_check_interval rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">120000</doris_check_interval>
+        <doris_config_extra></doris_config_extra>
+        <doris_enable_2pc>true</doris_enable_2pc>
+        <doris_enable_delete>true</doris_enable_delete>
+        <doris_fenodes>${{env.doris.fenodes}}</doris_fenodes>
+        <doris_format>json</doris_format>
+        <doris_label_prefix>streaming</doris_label_prefix>
+        <doris_password>${{env.doris.password}}</doris_password>
+        <doris_read_json_by_line>true</doris_read_json_by_line>
+        <doris_schema_save_mode>IGNORE</doris_schema_save_mode>
+        <doris_username>${{env.doris.username}}</doris_username>
+        <has_hocon_template>sink {
+  Doris {
+    plugin_input = &quot;${{sink_input_name}}&quot;
+    fenodes = &quot;${{doris_fenodes}}&quot;
+    username = &quot;${{doris_username}}&quot;
+    password = &quot;${{doris_password}}&quot;
+    database = &quot;${{doris_target_database}}&quot;
+    table = &quot;${{doris_target_table}}&quot;
+    sink.label-prefix = &quot;${{doris_label_prefix}}&quot;
+    sink.enable-2pc = &quot;${{doris_enable_2pc}}&quot;
+    sink.enable-delete = &quot;${{doris_enable_delete}}&quot;
+    schema_save_mode = &quot;${{doris_schema_save_mode}}&quot;
+    doris.batch.size = ${{doris_batch_size}}
+    sink.buffer-count = ${{doris_buffer_count}}
+    sink.check-interval = ${{doris_check_interval}}
+    sink.buffer-size = ${{doris_buffer_size}}
+    doris.config {
+      format = &quot;${{doris_format}}&quot;
+      read_json_by_line = &quot;${{doris_read_json_by_line}}&quot;
+${{doris_config_extra}}
+    }
+  }
+}</has_hocon_template>
+        <input_name>kafka_result</input_name>
+        <optional_params>doris_fenodes,doris_username,doris_password,doris_label_prefix,doris_enable_2pc,doris_enable_delete,doris_schema_save_mode,doris_batch_size,doris_buffer_count,doris_check_interval,doris_buffer_size,doris_format,doris_read_json_by_line,doris_config_extra,input_name</optional_params>
+        <required_params>doris_target_database,doris_target_table</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ds_doris -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#ds_doris">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DolphinDataSource"/>
+        <datasource_type>DORIS</datasource_type>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ds_mysql -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#ds_mysql">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DolphinDataSource"/>
+        <datasource_type>MYSQL</datasource_type>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ds_oracle -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#ds_oracle">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DolphinDataSource"/>
+        <datasource_type>ORACLE</datasource_type>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#ds_postgresql -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#ds_postgresql">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DolphinDataSource"/>
+        <datasource_type>POSTGRESQL</datasource_type>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#fieldmapper_transform -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#fieldmapper_transform">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#FieldMapperTransform"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <has_hocon_template>transform {
+  FieldMapper {
+    plugin_input = &quot;${{input_name}}&quot;
+    plugin_output = &quot;${{transform_output_name}}&quot;
+    field_mapper = {
+${{field_mapper}}
+    }
+  }
+}</has_hocon_template>
+        <optional_params>input_name,output_name</optional_params>
+        <required_params>field_mapper</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#filter_transform -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#filter_transform">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#FilterTransform"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <has_hocon_template>transform {
+  Filter {
+    plugin_input = &quot;${{input_name}}&quot;
+    plugin_output = &quot;${{transform_output_name}}&quot;
+    fields = [${{filter_fields}}]
+  }
+}</has_hocon_template>
+        <optional_params>input_name,output_name</optional_params>
+        <required_params>filter_fields</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#flink_engine -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#flink_engine">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#FlinkEngine"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#kafka_source -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#kafka_source">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#KafkaSource"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <supportsMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <has_hocon_template>source {
+  Kafka {
+    plugin_output = &quot;${{output_name}}&quot;
+    bootstrap.servers = &quot;${{kafka_bootstrap_servers}}&quot;
+    topic = &quot;${{kafka_topic_name}}&quot;
+    start_mode = &quot;${{kafka_start_mode}}&quot;
+    consumer.group = &quot;${{kafka_consumer_group}}&quot;
+    commit_on_checkpoint = ${{kafka_commit_on_checkpoint}}
+    poll.timeout = ${{kafka_poll_timeout}}
+    kafka.config = {
+      client.id = &quot;${{kafka_consumer_group}}&quot;
+      max.poll.records = ${{kafka_max_poll_records}}
+    }
+    schema = {
+      fields {
+${{kafka_schema_fields}}
+      }
+    }
+    debezium_record_include_schema = ${{kafka_debezium_record_include_schema}}
+    format = &quot;${{kafka_format}}&quot;
+  }
+}</has_hocon_template>
+        <kafka_bootstrap_servers>${{env.kafka.bootstrap_servers}}</kafka_bootstrap_servers>
+        <kafka_commit_on_checkpoint rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</kafka_commit_on_checkpoint>
+        <kafka_consumer_group>auto</kafka_consumer_group>
+        <kafka_debezium_record_include_schema rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</kafka_debezium_record_include_schema>
+        <kafka_format>debezium_json</kafka_format>
+        <kafka_max_poll_records rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">500</kafka_max_poll_records>
+        <kafka_poll_timeout rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1000</kafka_poll_timeout>
+        <kafka_start_mode>earliest</kafka_start_mode>
+        <optional_params>kafka_bootstrap_servers,kafka_format,kafka_start_mode,kafka_consumer_group,kafka_commit_on_checkpoint,kafka_poll_timeout,kafka_max_poll_records,kafka_debezium_record_include_schema,output_name</optional_params>
+        <output_name>kafka_result</output_name>
+        <required_params>kafka_topic_name,kafka_schema_fields</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#local_deploy -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#local_deploy">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#DeployMode"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_batch_source -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#mysql_batch_source">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#MysqlBatchSource"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <correspondsToDataSource rdf:resource="http://example.org/dolphin-ontology#ds_mysql"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <supportsMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <has_hocon_template>source {
+  Jdbc {
+    plugin_output = &quot;${{output_name}}&quot;
+    url = &quot;jdbc:mysql://${{mysql_hostname}}:${{mysql_port}}/${{mysql_database}}&quot;
+    driver = &quot;com.mysql.cj.jdbc.Driver&quot;
+    username = &quot;${{mysql_username}}&quot;
+    password = &quot;${{mysql_password}}&quot;
+    query = &quot;SELECT * FROM ${{mysql_table}}&quot;
+  }
+}</has_hocon_template>
+        <mysql_port rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3306</mysql_port>
+        <optional_params>mysql_port,output_name</optional_params>
+        <output_name>mysql_batch_result</output_name>
+        <required_params>mysql_hostname,mysql_username,mysql_password,mysql_database,mysql_table</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#mysql_cdc_source -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#mysql_cdc_source">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#MysqlCdcSource"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <correspondsToDataSource rdf:resource="http://example.org/dolphin-ontology#ds_mysql"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <supportsMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <has_hocon_template>source {
+  MySQL-CDC {
+    plugin_output = &quot;${{output_name}}&quot;
+    server-id = &quot;${{mysql_server_id}}&quot;
+    hostname = &quot;${{mysql_hostname}}&quot;
+    port = ${{mysql_port}}
+    username = &quot;${{mysql_username}}&quot;
+    password = &quot;${{mysql_password}}&quot;
+    database-name = &quot;${{mysql_database}}&quot;
+    table-name = &quot;${{mysql_table}}&quot;
+  }
+}</has_hocon_template>
+        <mysql_port rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3306</mysql_port>
+        <mysql_server_id>5400</mysql_server_id>
+        <optional_params>mysql_port,mysql_server_id,output_name</optional_params>
+        <output_name>mysql_cdc_result</output_name>
+        <required_params>mysql_hostname,mysql_username,mysql_password,mysql_database,mysql_table</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_sink -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#oracle_sink">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#OracleSink"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <correspondsToDataSource rdf:resource="http://example.org/dolphin-ontology#ds_oracle"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <supportsMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <supportsMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <has_hocon_template>sink {
+  Oracle {
+    plugin_input = &quot;${{sink_input_name}}&quot;
+    url = &quot;${{oracle_jdbc_url}}&quot;
+    driver = &quot;oracle.jdbc.OracleDriver&quot;
+    username = &quot;${{oracle_username}}&quot;
+    password = &quot;${{oracle_password}}&quot;
+    generate_sink_sql = true
+    database = &quot;${{oracle_database}}&quot;
+    table = &quot;${{oracle_table}}&quot;
+    primary_keys = [${{oracle_primary_keys}}]
+  }
+}</has_hocon_template>
+        <input_name>source_result</input_name>
+        <optional_params>input_name,oracle_driver</optional_params>
+        <oracle_driver>oracle.jdbc.OracleDriver</oracle_driver>
+        <oracle_primary_keys>&quot;id&quot;</oracle_primary_keys>
+        <required_params>oracle_jdbc_url,oracle_username,oracle_password,oracle_database,oracle_table,oracle_primary_keys</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#oracle_source -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#oracle_source">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#OracleSource"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <correspondsToDataSource rdf:resource="http://example.org/dolphin-ontology#ds_oracle"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <supportsEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <supportsMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <has_hocon_template>source {
+  Oracle {
+    plugin_output = &quot;${{output_name}}&quot;
+    url = &quot;${{oracle_jdbc_url}}&quot;
+    driver = &quot;${{oracle_driver}}&quot;
+    username = &quot;${{oracle_username}}&quot;
+    password = &quot;${{oracle_password}}&quot;
+    query = &quot;SELECT * FROM ${{oracle_schema}}.${{oracle_table}}&quot;
+  }
+}</has_hocon_template>
+        <optional_params>oracle_driver,output_name</optional_params>
+        <oracle_driver>oracle.jdbc.OracleDriver</oracle_driver>
+        <output_name>oracle_result</output_name>
+        <required_params>oracle_jdbc_url,oracle_username,oracle_password,oracle_schema,oracle_table</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#python_task -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#python_task">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#PythonTask"/>
+        <optional_params></optional_params>
+        <required_params>raw_script</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#replace_transform -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#replace_transform">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ReplaceTransform"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <has_hocon_template>transform {
+  Replace {
+    plugin_input = &quot;${{input_name}}&quot;
+    plugin_output = &quot;${{transform_output_name}}&quot;
+    replace_field = &quot;${{replace_field}}&quot;
+    pattern = &quot;${{replace_pattern}}&quot;
+    replacement = &quot;${{replace_replacement}}&quot;
+    is_regex = ${{replace_is_regex}}
+  }
+}</has_hocon_template>
+        <optional_params>input_name,output_name</optional_params>
+        <required_params>replace_field,replace_pattern,replace_replacement,replace_is_regex</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#seatunnel_task -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#seatunnel_task">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#SeaTunnelTask"/>
+        <hasDefaultEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#shell_task -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#shell_task">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ShellTask"/>
+        <optional_params></optional_params>
+        <required_params>raw_script</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_engine -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#spark_engine">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#SparkEngine"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#spark_task -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#spark_task">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#SparkTask"/>
+        <hasDefaultEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <optional_params>driver_cores,driver_memory,num_executors,executor_memory,executor_cores,app_args,app_name,jar_resource_id,others</optional_params>
+        <required_params>main_class,main_jar,deploy_mode,master</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#split_transform -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#split_transform">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#SplitTransform"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <has_hocon_template>transform {
+  Split {
+    plugin_input = &quot;${{input_name}}&quot;
+    plugin_output = &quot;${{transform_output_name}}&quot;
+    separator = &quot;${{split_separator}}&quot;
+    split_field = &quot;${{split_field}}&quot;
+    output_fields = [${{split_output_fields}}]
+  }
+}</has_hocon_template>
+        <optional_params>input_name,output_name</optional_params>
+        <required_params>split_separator,split_field,split_output_fields</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_task -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#sql_task">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#SqlTask"/>
+        <optional_params>sql_type,pre_statements,post_statements,udfs,show_type</optional_params>
+        <required_params>db_type,datasource,sql_content</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#sql_transform -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#sql_transform">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#SqlTransform"/>
+        <belongsToTaskType rdf:resource="http://example.org/dolphin-ontology#seatunnel_task"/>
+        <has_hocon_template>transform {
+  Sql {
+    plugin_input = &quot;${{input_name}}&quot;
+    plugin_output = &quot;${{transform_output_name}}&quot;
+    query = &quot;&quot;&quot;
+${{transform_query}}
+    &quot;&quot;&quot;
+  }
+}</has_hocon_template>
+        <optional_params>input_name,output_name</optional_params>
+        <required_params>transform_query</required_params>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#streaming_mode -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#streaming_mode">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ExecutionMode"/>
+        <has_env_template>env {
+  job.mode = &quot;STREAMING&quot;
+  parallelism = ${{parallelism}}
+  checkpoint.interval = &quot;${{checkpoint_interval}}&quot;
+  checkpoint.timeout = &quot;${{checkpoint_timeout}}&quot;
+  job.retry.times = ${{retry_times}}
+  job.name = &quot;${{job_name}}&quot;
+}</has_env_template>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_datax_mysql_doris -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_datax_mysql_doris">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSinkDatasource rdf:resource="http://example.org/dolphin-ontology#ds_doris"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_mysql"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_datax_mysql_oracle -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_datax_mysql_oracle">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSinkDatasource rdf:resource="http://example.org/dolphin-ontology#ds_oracle"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_mysql"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_datax_oracle_doris -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_datax_oracle_doris">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSinkDatasource rdf:resource="http://example.org/dolphin-ontology#ds_doris"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_oracle"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_datax_oracle_oracle -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_datax_oracle_oracle">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSinkDatasource rdf:resource="http://example.org/dolphin-ontology#ds_oracle"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_oracle"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_datax_oracle_postgresql -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_datax_oracle_postgresql">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSinkDatasource rdf:resource="http://example.org/dolphin-ontology#ds_postgresql"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_oracle"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_datax_postgresql_doris -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_datax_postgresql_doris">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSinkDatasource rdf:resource="http://example.org/dolphin-ontology#ds_doris"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_postgresql"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_kafka_doris_streaming -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_kafka_doris_streaming">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#kafka_source"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_kafka_doris_streaming_copy -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_kafka_doris_streaming_copy">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#kafka_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#copy_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_kafka_doris_streaming_fieldmapper -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_kafka_doris_streaming_fieldmapper">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#kafka_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#fieldmapper_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_kafka_doris_streaming_filter -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_kafka_doris_streaming_filter">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#kafka_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#filter_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_kafka_doris_streaming_replace -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_kafka_doris_streaming_replace">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#kafka_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#replace_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_kafka_doris_streaming_split -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_kafka_doris_streaming_split">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#kafka_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#split_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_kafka_doris_streaming_sql -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_kafka_doris_streaming_sql">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#kafka_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#sql_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_kafka_oracle_streaming -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_kafka_oracle_streaming">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#oracle_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#kafka_source"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_batch_doris_batch -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_batch_doris_batch">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_batch_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_batch_source"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_batch_oracle_batch -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_batch_oracle_batch">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#oracle_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_batch_source"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_cdc_source"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_copy -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_copy">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_cdc_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#copy_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_fieldmapper -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_fieldmapper">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_cdc_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#fieldmapper_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_filter -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_filter">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_cdc_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#filter_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_replace -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_replace">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_cdc_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#replace_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_split -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_split">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_cdc_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#split_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_sql -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_cdc_doris_streaming_sql">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_streaming_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_cdc_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#sql_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_mysql_cdc_oracle_streaming -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_mysql_cdc_oracle_streaming">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#streaming_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#oracle_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#mysql_cdc_source"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_oracle_doris_batch -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_oracle_doris_batch">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_batch_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#oracle_source"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_oracle_doris_batch_copy -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_oracle_doris_batch_copy">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_batch_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#oracle_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#copy_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_oracle_doris_batch_fieldmapper -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_oracle_doris_batch_fieldmapper">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_batch_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#oracle_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#fieldmapper_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_oracle_doris_batch_filter -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_oracle_doris_batch_filter">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_batch_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#oracle_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#filter_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_oracle_doris_batch_replace -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_oracle_doris_batch_replace">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_batch_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#oracle_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#replace_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_oracle_doris_batch_split -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_oracle_doris_batch_split">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_batch_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#oracle_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#split_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_oracle_doris_batch_sql -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_oracle_doris_batch_sql">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#doris_batch_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#oracle_source"/>
+        <hasTransform rdf:resource="http://example.org/dolphin-ontology#sql_transform"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_oracle_oracle_batch -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_oracle_oracle_batch">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#flink_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#spark_engine"/>
+        <hasEngine rdf:resource="http://example.org/dolphin-ontology#zeta_engine"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSink rdf:resource="http://example.org/dolphin-ontology#oracle_sink"/>
+        <hasSource rdf:resource="http://example.org/dolphin-ontology#oracle_source"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_sql_doris -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_sql_doris">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_doris"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_sql_mysql -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_sql_mysql">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_mysql"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_sql_oracle -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_sql_oracle">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_oracle"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#vc_sql_postgresql -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#vc_sql_postgresql">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ValidCombination"/>
+        <hasMode rdf:resource="http://example.org/dolphin-ontology#batch_mode"/>
+        <hasSourceDatasource rdf:resource="http://example.org/dolphin-ontology#ds_postgresql"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://example.org/dolphin-ontology#zeta_engine -->
+
+    <owl:NamedIndividual rdf:about="http://example.org/dolphin-ontology#zeta_engine">
+        <rdf:type rdf:resource="http://example.org/dolphin-ontology#ZetaEngine"/>
+    </owl:NamedIndividual>
+</rdf:RDF>
+
+
+
+<!-- Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi -->
+

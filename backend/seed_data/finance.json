@@ -1,0 +1,1621 @@
+{
+  "name": "财务分析本体",
+  "version": "1.0.0",
+  "slug": "finance",
+  "description": "企业财务分析知识本体，覆盖组织架构（公司/利润中心/成本中心）、项目结构（WBS/项目信息）、核算体系（科目/成本要素/功能范围）、指标分类（收入/损益/成本费用/资产负债）、度量类型（余额/发生额/计算指标）及数据来源（凭证明细/成本汇总/资产卡片），支撑多维度财务指标分析与管理报表编制。",
+  "status": "active",
+  "icon": "Landmark",
+  "color": "#3b82f6",
+  "classes": [
+    {
+      "id": "fin-organization-unit",
+      "ontologyId": "finance",
+      "name": "OrganizationUnit",
+      "label": "组织单位",
+      "description": "企业组织架构的抽象基类，包括公司、利润中心、成本中心等层级",
+      "icon": "Building2",
+      "iconColor": "#3b82f6"
+    },
+    {
+      "id": "fin-company",
+      "ontologyId": "finance",
+      "name": "Company",
+      "label": "公司",
+      "description": "企业集团下的法人实体，每个公司下设多个利润中心，是财务核算的基本法人单位",
+      "icon": "Building",
+      "iconColor": "#2563eb",
+      "parentClassId": "fin-organization-unit"
+    },
+    {
+      "id": "fin-profit-center",
+      "ontologyId": "finance",
+      "name": "ProfitCenter",
+      "label": "利润中心",
+      "description": "企业内部的利润核算单元，归属公司管理，用于衡量利润贡献的最小组织单元",
+      "icon": "PieChart",
+      "iconColor": "#22c55e",
+      "parentClassId": "fin-organization-unit"
+    },
+    {
+      "id": "fin-cost-center",
+      "ontologyId": "finance",
+      "name": "CostCenter",
+      "label": "成本中心",
+      "description": "企业内部的成本归集和分配单元，归属利润中心，是成本核算的基本组织单元",
+      "icon": "Coins",
+      "iconColor": "#f97316",
+      "parentClassId": "fin-organization-unit"
+    },
+    {
+      "id": "fin-project-structure",
+      "ontologyId": "finance",
+      "name": "ProjectStructure",
+      "label": "项目结构",
+      "description": "项目维度抽象基类，包括WBS、项目信息、市场分类、业务分类等",
+      "icon": "FolderTree",
+      "iconColor": "#8b5cf6"
+    },
+    {
+      "id": "fin-wbs",
+      "ontologyId": "finance",
+      "name": "WBS",
+      "label": "WBS项目",
+      "description": "工作分解结构，SAP中的项目标识，是组织维度解析的核心节点。携带公司、功能范围、请求成本中心、受益利润中心、责任人维度引用",
+      "icon": "GitBranch",
+      "iconColor": "#7c3aed",
+      "parentClassId": "fin-project-structure"
+    },
+    {
+      "id": "fin-wbs-1-level",
+      "ontologyId": "finance",
+      "name": "WBS1Level",
+      "label": "一级WBS",
+      "description": "一级WBS，由WBS编码取前10位派生而来，代表项目定义层级的编码",
+      "icon": "LayoutList",
+      "iconColor": "#a78bfa",
+      "parentClassId": "fin-project-structure"
+    },
+    {
+      "id": "fin-wbs-responsible",
+      "ontologyId": "finance",
+      "name": "WBSResponsible",
+      "label": "责任WBS",
+      "description": "责任WBS，由项目分类和层级决定截取长度，从WBS编码中动态截取，是组织维度解析的关键环节",
+      "icon": "UserCheck",
+      "iconColor": "#c4b5fd",
+      "parentClassId": "fin-project-structure"
+    },
+    {
+      "id": "fin-project-info",
+      "ontologyId": "finance",
+      "name": "ProjectInfo",
+      "label": "项目信息",
+      "description": "项目定义信息，描述项目的基本属性（分类、市场、业务归属），是一级WBS的上级管理视图",
+      "icon": "FileText",
+      "iconColor": "#ddd6fe",
+      "parentClassId": "fin-project-structure"
+    },
+    {
+      "id": "fin-market-classification",
+      "ontologyId": "finance",
+      "name": "MarketClassification",
+      "label": "市场分类",
+      "description": "项目市场分类维度，如国内市场、国际市场等",
+      "icon": "Globe",
+      "iconColor": "#06b6d4",
+      "parentClassId": "fin-project-structure"
+    },
+    {
+      "id": "fin-business-classification",
+      "ontologyId": "finance",
+      "name": "BusinessClassification",
+      "label": "业务分类",
+      "description": "项目业务分类维度，按业务线或产品线划分",
+      "icon": "Briefcase",
+      "iconColor": "#0891b2",
+      "parentClassId": "fin-project-structure"
+    },
+    {
+      "id": "fin-project-group",
+      "ontologyId": "finance",
+      "name": "ProjectGroup",
+      "label": "项目分组",
+      "description": "项目分组维度，用于将多个项目按管理需求聚合",
+      "icon": "Group",
+      "iconColor": "#0e7490",
+      "parentClassId": "fin-project-structure"
+    },
+    {
+      "id": "fin-business-partner",
+      "ontologyId": "finance",
+      "name": "BusinessPartner",
+      "label": "交易伙伴",
+      "description": "交易伙伴抽象基类，包括客户、供应商、交易伙伴等",
+      "icon": "Users",
+      "iconColor": "#ec4899"
+    },
+    {
+      "id": "fin-customer",
+      "ontologyId": "finance",
+      "name": "Customer",
+      "label": "客户",
+      "description": "客户，每个客户关联一个关联类型，按代码区分集团内（1001/1002）和集团外客户",
+      "icon": "User",
+      "iconColor": "#db2777",
+      "parentClassId": "fin-business-partner"
+    },
+    {
+      "id": "fin-vendor",
+      "ontologyId": "finance",
+      "name": "Vendor",
+      "label": "供应商",
+      "description": "供应商，外部服务或物资提供方",
+      "icon": "Truck",
+      "iconColor": "#be185d",
+      "parentClassId": "fin-business-partner"
+    },
+    {
+      "id": "fin-trading-partner",
+      "ontologyId": "finance",
+      "name": "TradingPartner",
+      "label": "交易伙伴",
+      "description": "交易伙伴，内部交易的对方公司",
+      "icon": "ArrowLeftRight",
+      "iconColor": "#9d174d",
+      "parentClassId": "fin-business-partner"
+    },
+    {
+      "id": "fin-affiliated-type",
+      "ontologyId": "finance",
+      "name": "AffiliatedType",
+      "label": "关联类型",
+      "description": "关联类型，标识客户与公司的关系类别，区分集团内和集团外",
+      "icon": "Tag",
+      "iconColor": "#831843",
+      "parentClassId": "fin-business-partner"
+    },
+    {
+      "id": "fin-account",
+      "ontologyId": "finance",
+      "name": "Account",
+      "label": "科目",
+      "description": "总账科目，按科目编码体系统组织，是财务核算的基本分类单元",
+      "icon": "BookOpen",
+      "iconColor": "#14b8a6"
+    },
+    {
+      "id": "fin-cost-accounting",
+      "ontologyId": "finance",
+      "name": "CostAccounting",
+      "label": "成本核算",
+      "description": "成本核算体系抽象基类，包括成本要素和功能范围",
+      "icon": "Calculator",
+      "iconColor": "#f59e0b"
+    },
+    {
+      "id": "fin-cost-element",
+      "ontologyId": "finance",
+      "name": "CostElement",
+      "label": "成本要素",
+      "description": "成本核算要素，按成本要素编码体系组织，用于归集和分配成本",
+      "icon": "ListChecks",
+      "iconColor": "#d97706",
+      "parentClassId": "fin-cost-accounting"
+    },
+    {
+      "id": "fin-functional-area",
+      "ontologyId": "finance",
+      "name": "FunctionalArea",
+      "label": "功能范围",
+      "description": "功能范围，标识成本的功能归属类别，如制造费用、基本生产成本、合同履约成本等",
+      "icon": "Layers",
+      "iconColor": "#b45309",
+      "parentClassId": "fin-cost-accounting"
+    },
+    {
+      "id": "fin-indicator-category",
+      "ontologyId": "finance",
+      "name": "IndicatorCategory",
+      "label": "指标类别",
+      "description": "财务指标分类抽象基类，包括收入类、损益类、成本费用类、资产负债类、资产类",
+      "icon": "BarChart3",
+      "iconColor": "#ef4444"
+    },
+    {
+      "id": "fin-revenue",
+      "ontologyId": "finance",
+      "name": "Revenue",
+      "label": "收入类",
+      "description": "收入类指标，包括集团内收入、集团外收入、科技成果转化收入等",
+      "icon": "TrendingUp",
+      "iconColor": "#22c55e",
+      "parentClassId": "fin-indicator-category"
+    },
+    {
+      "id": "fin-customer-revenue",
+      "ontologyId": "finance",
+      "name": "CustomerRevenue",
+      "label": "按客户收入",
+      "description": "按客户维度统计的收入指标",
+      "icon": "Users",
+      "iconColor": "#16a34a",
+      "parentClassId": "fin-revenue"
+    },
+    {
+      "id": "fin-tech-revenue",
+      "ontologyId": "finance",
+      "name": "TechnologyRevenue",
+      "label": "科技成果转化收入",
+      "description": "科技成果转化产生的收入指标",
+      "icon": "FlaskConical",
+      "iconColor": "#15803d",
+      "parentClassId": "fin-revenue"
+    },
+    {
+      "id": "fin-profit-and-loss",
+      "ontologyId": "finance",
+      "name": "ProfitAndLoss",
+      "label": "损益类",
+      "description": "损益类指标，包括税金及附加、财务费用、投资收益、资产处置损益等",
+      "icon": "Activity",
+      "iconColor": "#f59e0b",
+      "parentClassId": "fin-indicator-category"
+    },
+    {
+      "id": "fin-cost-expense",
+      "ontologyId": "finance",
+      "name": "CostExpense",
+      "label": "成本费用类",
+      "description": "成本费用类指标，包括材料费、人工成本、外包支出、折旧及摊销、管理性费用等",
+      "icon": "Wallet",
+      "iconColor": "#f97316",
+      "parentClassId": "fin-indicator-category"
+    },
+    {
+      "id": "fin-material-cost",
+      "ontologyId": "finance",
+      "name": "MaterialCost",
+      "label": "材料费",
+      "description": "材料费用，包括主要材料、辅助材料、动力费等",
+      "icon": "Package",
+      "iconColor": "#ea580c",
+      "parentClassId": "fin-cost-expense"
+    },
+    {
+      "id": "fin-labor-cost",
+      "ontologyId": "finance",
+      "name": "LaborCost",
+      "label": "人工成本",
+      "description": "人工成本，包括工资、福利费、社保公积金等",
+      "icon": "Users",
+      "iconColor": "#c2410c",
+      "parentClassId": "fin-cost-expense"
+    },
+    {
+      "id": "fin-outsourcing-cost",
+      "ontologyId": "finance",
+      "name": "OutsourcingCost",
+      "label": "外包支出",
+      "description": "外包支出，包括外协费、业务外包技术服务费、外包劳务支出等",
+      "icon": "ExternalLink",
+      "iconColor": "#9a3412",
+      "parentClassId": "fin-cost-expense"
+    },
+    {
+      "id": "fin-depreciation-cost",
+      "ontologyId": "finance",
+      "name": "DepreciationCost",
+      "label": "折旧及摊销",
+      "description": "固定资产折旧和无形资产摊销费用",
+      "icon": "Clock",
+      "iconColor": "#7c2d12",
+      "parentClassId": "fin-cost-expense"
+    },
+    {
+      "id": "fin-management-cost",
+      "ontologyId": "finance",
+      "name": "ManagementCost",
+      "label": "五项管理性费用",
+      "description": "五项管理性费用，包括办公费、差旅费、会议费、招待费、车辆使用费",
+      "icon": "ClipboardList",
+      "iconColor": "#431407",
+      "parentClassId": "fin-cost-expense"
+    },
+    {
+      "id": "fin-manufacturing-overhead",
+      "ontologyId": "finance",
+      "name": "ManufacturingOverhead",
+      "label": "制造费用分摊",
+      "description": "制造费用分摊，将间接制造成本分摊到各成本对象",
+      "icon": "Factory",
+      "iconColor": "#451a03",
+      "parentClassId": "fin-cost-expense"
+    },
+    {
+      "id": "fin-balance-sheet",
+      "ontologyId": "finance",
+      "name": "BalanceSheet",
+      "label": "资产负债类",
+      "description": "资产负债类指标，包括应收类、应付类、合同履约类、存货类、长期资产类",
+      "icon": "Scale",
+      "iconColor": "#8b5cf6",
+      "parentClassId": "fin-indicator-category"
+    },
+    {
+      "id": "fin-receivables-group",
+      "ontologyId": "finance",
+      "name": "ReceivablesGroup",
+      "label": "应收类",
+      "description": "应收账款类指标",
+      "icon": "ArrowDownToLine",
+      "iconColor": "#7c3aed",
+      "parentClassId": "fin-balance-sheet"
+    },
+    {
+      "id": "fin-payables-group",
+      "ontologyId": "finance",
+      "name": "PayablesGroup",
+      "label": "应付类",
+      "description": "应付账款类指标",
+      "icon": "ArrowUpFromLine",
+      "iconColor": "#6d28d9",
+      "parentClassId": "fin-balance-sheet"
+    },
+    {
+      "id": "fin-contract-balances-group",
+      "ontologyId": "finance",
+      "name": "ContractBalancesGroup",
+      "label": "合同履约类",
+      "description": "合同履约成本类指标",
+      "icon": "FileSignature",
+      "iconColor": "#5b21b6",
+      "parentClassId": "fin-balance-sheet"
+    },
+    {
+      "id": "fin-inventory-group",
+      "ontologyId": "finance",
+      "name": "InventoryGroup",
+      "label": "存货类",
+      "description": "存货类指标",
+      "icon": "PackageSearch",
+      "iconColor": "#4c1d95",
+      "parentClassId": "fin-balance-sheet"
+    },
+    {
+      "id": "fin-long-term-asset-group",
+      "ontologyId": "finance",
+      "name": "LongTermAssetGroup",
+      "label": "长期资产类",
+      "description": "长期资产类指标，包括固定资产、无形资产等",
+      "icon": "Building",
+      "iconColor": "#3b0764",
+      "parentClassId": "fin-balance-sheet"
+    },
+    {
+      "id": "fin-asset",
+      "ontologyId": "finance",
+      "name": "Asset",
+      "label": "资产类",
+      "description": "资产类指标",
+      "icon": "Landmark",
+      "iconColor": "#a855f7",
+      "parentClassId": "fin-indicator-category"
+    },
+    {
+      "id": "fin-measure-type",
+      "ontologyId": "finance",
+      "name": "MeasureType",
+      "label": "度量类型",
+      "description": "度量类型的抽象超类，按度量方式分为余额度量、发生额度量、计算指标",
+      "icon": "Ruler",
+      "iconColor": "#06b6d4"
+    },
+    {
+      "id": "fin-balance-measure",
+      "ontologyId": "finance",
+      "name": "BalanceMeasure",
+      "label": "余额度量",
+      "description": "余额度量：某一时点的存量指标，使用期末汇率(PEND)，期间筛选为截止至期末",
+      "icon": "Gauge",
+      "iconColor": "#0891b2",
+      "parentClassId": "fin-measure-type"
+    },
+    {
+      "id": "fin-flow-measure",
+      "ontologyId": "finance",
+      "name": "FlowMeasure",
+      "label": "发生额度量",
+      "description": "发生额度量：某一期间流量指标，使用平均汇率(AVG)，期间筛选为期初至期末",
+      "icon": "Waves",
+      "iconColor": "#0e7490",
+      "parentClassId": "fin-measure-type"
+    },
+    {
+      "id": "fin-calculated-measure",
+      "ontologyId": "finance",
+      "name": "CalculatedMeasure",
+      "label": "计算指标",
+      "description": "计算指标：由其他度量实体通过公式计算推导",
+      "icon": "Sigma",
+      "iconColor": "#155e75",
+      "parentClassId": "fin-measure-type"
+    },
+    {
+      "id": "fin-data-source",
+      "ontologyId": "finance",
+      "name": "DataSource",
+      "label": "数据来源",
+      "description": "数据来源的抽象超类，包括凭证明细、内部成本汇总、外部成本汇总、资产卡片",
+      "icon": "Database",
+      "iconColor": "#64748b"
+    },
+    {
+      "id": "fin-voucher-detail",
+      "ontologyId": "finance",
+      "name": "VoucherDetail",
+      "label": "凭证明细",
+      "description": "记账凭证明细数据源，记录每笔业务分录的科目、金额、借贷方向、客户、WBS等明细信息",
+      "icon": "FileSpreadsheet",
+      "iconColor": "#475569",
+      "parentClassId": "fin-data-source"
+    },
+    {
+      "id": "fin-cost-total-internal",
+      "ontologyId": "finance",
+      "name": "CostTotalInternal",
+      "label": "内部成本汇总",
+      "description": "内部成本汇总数据源，记录成本中心间费用分摊的内部流转数据",
+      "icon": "ArrowLeftRight",
+      "iconColor": "#334155",
+      "parentClassId": "fin-data-source"
+    },
+    {
+      "id": "fin-cost-total-external",
+      "ontologyId": "finance",
+      "name": "CostTotalExternal",
+      "label": "外部成本汇总",
+      "description": "外部成本汇总数据源，记录从外部供应商获取的成本费用",
+      "icon": "ExternalLink",
+      "iconColor": "#1e293b",
+      "parentClassId": "fin-data-source"
+    },
+    {
+      "id": "fin-asset-card",
+      "ontologyId": "finance",
+      "name": "AssetCard",
+      "label": "资产卡片",
+      "description": "固定资产台账数据源，按资产分类管理资产的原始价值、累计折旧/摊销和净值信息",
+      "icon": "CreditCard",
+      "iconColor": "#0f172a",
+      "parentClassId": "fin-data-source"
+    },
+    {
+      "id": "fin-exchange-rate-type",
+      "ontologyId": "finance",
+      "name": "ExchangeRateType",
+      "label": "汇率类型",
+      "description": "汇率类型抽象基类，包括平均汇率和期末汇率",
+      "icon": "DollarSign",
+      "iconColor": "#10b981"
+    },
+    {
+      "id": "fin-avg-exchange-rate",
+      "ontologyId": "finance",
+      "name": "AVGExchangeRate",
+      "label": "平均汇率",
+      "description": "平均汇率：用于期间发生额指标(FlowMeasure)，按期间内汇率均值换算",
+      "icon": "TrendingUp",
+      "iconColor": "#059669",
+      "parentClassId": "fin-exchange-rate-type"
+    },
+    {
+      "id": "fin-pend-exchange-rate",
+      "ontologyId": "finance",
+      "name": "PENDExchangeRate",
+      "label": "期末汇率",
+      "description": "期末汇率：用于时点余额指标(BalanceMeasure)，按期间末汇率换算",
+      "icon": "CalendarClock",
+      "iconColor": "#047857",
+      "parentClassId": "fin-exchange-rate-type"
+    },
+    {
+      "id": "fin-currency",
+      "ontologyId": "finance",
+      "name": "Currency",
+      "label": "货币",
+      "description": "货币维度，用于多币种核算",
+      "icon": "Coins",
+      "iconColor": "#fbbf24"
+    },
+    {
+      "id": "fin-responsible-person",
+      "ontologyId": "finance",
+      "name": "ResponsiblePerson",
+      "label": "责任人",
+      "description": "项目或成本中心的责任人",
+      "icon": "User",
+      "iconColor": "#6366f1"
+    },
+    {
+      "id": "fin-asset-class",
+      "ontologyId": "finance",
+      "name": "AssetClass",
+      "label": "资产分类",
+      "description": "资产分类维度，按资产类型进行归类",
+      "icon": "Tag",
+      "iconColor": "#a855f7"
+    },
+    {
+      "id": "fin-activity",
+      "ontologyId": "finance",
+      "name": "Activity",
+      "label": "作业活动",
+      "description": "作业活动，用于作业成本核算",
+      "icon": "Activity",
+      "iconColor": "#14b8a6"
+    },
+    {
+      "id": "fin-maintenance-order",
+      "ontologyId": "finance",
+      "name": "MaintenanceOrderHead",
+      "label": "维护订单头",
+      "description": "维护订单头，用于维修成本归集",
+      "icon": "Wrench",
+      "iconColor": "#f97316"
+    }
+  ],
+  "relations": [
+    {
+      "id": "fin-rel-1",
+      "ontologyId": "finance",
+      "name": "hasProfitCenter",
+      "description": "公司下设利润中心",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-company", "targetClassId": "fin-profit-center", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-2",
+      "ontologyId": "finance",
+      "name": "belongsToCompany",
+      "description": "度量实体归属公司",
+      "properties": ["Functional"],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-measure-type", "targetClassId": "fin-company", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-3",
+      "ontologyId": "finance",
+      "name": "hasCostCenter",
+      "description": "利润中心下设成本中心",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-profit-center", "targetClassId": "fin-cost-center", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-4",
+      "ontologyId": "finance",
+      "name": "belongsToProfitCenter",
+      "description": "成本中心归属利润中心",
+      "properties": ["Functional"],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-cost-center", "targetClassId": "fin-profit-center", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-5",
+      "ontologyId": "finance",
+      "name": "hasCostCenterFunctionalArea",
+      "description": "成本中心的功能范围",
+      "properties": ["Functional"],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-cost-center", "targetClassId": "fin-functional-area", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-6",
+      "ontologyId": "finance",
+      "name": "hasProjectInfo",
+      "description": "WBS关联项目信息",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-wbs", "targetClassId": "fin-project-info", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-7",
+      "ontologyId": "finance",
+      "name": "hasRequestingCostCenter",
+      "description": "WBS的请求成本中心",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-wbs", "targetClassId": "fin-cost-center", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-8",
+      "ontologyId": "finance",
+      "name": "hasWBSProfitCenter",
+      "description": "WBS的受益利润中心",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-wbs", "targetClassId": "fin-profit-center", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-9",
+      "ontologyId": "finance",
+      "name": "hasFunctionalArea",
+      "description": "WBS关联功能范围",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-wbs", "targetClassId": "fin-functional-area", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-10",
+      "ontologyId": "finance",
+      "name": "hasResponsiblePerson",
+      "description": "WBS的责任人",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-wbs", "targetClassId": "fin-responsible-person", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-11",
+      "ontologyId": "finance",
+      "name": "hasMarketClassification",
+      "description": "项目市场分类",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-project-info", "targetClassId": "fin-market-classification", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-12",
+      "ontologyId": "finance",
+      "name": "hasBusinessClassification",
+      "description": "项目业务分类",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-project-info", "targetClassId": "fin-business-classification", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-13",
+      "ontologyId": "finance",
+      "name": "hasProjectGroup",
+      "description": "项目分组",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-project-info", "targetClassId": "fin-project-group", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-14",
+      "ontologyId": "finance",
+      "name": "derivedFromWBS",
+      "description": "一级WBS派生自WBS",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-wbs-1-level", "targetClassId": "fin-wbs", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-15",
+      "ontologyId": "finance",
+      "name": "hasDataSource",
+      "description": "度量实体数据来源于",
+      "properties": ["Functional"],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-measure-type", "targetClassId": "fin-data-source", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-16",
+      "ontologyId": "finance",
+      "name": "hasExchangeRateType",
+      "description": "度量实体使用汇率类型",
+      "properties": ["Functional"],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-measure-type", "targetClassId": "fin-exchange-rate-type", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-17",
+      "ontologyId": "finance",
+      "name": "hasSubIndicator",
+      "description": "计算度量由子度量组成",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-calculated-measure", "targetClassId": "fin-measure-type", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-18",
+      "ontologyId": "finance",
+      "name": "belongsToCategory",
+      "description": "度量实体归属指标类别",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-measure-type", "targetClassId": "fin-indicator-category", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-19",
+      "ontologyId": "finance",
+      "name": "hasAffiliatedType",
+      "description": "客户关联类型",
+      "properties": ["Functional"],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-customer", "targetClassId": "fin-affiliated-type", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-20",
+      "ontologyId": "finance",
+      "name": "mapsToCostCenter",
+      "description": "责任人关联成本中心",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-responsible-person", "targetClassId": "fin-cost-center", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-21",
+      "ontologyId": "finance",
+      "name": "hasAssetClass",
+      "description": "资产关联资产分类",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-asset-card", "targetClassId": "fin-asset-class", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-22",
+      "ontologyId": "finance",
+      "name": "usesAccount",
+      "description": "凭证明细使用科目",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-account", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-23",
+      "ontologyId": "finance",
+      "name": "usesCostElement",
+      "description": "凭证明细使用成本要素",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-cost-element", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-24",
+      "ontologyId": "finance",
+      "name": "hasWBS",
+      "description": "凭证明细关联WBS",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-wbs", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-25",
+      "ontologyId": "finance",
+      "name": "hasCustomer",
+      "description": "凭证明细关联客户",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-customer", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-26",
+      "ontologyId": "finance",
+      "name": "hasTradingPartner",
+      "description": "凭证明细关联交易伙伴",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-trading-partner", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-27",
+      "ontologyId": "finance",
+      "name": "hasVendor",
+      "description": "凭证明细关联供应商",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-vendor", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-28",
+      "ontologyId": "finance",
+      "name": "hasCompany",
+      "description": "凭证明细关联公司",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-company", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-29",
+      "ontologyId": "finance",
+      "name": "hasCostCenterRelation",
+      "description": "凭证明细关联成本中心",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-cost-center", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-30",
+      "ontologyId": "finance",
+      "name": "hasProfitCenterRelation",
+      "description": "凭证明细关联利润中心",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-profit-center", "restrictions": [] }
+      ]
+    },
+    {
+      "id": "fin-rel-31",
+      "ontologyId": "finance",
+      "name": "hasFunctionalAreaRelation",
+      "description": "凭证明细关联功能范围",
+      "properties": [],
+      "domainClassIds": [],
+      "rangeClassIds": [],
+      "endpoints": [
+        { "sourceClassId": "fin-voucher-detail", "targetClassId": "fin-functional-area", "restrictions": [] }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "fin-prop-1",
+      "ontologyId": "finance",
+      "name": "编码",
+      "description": "业务编码",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-company", "required": true },
+        { "classId": "fin-profit-center", "required": true },
+        { "classId": "fin-cost-center", "required": true },
+        { "classId": "fin-wbs", "required": true },
+        { "classId": "fin-customer", "required": true },
+        { "classId": "fin-vendor", "required": true },
+        { "classId": "fin-account", "required": true },
+        { "classId": "fin-cost-element", "required": true },
+        { "classId": "fin-currency", "required": true }
+      ]
+    },
+    {
+      "id": "fin-prop-2",
+      "ontologyId": "finance",
+      "name": "名称",
+      "description": "业务名称",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-company", "required": true },
+        { "classId": "fin-profit-center", "required": true },
+        { "classId": "fin-cost-center", "required": true },
+        { "classId": "fin-wbs", "required": true },
+        { "classId": "fin-customer", "required": true },
+        { "classId": "fin-vendor", "required": true },
+        { "classId": "fin-account", "required": true },
+        { "classId": "fin-cost-element", "required": true }
+      ]
+    },
+    {
+      "id": "fin-prop-3",
+      "ontologyId": "finance",
+      "name": "层级",
+      "description": "组织或科目层级",
+      "dataType": "integer",
+      "bindings": [
+        { "classId": "fin-wbs", "required": false },
+        { "classId": "fin-account", "required": false },
+        { "classId": "fin-cost-element", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-4",
+      "ontologyId": "finance",
+      "name": "科目代码",
+      "description": "使用的科目代码列表",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-revenue", "required": false },
+        { "classId": "fin-profit-and-loss", "required": false },
+        { "classId": "fin-balance-sheet", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-5",
+      "ontologyId": "finance",
+      "name": "成本要素代码",
+      "description": "使用的成本要素代码列表",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-cost-expense", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-6",
+      "ontologyId": "finance",
+      "name": "度量字段",
+      "description": "度量字段名",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-balance-measure", "required": true },
+        { "classId": "fin-flow-measure", "required": true }
+      ]
+    },
+    {
+      "id": "fin-prop-7",
+      "ontologyId": "finance",
+      "name": "借贷方向",
+      "description": "借贷方向 1=借方 -1=贷方",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-revenue", "required": false },
+        { "classId": "fin-profit-and-loss", "required": false },
+        { "classId": "fin-balance-sheet", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-8",
+      "ontologyId": "finance",
+      "name": "借贷标识",
+      "description": "成本汇总借贷标识 S=借方 H=贷方",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-cost-expense", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-9",
+      "ontologyId": "finance",
+      "name": "期间筛选方式",
+      "description": "期间筛选方式 BETWEEN=期间范围 AT=截止",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-balance-measure", "required": true },
+        { "classId": "fin-flow-measure", "required": true }
+      ]
+    },
+    {
+      "id": "fin-prop-10",
+      "ontologyId": "finance",
+      "name": "组织关联路径",
+      "description": "组织维度的关联路径",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-balance-measure", "required": false },
+        { "classId": "fin-flow-measure", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-11",
+      "ontologyId": "finance",
+      "name": "客户范围",
+      "description": "客户范围 internal=集团内 external=集团外",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-revenue", "required": false },
+        { "classId": "fin-profit-and-loss", "required": false },
+        { "classId": "fin-balance-sheet", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-12",
+      "ontologyId": "finance",
+      "name": "是否逾期",
+      "description": "是否逾期",
+      "dataType": "boolean",
+      "bindings": [
+        { "classId": "fin-revenue", "required": false },
+        { "classId": "fin-profit-and-loss", "required": false },
+        { "classId": "fin-balance-sheet", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-13",
+      "ontologyId": "finance",
+      "name": "资产分类代码",
+      "description": "资产分类代码",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-balance-sheet", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-14",
+      "ontologyId": "finance",
+      "name": "成本来源对象",
+      "description": "成本来源对象类型",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-cost-expense", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-15",
+      "ontologyId": "finance",
+      "name": "计算公式",
+      "description": "计算指标的计算公式",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-calculated-measure", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-16",
+      "ontologyId": "finance",
+      "name": "占位指标",
+      "description": "是否为占位指标",
+      "dataType": "boolean",
+      "bindings": [
+        { "classId": "fin-calculated-measure", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-17",
+      "ontologyId": "finance",
+      "name": "汇率类型代码",
+      "description": "汇率类型代码 AVG或PEND",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-avg-exchange-rate", "required": true },
+        { "classId": "fin-pend-exchange-rate", "required": true }
+      ]
+    },
+    {
+      "id": "fin-prop-18",
+      "ontologyId": "finance",
+      "name": "目标货币",
+      "description": "目标货币代码",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-avg-exchange-rate", "required": false },
+        { "classId": "fin-pend-exchange-rate", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-19",
+      "ontologyId": "finance",
+      "name": "适用指标类别",
+      "description": "适用指标类别",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-avg-exchange-rate", "required": false },
+        { "classId": "fin-pend-exchange-rate", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-20",
+      "ontologyId": "finance",
+      "name": "指标值",
+      "description": "指标实际数值（万元）",
+      "dataType": "decimal",
+      "bindings": [
+        { "classId": "fin-measure-type", "required": false }
+      ]
+    },
+    {
+      "id": "fin-prop-21",
+      "ontologyId": "finance",
+      "name": "指标名称",
+      "description": "指标显示名称",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-measure-type", "required": true }
+      ]
+    },
+    {
+      "id": "fin-prop-22",
+      "ontologyId": "finance",
+      "name": "期间",
+      "description": "会计期间 如2026-06",
+      "dataType": "text",
+      "bindings": [
+        { "classId": "fin-measure-type", "required": false }
+      ]
+    }
+  ],
+  "inferenceRules": [
+    {
+      "id": "fin-ir-1",
+      "ontologyId": "finance",
+      "name": "指标值异常预警",
+      "description": "指标值超过1000万元时，自动标记为需关注",
+      "classId": "fin-measure-type",
+      "variables": [
+        { "id": "v-fin-measure", "name": "measure", "classId": "fin-measure-type" }
+      ],
+      "conditions": [
+        { "id": "fin-irc-1", "variableId": "v-fin-measure", "propertyId": "fin-prop-20", "operator": "gt", "value": "1000" }
+      ],
+      "relationConditions": [],
+      "conclusions": [
+        { "id": "fin-ire-1", "variableId": "v-fin-measure", "type": "setProperty", "propertyId": "fin-prop-21", "value": "需关注" }
+      ]
+    },
+    {
+      "id": "fin-ir-2",
+      "ontologyId": "finance",
+      "name": "逾期应收预警",
+      "description": "应收类指标逾期时，自动标记为需催收",
+      "classId": "fin-receivables-group",
+      "variables": [
+        { "id": "v-fin-receivable", "name": "receivable", "classId": "fin-receivables-group" }
+      ],
+      "conditions": [
+        { "id": "fin-irc-2", "variableId": "v-fin-receivable", "propertyId": "fin-prop-12", "operator": "eq", "value": "true" }
+      ],
+      "relationConditions": [],
+      "conclusions": [
+        { "id": "fin-ire-2", "variableId": "v-fin-receivable", "type": "setProperty", "propertyId": "fin-prop-21", "value": "需催收" }
+      ]
+    }
+  ],
+  "actionTypes": [],
+  "graphState": null,
+  "instances": [
+    {
+      "id": "fin-inst-cmp-1",
+      "ontologyId": "finance",
+      "classId": "fin-company",
+      "name": "昆仑数智科技有限责任公司",
+      "description": "集团核心法人实体",
+      "properties": { "编码": "1000", "名称": "昆仑数智科技有限责任公司" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-cmp-2",
+      "ontologyId": "finance",
+      "classId": "fin-company",
+      "name": "昆仑数智西安分公司",
+      "description": "西安区域分公司",
+      "properties": { "编码": "2000", "名称": "昆仑数智西安分公司" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-pc-1",
+      "ontologyId": "finance",
+      "classId": "fin-profit-center",
+      "name": "油气业务利润中心",
+      "description": "油气业务线利润核算单元",
+      "properties": { "编码": "PC001", "名称": "油气业务利润中心" },
+      "relations": [
+        { "relationId": "fin-rel-1", "targetInstanceId": "fin-inst-cmp-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-pc-2",
+      "ontologyId": "finance",
+      "classId": "fin-profit-center",
+      "name": "数字化服务利润中心",
+      "description": "数字化服务业务线利润核算单元",
+      "properties": { "编码": "PC002", "名称": "数字化服务利润中心" },
+      "relations": [
+        { "relationId": "fin-rel-1", "targetInstanceId": "fin-inst-cmp-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-cc-1",
+      "ontologyId": "finance",
+      "classId": "fin-cost-center",
+      "name": "勘探开发成本中心",
+      "description": "勘探开发业务成本归集单元",
+      "properties": { "编码": "CC001", "名称": "勘探开发成本中心" },
+      "relations": [
+        { "relationId": "fin-rel-3", "targetInstanceId": "fin-inst-pc-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-cc-2",
+      "ontologyId": "finance",
+      "classId": "fin-cost-center",
+      "name": "软件研发成本中心",
+      "description": "软件研发成本归集单元",
+      "properties": { "编码": "CC002", "名称": "软件研发成本中心" },
+      "relations": [
+        { "relationId": "fin-rel-3", "targetInstanceId": "fin-inst-pc-2" }
+      ]
+    },
+    {
+      "id": "fin-inst-wbs-1",
+      "ontologyId": "finance",
+      "classId": "fin-wbs",
+      "name": "塔里木油田数字化项目",
+      "description": "塔里木油田数字化转型WBS项目",
+      "properties": { "编码": "WBS-2026-001", "名称": "塔里木油田数字化项目", "层级": 3 },
+      "relations": [
+        { "relationId": "fin-rel-7", "targetInstanceId": "fin-inst-cc-1" },
+        { "relationId": "fin-rel-8", "targetInstanceId": "fin-inst-pc-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-wbs-2",
+      "ontologyId": "finance",
+      "classId": "fin-wbs",
+      "name": "ERP系统升级项目",
+      "description": "集团ERP系统升级改造WBS项目",
+      "properties": { "编码": "WBS-2026-002", "名称": "ERP系统升级项目", "层级": 3 },
+      "relations": [
+        { "relationId": "fin-rel-7", "targetInstanceId": "fin-inst-cc-2" },
+        { "relationId": "fin-rel-8", "targetInstanceId": "fin-inst-pc-2" }
+      ]
+    },
+    {
+      "id": "fin-inst-cust-1",
+      "ontologyId": "finance",
+      "classId": "fin-customer",
+      "name": "中国石油天然气集团有限公司",
+      "description": "集团内客户",
+      "properties": { "编码": "1001", "名称": "中国石油天然气集团有限公司" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-cust-2",
+      "ontologyId": "finance",
+      "classId": "fin-customer",
+      "name": "国家管网集团",
+      "description": "集团外客户",
+      "properties": { "编码": "2001", "名称": "国家管网集团" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-vendor-1",
+      "ontologyId": "finance",
+      "classId": "fin-vendor",
+      "name": "华为技术有限公司",
+      "description": "IT设备及服务供应商",
+      "properties": { "编码": "V001", "名称": "华为技术有限公司" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-vendor-2",
+      "ontologyId": "finance",
+      "classId": "fin-vendor",
+      "name": "斯伦贝谢",
+      "description": "油田技术服务供应商",
+      "properties": { "编码": "V002", "名称": "斯伦贝谢" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-acc-1",
+      "ontologyId": "finance",
+      "classId": "fin-account",
+      "name": "主营业务收入",
+      "description": "主营业务收入科目",
+      "properties": { "编码": "6001001000", "名称": "主营业务收入", "层级": 3 },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-acc-2",
+      "ontologyId": "finance",
+      "classId": "fin-account",
+      "name": "主营业务成本",
+      "description": "主营业务成本科目",
+      "properties": { "编码": "6401001000", "名称": "主营业务成本", "层级": 3 },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-ce-1",
+      "ontologyId": "finance",
+      "classId": "fin-cost-element",
+      "name": "主要材料",
+      "description": "主要材料成本要素",
+      "properties": { "编码": "5002000000", "名称": "主要材料", "层级": 2 },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-ce-2",
+      "ontologyId": "finance",
+      "classId": "fin-cost-element",
+      "name": "人工成本",
+      "description": "人工成本要素",
+      "properties": { "编码": "5010010100", "名称": "人工成本", "层级": 2 },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-fa-1",
+      "ontologyId": "finance",
+      "classId": "fin-functional-area",
+      "name": "制造费用",
+      "description": "制造费用功能范围",
+      "properties": { "编码": "FA01", "名称": "制造费用" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-fa-2",
+      "ontologyId": "finance",
+      "classId": "fin-functional-area",
+      "name": "合同履约成本",
+      "description": "合同履约成本功能范围",
+      "properties": { "编码": "FA02", "名称": "合同履约成本" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-curr-1",
+      "ontologyId": "finance",
+      "classId": "fin-currency",
+      "name": "人民币",
+      "description": "人民币CNY",
+      "properties": { "编码": "CNY", "名称": "人民币" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-curr-2",
+      "ontologyId": "finance",
+      "classId": "fin-currency",
+      "name": "美元",
+      "description": "美元USD",
+      "properties": { "编码": "USD", "名称": "美元" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-avg-1",
+      "ontologyId": "finance",
+      "classId": "fin-avg-exchange-rate",
+      "name": "平均汇率CNY",
+      "description": "人民币平均汇率",
+      "properties": { "汇率类型代码": "AVG", "目标货币": "CNY", "适用指标类别": "收入类,损益类,成本费用类" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-pend-1",
+      "ontologyId": "finance",
+      "classId": "fin-pend-exchange-rate",
+      "name": "期末汇率CNY",
+      "description": "人民币期末汇率",
+      "properties": { "汇率类型代码": "PEND", "目标货币": "CNY", "适用指标类别": "资产负债类" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-ds-1",
+      "ontologyId": "finance",
+      "classId": "fin-voucher-detail",
+      "name": "凭证明细数据源",
+      "description": "记账凭证明细数据源",
+      "properties": { "名称": "凭证明细数据源" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-ds-2",
+      "ontologyId": "finance",
+      "classId": "fin-cost-total-internal",
+      "name": "内部成本汇总数据源",
+      "description": "内部成本汇总数据源",
+      "properties": { "名称": "内部成本汇总数据源" },
+      "relations": []
+    },
+    {
+      "id": "fin-inst-mr-1",
+      "ontologyId": "finance",
+      "classId": "fin-revenue",
+      "name": "集团内收入",
+      "description": "损益-收入-按客户-集团内收入",
+      "properties": { "指标名称": "集团内收入", "指标值": 850, "科目代码": "6001001000", "借贷方向": "1", "期间筛选方式": "BETWEEN", "组织关联路径": "directProfitCenter", "客户范围": "internal", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-1" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" },
+        { "relationId": "fin-rel-18", "targetInstanceId": "fin-inst-mr-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-2",
+      "ontologyId": "finance",
+      "classId": "fin-revenue",
+      "name": "集团外收入",
+      "description": "损益-收入-按客户-集团外收入",
+      "properties": { "指标名称": "集团外收入", "指标值": 1200, "科目代码": "6001001000", "借贷方向": "1", "期间筛选方式": "BETWEEN", "组织关联路径": "directProfitCenter", "客户范围": "external", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-1" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" },
+        { "relationId": "fin-rel-18", "targetInstanceId": "fin-inst-mr-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-3",
+      "ontologyId": "finance",
+      "classId": "fin-profit-and-loss",
+      "name": "税金及附加",
+      "description": "损益-税金及附加",
+      "properties": { "指标名称": "税金及附加", "指标值": 120, "科目代码": "6403001002", "借贷方向": "1", "期间筛选方式": "BETWEEN", "组织关联路径": "directProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-1" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-4",
+      "ontologyId": "finance",
+      "classId": "fin-profit-and-loss",
+      "name": "财务费用",
+      "description": "损益-财务费用",
+      "properties": { "指标名称": "财务费用", "指标值": 85, "科目代码": "6603006998", "借贷方向": "1", "期间筛选方式": "BETWEEN", "组织关联路径": "directProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-1" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-5",
+      "ontologyId": "finance",
+      "classId": "fin-material-cost",
+      "name": "主要材料",
+      "description": "成本费用-材料费-主要材料",
+      "properties": { "指标名称": "主要材料", "指标值": 520, "成本要素代码": "5002000000", "借贷标识": "S", "期间筛选方式": "BETWEEN", "组织关联路径": "WBS-CostCenter-ProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-2" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-6",
+      "ontologyId": "finance",
+      "classId": "fin-labor-cost",
+      "name": "人工成本",
+      "description": "成本费用-人工成本",
+      "properties": { "指标名称": "人工成本", "指标值": 350, "成本要素代码": "5010010100", "借贷标识": "S", "期间筛选方式": "BETWEEN", "组织关联路径": "WBS-CostCenter-ProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-2" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-7",
+      "ontologyId": "finance",
+      "classId": "fin-outsourcing-cost",
+      "name": "外协费",
+      "description": "成本费用-外包支出-外协费",
+      "properties": { "指标名称": "外协费", "指标值": 200, "成本要素代码": "5021010000", "借贷标识": "S", "期间筛选方式": "BETWEEN", "组织关联路径": "WBS-CostCenter-ProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-2" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-8",
+      "ontologyId": "finance",
+      "classId": "fin-depreciation-cost",
+      "name": "折旧及摊销",
+      "description": "成本费用-折旧及摊销",
+      "properties": { "指标名称": "折旧及摊销", "指标值": 180, "借贷标识": "S", "期间筛选方式": "BETWEEN", "组织关联路径": "WBS-CostCenter-ProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-2" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-9",
+      "ontologyId": "finance",
+      "classId": "fin-management-cost",
+      "name": "五项管理性费用",
+      "description": "成本费用-五项管理性费用",
+      "properties": { "指标名称": "五项管理性费用", "指标值": 150, "借贷标识": "S", "期间筛选方式": "BETWEEN", "组织关联路径": "WBS-CostCenter-ProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-2" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-avg-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-10",
+      "ontologyId": "finance",
+      "classId": "fin-receivables-group",
+      "name": "应收账款",
+      "description": "资产负债-应收类-应收账款",
+      "properties": { "指标名称": "应收账款", "指标值": 680, "科目代码": "1122001000", "借贷方向": "1", "期间筛选方式": "AT", "组织关联路径": "directProfitCenter", "是否逾期": false, "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-1" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-pend-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-11",
+      "ontologyId": "finance",
+      "classId": "fin-receivables-group",
+      "name": "逾期应收账款",
+      "description": "资产负债-应收类-逾期应收账款",
+      "properties": { "指标名称": "逾期应收账款", "指标值": 95, "科目代码": "1122002000", "借贷方向": "1", "期间筛选方式": "AT", "组织关联路径": "directProfitCenter", "是否逾期": true, "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-1" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-pend-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-12",
+      "ontologyId": "finance",
+      "classId": "fin-payables-group",
+      "name": "应付账款",
+      "description": "资产负债-应付类-应付账款",
+      "properties": { "指标名称": "应付账款", "指标值": 420, "科目代码": "2202001000", "借贷方向": "-1", "期间筛选方式": "AT", "组织关联路径": "directProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-15", "targetInstanceId": "fin-inst-ds-1" },
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-pend-1" }
+      ]
+    },
+    {
+      "id": "fin-inst-mr-13",
+      "ontologyId": "finance",
+      "classId": "fin-long-term-asset-group",
+      "name": "固定资产净值",
+      "description": "资产负债-长期资产类-固定资产净值",
+      "properties": { "指标名称": "固定资产净值", "指标值": 3200, "资产分类代码": "FA01", "借贷方向": "1", "期间筛选方式": "AT", "组织关联路径": "directProfitCenter", "期间": "2026-06" },
+      "relations": [
+        { "relationId": "fin-rel-16", "targetInstanceId": "fin-inst-pend-1" }
+      ]
+    }
+  ]
+}

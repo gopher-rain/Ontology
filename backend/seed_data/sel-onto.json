@@ -1,0 +1,42 @@
+{
+  "slug": "sel-onto",
+  "name": "Software Engineering Lifecycle Ontology",
+  "version": "1.0.0",
+  "description": "全软件工程生命周期本体：覆盖业务目标、需求分析、系统架构、应用实现、质量保障、持续交付和文档管理，支持需求-代码-文档一致性追踪。",
+  "status": "published",
+  "icon": "book-open",
+  "color": "#a855f7",
+  "categories": [
+    {
+      "name": "business",
+      "label": "业务目标",
+      "color": "#f97316"
+    },
+    {
+      "name": "architecture",
+      "label": "系统架构",
+      "color": "#8b5cf6"
+    },
+    {
+      "name": "implementation",
+      "label": "应用实现",
+      "color": "#3b82f6"
+    },
+    {
+      "name": "quality",
+      "label": "质量保障",
+      "color": "#22c55e"
+    },
+    {
+      "name": "delivery",
+      "label": "持续交付",
+      "color": "#eab308"
+    }
+  ],
+  "classes": [],
+  "relations": [],
+  "properties": [],
+  "instances": [],
+  "inferenceRules": [],
+  "actionTypes": []
+}

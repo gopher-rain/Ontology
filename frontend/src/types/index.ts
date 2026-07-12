@@ -10,6 +10,9 @@ export interface Ontology {
   color?: string
   guide: string
   categories: CategoryDef[]
+  classCount?: number
+  relationCount?: number
+  propertyCount?: number
   createdAt: string
   updatedAt: string
 }
@@ -30,13 +33,29 @@ export interface OntologyClass {
   iconColor: string
   properties: string[]
   parentClassId?: string
-  isAbstract: boolean
   isDeprecated: boolean
   borderStyle?: 'solid' | 'dashed'
   versionInfo?: string
   seeAlso?: string
+  disjointClassIds: string[]
+  equivalentClassIds: string[]
+  disjointUnionOf: string[]
+  hasKey: string[]
   createdAt: string
   updatedAt: string
+}
+
+export interface EndpointRestriction {
+  id: string
+  type: RestrictionType
+  cardinality?: number       // 基数（minCardinality / maxCardinality / exactCardinality）
+  value?: string             // 固定值（hasValue）
+}
+
+export interface RelationEndpoint {
+  sourceClassId: string
+  targetClassId: string
+  restrictions?: EndpointRestriction[]
 }
 
 export interface Relation {
@@ -44,24 +63,79 @@ export interface Relation {
   ontologyId: string
   name: string
   description: string
-  sourceClassId: string
-  targetClassId: string
-  cardinality: Cardinality
+  cardinality?: string
+  endpoints: RelationEndpoint[]
   properties: RelationProperty[]
+  inverseRelationId?: string
+  domainClassIds: string[]
+  rangeClassIds: string[]
 }
 
-export type Cardinality = '1:1' | '1:N' | 'N:1' | 'N:N'
 export type RelationProperty = 'Functional' | 'InvFunc' | 'Transitive' | 'Symmetric' | 'Asymmetric' | 'Reflexive'
+
+// === 类级约束（Class Restrictions） ===
+
+export type RestrictionType =
+  | 'someValuesFrom'     // ∃ — 至少关联一个指定类型的实例
+  | 'allValuesFrom'      // ∀ — 关联的实例必须都是指定类型
+  | 'minCardinality'     // ≥ — 关联的实例至少 N 个
+  | 'maxCardinality'     // ≤ — 关联的实例最多 N 个
+  | 'exactCardinality'   // = — 关联的实例恰好 N 个
+  | 'hasValue'           // ∋ — 关联的实例必须包含指定值
+
+export const RESTRICTION_TYPE_LABELS: Record<RestrictionType, string> = {
+  someValuesFrom: '存在性 (some)',
+  allValuesFrom: '全称性 (only)',
+  minCardinality: '最少基数 (min)',
+  maxCardinality: '最多基数 (max)',
+  exactCardinality: '精确基数 (exactly)',
+  hasValue: '固定值 (has)',
+}
+
+
+// === 决策规则（Decision Rules） ===
+
+export type RuleOperator = 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'notContains' | 'between'
+
+export const RULE_OPERATOR_LABELS: Record<RuleOperator, string> = {
+  eq: '等于',
+  neq: '不等于',
+  gt: '大于',
+  gte: '大于等于',
+  lt: '小于',
+  lte: '小于等于',
+  contains: '包含',
+  notContains: '不包含',
+  between: '介于',
+}
+
+export interface PropertyConstraint {
+  minLength?: number
+  maxLength?: number
+  pattern?: string
+  minValue?: number
+  maxValue?: number
+  enumValues?: string[]
+  minDate?: string
+  maxDate?: string
+}
+
+// === 属性类绑定 ===
+
+export interface PropertyClassBinding {
+  classId: string
+  required: boolean
+  defaultValue?: string
+  constraints?: PropertyConstraint
+}
 
 export interface Property {
   id: string
   ontologyId: string
-  classId: string
   name: string
   description: string
   dataType: DataType
-  required: boolean
-  defaultValue?: string
+  bindings: PropertyClassBinding[]
 }
 
 export type DataType =
@@ -87,9 +161,9 @@ export interface Instance {
   classId: string
   name: string
   description: string
-  status: 'active' | 'archived'
   properties: Record<string, unknown>
   relations: InstanceRelation[]
+  status?: string
   createdAt: string
   updatedAt: string
 }
@@ -108,6 +182,17 @@ export interface GraphState {
   force: Record<string, { x: number; y: number }>
   /** 边 Handle，key 为 edgeId */
   edgeHandles: Record<string, { sourceHandle: string; targetHandle: string }>
+  /** 边 label 位置偏移，key 为 edgeId，值 0~1 */
+  labelOffsets: Record<string, number>
+  /** 视图控制面板设置 */
+  viewSettings?: {
+    layout?: 'force' | 'layered'
+    layoutSpacing?: number
+    showEdgeLabels?: boolean
+    showGrid?: boolean
+    showMiniMap?: boolean
+    edgeShape?: 'bezier' | 'smoothstep' | 'straight'
+  }
 }
 
 // === Phase 2 实体 ===
@@ -120,7 +205,6 @@ export interface ActionType {
   description: string
   status: 'active' | 'inactive'
   params: ActionParam[]
-  rules: ActionRule[]
   scriptBody?: string
   createdAt: string
   updatedAt: string
@@ -132,11 +216,6 @@ export interface ActionParam {
   required: boolean
   description?: string
   defaultValue?: unknown
-}
-
-export interface ActionRule {
-  type: string
-  config: Record<string, unknown>
 }
 
 export interface Topology {
@@ -174,4 +253,49 @@ export interface InstanceFilter {
   labelThreshold: number
   forceLinkDistance: number
   forceRepulsion: number
+}
+
+// === 推理规则（Inference Rules / SWRL） ===
+
+export interface RuleVariable {
+  id: string
+  name: string        // 变量名，如 "spec", "project"
+  classId: string     // 绑定的类
+}
+
+export interface InferenceCondition {
+  id: string
+  variableId: string  // 引用哪个变量
+  propertyId: string
+  operator: RuleOperator
+  value: string
+  value2?: string
+}
+
+export interface RelationCondition {
+  id: string
+  sourceVariableId: string
+  targetVariableId: string
+  relationId: string
+}
+
+export interface InferenceConclusion {
+  id: string
+  variableId: string  // 结论作用于哪个变量
+  type: 'classify' | 'setProperty'
+  targetClassId?: string
+  propertyId?: string
+  value: string
+}
+
+export interface InferenceRule {
+  id: string
+  ontologyId: string
+  name: string
+  description: string
+  classId: string
+  variables: RuleVariable[]
+  conditions: InferenceCondition[]
+  relationConditions?: RelationCondition[]
+  conclusions: InferenceConclusion[]
 }

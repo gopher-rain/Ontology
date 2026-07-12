@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { Handle, Position, type NodeProps } from 'reactflow'
 import { getIconComponentByName } from '@/lib/icon-utils'
+import { useThemeColor } from '@/lib/utils'
 
 // 上下 5 个，左右 5 个
 const TOP_BOTTOM_POSITIONS = [20, 35, 50, 65, 80, 90]
@@ -20,8 +21,10 @@ const HANDLE_SIDES = [
 
 function ClassNode({ data, selected }: NodeProps) {
   const IconComp = getIconComponentByName(data.icon || 'Box')
-  const color = data.color || '#a78bfa'
+  const themeColor = useThemeColor()
+  const color = themeColor(data.color || 'var(--color-accent-purple)')
   const isDeprecated = data.isDeprecated
+  const highlighted = data.highlighted as boolean | undefined
 
   return (
     <div
@@ -32,12 +35,12 @@ function ClassNode({ data, selected }: NodeProps) {
         width: 120,
         minHeight: 50,
         gap: '5px',
-        backgroundColor: '#1a1a24',
-        borderColor: color,
-        borderStyle: data.borderStyle || 'solid',
+        backgroundColor: highlighted ? `color-mix(in srgb, ${color} 20%, transparent)` : 'var(--color-bg-secondary)',
+        borderColor: highlighted ? `color-mix(in srgb, ${color} 80%, transparent)` : color,
+        borderStyle: highlighted ? 'solid' : (data.borderStyle || 'solid'),
         boxShadow: selected
-          ? `0 0 30px ${color}66, 0 8px 24px rgba(0,0,0,0.4)`
-          : `0 0 15px ${color}33, 0 4px 12px rgba(0,0,0,0.3)`,
+          ? `0 0 30px color-mix(in srgb, ${color} 40%, transparent), 0 2px 8px rgba(0,0,0,0.12)`
+          : `0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06)`,
       }}
     >
       {/* 四边均匀分布的 Handle，全部不可见 */}
@@ -57,7 +60,7 @@ function ClassNode({ data, selected }: NodeProps) {
                 [side.position === Position.Bottom || side.position === Position.Top ? 'left' : 'top']: `${pct}%`,
                 opacity: isConnectHandle ? 0.7 : 0,
                 background: isConnectHandle ? color : 'transparent',
-                border: isConnectHandle ? '2px solid #1a1a24' : 'none',
+                border: isConnectHandle ? '2px solid var(--color-bg-secondary)' : 'none',
                 width: isConnectHandle ? 10 : 10,
                 height: isConnectHandle ? 10 : 10,
                 cursor: side.type === 'source' && isConnectHandle ? 'crosshair' : undefined,
@@ -72,7 +75,7 @@ function ClassNode({ data, selected }: NodeProps) {
       </div>
 
       <div
-        className={`text-sm font-semibold text-slate-100 ${
+        className={`text-sm font-semibold text-text-primary ${
           isDeprecated ? 'line-through' : ''
         }`}
         style={{

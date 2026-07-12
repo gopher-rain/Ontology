@@ -1,0 +1,32 @@
+{
+  "slug": "soy-source",
+  "name": "酱油厂采购寻源本体",
+  "version": "1.0.0",
+  "description": "面向酱油厂供应链物料采购寻源的知识本体，覆盖物料管理、上游原料成本穿透分析、供应商评估、价格报价与比价分析。",
+  "status": "published",
+  "icon": "search",
+  "color": "#f59e0b",
+  "categories": [
+    {
+      "name": "material",
+      "label": "物料管理",
+      "color": "#22c55e"
+    },
+    {
+      "name": "supplier",
+      "label": "供应商",
+      "color": "#f97316"
+    },
+    {
+      "name": "pricing",
+      "label": "价格报价",
+      "color": "#3b82f6"
+    }
+  ],
+  "classes": [],
+  "relations": [],
+  "properties": [],
+  "instances": [],
+  "inferenceRules": [],
+  "actionTypes": []
+}

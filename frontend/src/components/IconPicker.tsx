@@ -10,6 +10,7 @@ import {
 import { lucideIcons } from '@/lib/lucide-icons'
 import * as LucideIcons from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useThemeColor } from '@/lib/utils'
 
 interface IconPickerProps {
   value: string
@@ -31,6 +32,8 @@ function IconPreview({ name, color, size = 20 }: { name: string; color?: string;
 export function IconPicker({ value, color = '#a78bfa', onChange, onColorChange }: IconPickerProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [open, setOpen] = useState(false)
+  const themeColor = useThemeColor()
+  const displayColor = themeColor(color)
 
   const filteredIcons = useMemo(() => {
     if (!searchQuery.trim()) return lucideIcons
@@ -53,10 +56,10 @@ export function IconPicker({ value, color = '#a78bfa', onChange, onColorChange }
         className="flex h-9 w-9 cursor-pointer items-center justify-center hover:bg-bg-hover rounded"
         onClick={() => setOpen(true)}
       >
-        <IconPreview name={value} color={color} size={22} />
+        <IconPreview name={value} color={displayColor} size={22} />
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-border bg-bg-secondary sm:max-w-[420px]">
+        <DialogContent className="p-[5px] border-border bg-bg-secondary sm:max-w-[420px]">
           <DialogHeader>
             <DialogTitle className="text-text-primary text-sm">选择图标</DialogTitle>
           </DialogHeader>
